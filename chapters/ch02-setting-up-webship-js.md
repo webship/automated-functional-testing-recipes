@@ -195,7 +195,7 @@ mkdir -p tests/assets
 - webship-js core (step definitions, PlaywrightWorld, helpers)
 - @cucumber/cucumber (Gherkin parser, test runner)
 - playwright (browser automation)
-- axios (for API testing steps)
+- axios (an HTTP client you can use in your own steps and hooks)
 
 The `--save-dev` flag adds it to your devDependencies, which is correct because testing tools are not needed in production.
 
