@@ -9,9 +9,9 @@ first scenario to suites that run across many projects.
 
 ## Latest release
 
-- Release notes: [1.0.86](https://github.com/webship/automated-functional-testing-recipes/releases/tag/1.0.86)
-- PDF: [Automated-Functional-Testing-Recipes-v1.0.86.pdf](https://github.com/webship/automated-functional-testing-recipes/releases/download/1.0.86/Automated-Functional-Testing-Recipes-v1.0.86.pdf)
-- EPUB: [Automated-Functional-Testing-Recipes-v1.0.86.epub](https://github.com/webship/automated-functional-testing-recipes/releases/download/1.0.86/Automated-Functional-Testing-Recipes-v1.0.86.epub)
+- Release notes: [1.1.0](https://github.com/webship/automated-functional-testing-recipes/releases/tag/1.1.0)
+- PDF: [Automated-Functional-Testing-Recipes-v1.1.0.pdf](https://github.com/webship/automated-functional-testing-recipes/releases/download/1.1.0/Automated-Functional-Testing-Recipes-v1.1.0.pdf)
+- EPUB: [Automated-Functional-Testing-Recipes-v1.1.0.epub](https://github.com/webship/automated-functional-testing-recipes/releases/download/1.1.0/Automated-Functional-Testing-Recipes-v1.1.0.epub)
 
 All releases: [github.com/webship/automated-functional-testing-recipes/releases](https://github.com/webship/automated-functional-testing-recipes/releases)
 
