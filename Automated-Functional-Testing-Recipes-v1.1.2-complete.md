@@ -574,7 +574,7 @@ Feature: Product Search
     And I press "Search"
     And wait for AJAX to finish
     Then I should see "Search results for: laptop"
-    And I should see "MacBook Pro"
+    And I should see "ShopDemo Laptop"
 
   Scenario: Search with no results
     Given I am on homepage
@@ -767,7 +767,7 @@ flowchart TD
 
 1. **Describe the behavior in plain text.** Write a Gherkin feature file with one or more scenarios. This is the specification.
 
-2. **Write step definitions.** Connect the plain-text steps to code. With webship-js, most steps are already written for you -- 411 built-in steps across 36 step files cover navigation, forms, web-first assertions, API calls, cookies, accessibility audits, network mocking, and more. For a typical web project, you reach for custom step definitions only when your domain demands it.
+2. **Write step definitions.** Connect the plain-text steps to code. With webship-js, most steps are already written for you -- 428 built-in steps across 36 step files cover navigation, forms, web-first assertions, API calls, cookies, accessibility audits, network mocking, and more. For a typical web project, you reach for custom step definitions only when your domain demands it.
 
 3. **Run it and watch it fail.** The test should fail because the feature does not exist yet. This is the "RED" state. If it passes without any code, either the test is wrong or the feature already exists.
 
@@ -779,7 +779,7 @@ flowchart TD
 
 ### The Cucumber Execution Flow
 
-When Cucumber runs, each step results in one of four outcomes:
+When Cucumber runs, each step results in one of five outcomes:
 
 ```
 ┌──────────────┬──────────┬──────────────────────────────────────┐
@@ -825,7 +825,7 @@ Cucumber sits at the far right of this spectrum. It is the **least technical** B
 
 2. **It is actively maintained.** Cucumber has been an active open-source project since 2008 with regular releases.
 
-3. **It supports multiple languages.** Gherkin can be written in 47 human languages. Step definitions can be written in Ruby, Java, JavaScript, Python, .NET, and more.
+3. **It supports multiple languages.** Gherkin can be written in more than 70 human languages. Step definitions can be written in Ruby, Java, JavaScript, Python, .NET, and more.
 
 4. **The audience is everyone.** Feature files are read by customers and developers. They are maintained by product owners and developers. They serve both as specification and as tests.
 
@@ -919,7 +919,7 @@ Building effective BDD tests requires skills from both the testing world and the
 
 **Support code and automation libraries** are at the bottom. They require software design skill -- clean architecture, good abstractions, maintainable code. Developers own this layer.
 
-**webship-js dramatically simplifies this pyramid** by providing the middle and bottom layers out of the box. The 411 built-in step definitions are the middle layer, written once and battle-tested; Playwright 1.58 plus the PlaywrightWorld support code is the bottom. Your team only needs to focus on the top: writing great Gherkin features.
+**webship-js dramatically simplifies this pyramid** by providing the middle and bottom layers out of the box. The 428 built-in step definitions are the middle layer, written once and battle-tested; Playwright 1.58 plus the PlaywrightWorld support code is the bottom. Your team only needs to focus on the top: writing great Gherkin features.
 
 **At scale:** This pyramid is also a staffing model. If every project carries its own middle and bottom layers, every project needs a developer who maintains glue code -- multiply that by 20 projects and you have a hidden engineering team doing nothing but step-definition upkeep. When the layers below Gherkin are shared (one framework version, one selector convention, one upgrade path), a QA engineer who learns the step vocabulary on one project is productive on all of them the same day. That is the real argument for a common framework across your portfolio: not elegance, headcount.
 
@@ -928,7 +928,7 @@ Building effective BDD tests requires skills from both the testing world and the
 ## Chapter Summary
 
 - Testing after development is expensive. BDD moves testing to the beginning.
-- BDD = TDD + DDD. It combines test-first discipline with shared domain language.
+- BDD = TDD + DDD + ATDD. It combines test-first discipline, shared domain language, and acceptance tests written before code.
 - Given-When-Then maps to Arrange-Act-Assert but is readable by everyone.
 - The Three Amigos (PO + Dev + Tester) collaborate on scenarios before coding.
 - Feature files serve as living documentation that cannot go stale.
@@ -960,7 +960,7 @@ Under the hood, webship-js combines three technologies:
 
 2. **Playwright** -- Microsoft's browser automation library (version 1.58 in webship-js 2.0). Controls Chromium, Firefox, and WebKit browsers. Handles navigation, clicking, typing, waiting, screenshots, and more.
 
-3. **Pre-built step definitions** -- 411 built-in steps organized into 36 step files, covering navigation, form interactions, web-first assertions, waiting, scrolling, modals and dialogs, cookies, accessibility audits, network mocking, video recording, and API testing. Each step file owns one domain (`form.steps.js`, `api.steps.js`, `a11y.steps.js`, and so on), which is also how you will find things when you want to read what a step really does.
+3. **Pre-built step definitions** -- 428 built-in steps organized into 36 step files, covering navigation, form interactions, web-first assertions, waiting, scrolling, modals and dialogs, cookies, accessibility audits, network mocking, video recording, and API testing. Each step file owns one domain (`form.steps.js`, `api.steps.js`, `a11y.steps.js`, and so on), which is also how you will find things when you want to read what a step really does.
 
 ### Architecture Diagram
 
@@ -996,7 +996,7 @@ Under the hood, webship-js combines three technologies:
 │  │      // Playwright fills the field                        │  │
 │  │    });                                                    │  │
 │  │                                                           │  │
-│  │  WEBSHIP-JS PROVIDES THESE (411 built-in)                │  │
+│  │  WEBSHIP-JS PROVIDES THESE (428 built-in)                │  │
 │  └─────────────────────────────┬─────────────────────────────┘  │
 │                                │                                │
 │                                │ Step definitions use           │
@@ -1060,7 +1060,7 @@ You might be wondering how webship-js compares to other testing tools. Here is a
 │                  │ Firefox    │ Firefox    │            │ Firefox    │
 │                  │ WebKit     │ (limited)  │            │ WebKit     │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
-│ Pre-built Steps  │ 411        │ None       │ None       │ None       │
+│ Pre-built Steps  │ 428        │ None       │ None       │ None       │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
 │ Setup Time       │ Minutes    │ Minutes    │ Hours      │ Minutes    │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
@@ -1076,7 +1076,7 @@ You might be wondering how webship-js compares to other testing tools. Here is a
 
 The key advantage of webship-js is **time to first test**. With Cypress or raw Playwright, you need to write all your test logic in JavaScript. With webship-js, you write Gherkin and the step definitions are already there.
 
-**At scale:** Time to first test compounds across a portfolio. With a JavaScript-first tool, every new project starts with a developer building helpers, waits, and page objects before QA writes test one -- and every project's helpers end up slightly different, so nothing transfers. With webship-js, the 411 steps are the same on project one and project forty. A QA engineer who can test your flagship product can open any other repo in your organization and be writing scenarios within the hour. That portability is the difference between a testing tool and a testing standard.
+**At scale:** Time to first test compounds across a portfolio. With a JavaScript-first tool, every new project starts with a developer building helpers, waits, and page objects before QA writes test one -- and every project's helpers end up slightly different, so nothing transfers. With webship-js, the 428 steps are the same on project one and project forty. A QA engineer who can test your flagship product can open any other repo in your organization and be writing scenarios within the hour. That portability is the difference between a testing tool and a testing standard.
 
 ---
 
@@ -1084,7 +1084,7 @@ The key advantage of webship-js is **time to first test**. With Cypress or raw P
 
 ### System Requirements
 
-- **Node.js**: Version 20 or higher (LTS recommended)
+- **Node.js**: Version 24 or higher (LTS recommended)
 - **npm**: Version 9 or higher (comes with Node.js)
 - **Operating System**: Linux, macOS, or Windows
 - **Disk Space**: ~500MB (for Playwright browsers)
@@ -1097,7 +1097,7 @@ Open your terminal and verify:
 ```bash
 # Check Node.js version
 node --version
-# Expected: v20.x.x or higher
+# Expected: v24.x.x or higher
 
 # Check npm version
 npm --version
@@ -1138,7 +1138,7 @@ mkdir -p tests/assets
 - webship-js core (step definitions, PlaywrightWorld, helpers)
 - @cucumber/cucumber (Gherkin parser, test runner)
 - playwright (browser automation)
-- axios (for API testing steps)
+- axios (an HTTP client you can use in your own steps and hooks)
 
 The `--save-dev` flag adds it to your devDependencies, which is correct because testing tools are not needed in production.
 
@@ -1149,7 +1149,7 @@ The `--save-dev` flag adds it to your devDependencies, which is correct because 
 
 These are stored in your home directory's cache, not in the project. They are shared across all Playwright projects on your machine.
 
-Note the Node.js requirement: webship-js 2.0 needs Node 20 or newer. If `npm install` succeeds but tests crash with syntax errors from inside `node_modules`, an old Node version is the first thing to check.
+Note the Node.js requirement: webship-js 2.0 needs Node 24 or newer. If `npm install` succeeds but tests crash with syntax errors from inside `node_modules`, an old Node version is the first thing to check.
 
 **At scale:** If this is the third or tenth project you are setting up, stop typing these commands by hand. Put the directory skeleton, a `cucumber.js` template, and the npm scripts into a starter repository (or a small `init` script) and clone it for every new product. The win is not the saved minutes -- it is that every suite in your organization ends up with the same folder layout, so anyone can navigate any project's tests without asking where things live.
 
@@ -1289,7 +1289,8 @@ my-app-tests/
     └── webship-js/
         └── tests/
             └── step-definitions/
-                └── webship.js     # 100+ pre-built steps
+                ├── *.steps.js     # 428 pre-built steps
+                └── webship.js     # PlaywrightWorld + helpers
 ```
 
 ### Key Principles
@@ -1320,7 +1321,8 @@ module.exports = {
     // Where to find step definitions
     requireModule: [],
     require: [
-      'node_modules/webship-js/tests/step-definitions/*.js'
+      'node_modules/webship-js/tests/step-definitions/*.js',
+      'tests/step-definitions/**/*.js'
     ],
 
     // Where to find feature files
@@ -1330,20 +1332,18 @@ module.exports = {
 
     // webship-js configuration
     worldParameters: {
-      launchUrl: 'http://localhost:8080',
+      launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080',
       minWaitTime: {
         page: 3000,
         before_scenario: 0,
         after_scenario: 0,
         before_step: 0,
         after_step: 0
-      },
-      assets_folder: './tests/assets/'
+      }
     },
 
     // Output format
-    format: ['progress-bar'],
-    publishQuiet: true
+    format: ['progress-bar']
   }
 };
 ```
@@ -1354,7 +1354,7 @@ The configuration file is a CommonJS module that exports profiles. The `default`
 
 Let me explain each section:
 
-**requireModule**: Preprocessors to load before step definitions. Empty for standard JavaScript projects. You would add `['ts-node/register']` for TypeScript.
+**requireModule**: Preprocessors to load before step definitions. Empty for standard JavaScript projects. You would add `['tsx/cjs']` for TypeScript (webship-js ships `tsx`).
 
 **require**: Paths to step definition files. The glob `*.js` loads all JavaScript files. The order matters -- webship-js steps are loaded first, then your custom steps.
 
@@ -1368,8 +1368,6 @@ Let me explain each section:
 - `summary`: Just the final summary
 - `json:path/to/file.json`: JSON output for reporting tools
 - `html:path/to/file.html`: HTML report
-
-**publishQuiet**: Suppresses the "publish your results" prompt from Cucumber.
 
 Two defaults worth knowing because you will hit them eventually. First, the webship-js default profile sets the step timeout to **45000ms** -- any single step that runs longer than 45 seconds fails the scenario, which is your safety net against a hung page stalling the whole suite. Second, the shipped configuration writes a JSON report to `tests/reports/cucumber_report.json` on every run; that file is the raw material the report generator (and your CI dashboard) reads later, so do not be surprised when it appears.
 
@@ -1385,7 +1383,7 @@ The `launchUrl` in `cucumber.js` sets the default:
 
 ```javascript
 worldParameters: {
-  launchUrl: 'http://localhost:8080'
+  launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080'
 }
 ```
 
@@ -1409,9 +1407,8 @@ npm test
 **How It Works:**
 
 webship-js resolves the base URL in this order:
-1. `LAUNCH_URL` environment variable (highest priority)
-2. `worldParameters.launchUrl` in `cucumber.js` (default)
-3. Built-in fallback: `http://localhost:8080` if neither is set
+1. `LAUNCH_URL` environment variable (highest priority, read by `cucumber.js`)
+2. The fallback in `worldParameters.launchUrl` (`http://localhost:8080` in the shipped `cucumber.js`)
 
 When you write `Given I am on homepage`, webship-js navigates to this URL. When you write `When I go to "/login"`, it navigates to `{launchUrl}/login`. The resolution happens once, when the PlaywrightWorld is constructed for each scenario -- so the variable must be set when the process starts, not exported mid-run.
 
@@ -1468,7 +1465,7 @@ npm test
 
 **How It Works:**
 
-These variables are read by `playwright.config.ts` when the browser launches. `BROWSER` accepts `chromium`, `firefox`, or `webkit`. `HEADLESS` is headed only when set to the literal string `'false'`. `SLOW_MO` inserts a pause between every Playwright action; if you do not set it, webship-js picks a sensible default for the context -- 0 in CI (full speed), 300ms when running headless locally, and 800ms in headed mode so your eyes can follow what the browser is doing. Because everything is an environment variable, your debugging session leaves no trace in the repository: close the terminal and the suite is back to its defaults.
+These variables are read by `playwright.config.ts` when the browser launches. `BROWSER` accepts `chromium`, `firefox`, or `webkit`. `HEADLESS` is headed only when set to the literal string `'false'`. `SLOW_MO` inserts a pause between every Playwright action; if you do not set it, webship-js uses 300ms, and 800ms in headed mode so your eyes can follow what the browser is doing; set `SLOW_MO=0` for full speed, in CI too. Because everything is an environment variable, your debugging session leaves no trace in the repository: close the terminal and the suite is back to its defaults.
 
 **Pro Tip:** Combine them in one line for a debug run: `HEADLESS=false SLOW_MO=1000 BROWSER=firefox npx cucumber-js tests/features/auth/login.feature`. One command, one feature file, watchable speed, gone when you are done.
 
@@ -1526,12 +1523,7 @@ Here is the part that surprises people coming from older frameworks: these are b
 
 **Solution:**
 
-```javascript
-worldParameters: {
-  launchUrl: 'http://localhost:8080',
-  assets_folder: './tests/assets/'
-}
-```
+webship-js reads test files from `tests/assets/` in the project root (the World's `assetsFolder`); a path from the project root also works. No setting is needed.
 
 Populate the folder with test files:
 
@@ -1553,8 +1545,8 @@ tests/assets/
 Use them in features:
 
 ```gherkin
-When I attach the file "images/test-avatar.png" to "profile_picture"
-When I attach the file "documents/sample.pdf" to "resume"
+When I attach the file "images/test-avatar.png" to "input[name=profile_picture]"
+When I attach the file "documents/sample.pdf" to "input[name=resume]"
 ```
 
 **Pro Tip:** Keep assets small and synthetic. A 100x100 PNG tests an avatar upload as well as a 4MB photo does, and across hundreds of CI runs the difference shows up in checkout times and runner storage. The exception: keep exactly one deliberately large file for the "rejects oversized uploads" scenario.
@@ -1573,22 +1565,23 @@ The Playwright configuration can be customized. webship-js uses these defaults:
 │                                                      │
 │ Browser:     Chromium (BROWSER env to change)        │
 │ Headless:    true (HEADLESS='false' for headed)      │
-│ Slow Motion: 0 in CI / 300ms headless / 800ms headed │
+│ Slow Motion: 300ms / 800ms headed (SLOW_MO=0: full)  │
 │ Viewport:    null (uses the real window size)        │
 │ HTTPS:       ignoreHTTPSErrors: true                 │
 │ Args:        --no-sandbox                            │
-│              --disable-setuid-sandbox                │
 │              --disable-dev-shm-usage                 │
-│              --disable-accelerated-2d-canvas         │
-│              --no-first-run                          │
-│              --no-zygote                             │
-│              --disable-gpu                           │
+│              --disable-setuid-sandbox                │
+│              --ignore-certificate-errors             │
+│              --disable-extensions                    │
+│              --incognito                             │
+│              --disable-infobars                      │
+│              --start-maximized                       │
 └──────────────────────────────────────────────────────┘
 ```
 
 **How It Works:**
 
-Three of these defaults deserve a closer look. The slow-motion value adapts to context: 0 in CI because nobody is watching and speed is money, 300ms for local headless runs, 800ms when headed so a human can follow along -- override any of them with `SLOW_MO`. The `viewport: null` setting means the page gets the browser window's actual size rather than an emulated fixed viewport; when you need specific dimensions, the responsive steps and the named breakpoints (xs through xxxl) handle that explicitly per scenario. And `ignoreHTTPSErrors: true` exists because staging environments live on self-signed certificates -- without it, half your environments would fail at the TLS handshake before the first step ran.
+Three of these defaults deserve a closer look. The slow-motion value adapts to context: 300ms by default, 800ms when headed so a human can follow along -- override either with `SLOW_MO`, and set `SLOW_MO=0` in CI because nobody is watching and speed is money. The `viewport: null` setting means the page gets the browser window's actual size rather than an emulated fixed viewport; when you need specific dimensions, the responsive steps and the named breakpoints (xs through xxxl) handle that explicitly per scenario. And `ignoreHTTPSErrors: true` exists because staging environments live on self-signed certificates -- without it, half your environments would fail at the TLS handshake before the first step ran.
 
 **At scale:** The browser args list is tuned for containerized CI (`--no-sandbox`, `--disable-dev-shm-usage` are the classic fixes for Chromium dying inside Docker with cryptic crashes). If your platform team builds custom runner images, keep these defaults -- removing them is the most common cause of "the suite segfaults only on the new runners."
 
@@ -1776,10 +1769,8 @@ const common = {
     'tests/step-definitions/*.js'
   ],
   worldParameters: {
-    launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080',
-    assets_folder: './tests/assets/'
-  },
-  publishQuiet: true
+    launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080'
+  }
 };
 
 module.exports = {
@@ -1858,7 +1849,7 @@ The `common` object plus spread syntax (`...common`) is the whole trick: shared 
 
 ## Chapter Summary
 
-- webship-js = Cucumber-js + Playwright + 411 pre-built step definitions in 36 step files
+- webship-js = Cucumber-js + Playwright + 428 pre-built step definitions in 36 step files
 - Installation is three commands: `npm install`, `npx playwright install`, create config
 - The `cucumber.js` config file controls paths, URLs, wait times, and output
 - `launchUrl` is the most important setting -- override with `LAUNCH_URL` env var
@@ -2158,7 +2149,7 @@ Feature: Blog Post Management
 
 The Background runs before **every** scenario. In this example, every scenario starts logged in and on the admin posts page. Without Background, each scenario would repeat those three lines.
 
-Three steps here deserve a closer look. `I am a logged in user with the "admin" user` is a custom step -- the kind you will build yourself in Chapter 17 (the built-in route is the auth-state steps, which save a logged-in session once and restore it per scenario). The WYSIWYG step targets CKEditor and contenteditable fields, which ordinary fill steps cannot reach because the editable area is not a normal input. And the dialog step comes **before** the click on purpose: Playwright dialogs must be armed in advance. `Given I will accept the next dialog` registers a one-shot handler; when the Delete button fires `confirm()`, the handler accepts it. Put the step after the click and the dialog has already appeared with nobody listening -- the scenario hangs until the 45-second step timeout kills it.
+Three steps here deserve a closer look. `I am a logged in user with the "admin" user` is a custom step -- the kind you will build yourself in Chapter 17 (the built-in route is the auth-state steps, which save a logged-in session once and restore it per scenario). The WYSIWYG step targets CKEditor and contenteditable fields, which ordinary fill steps cannot reach because the editable area is not a normal input. And the dialog step comes **before** the click on purpose: Playwright dialogs must be armed in advance. `Given I will accept the next dialog` registers a one-shot handler; when the Delete button fires `confirm()`, the handler accepts it. Put the step after the click and the dialog has already appeared with nobody listening -- Playwright dismisses it, the delete never runs, and the scenario fails at the next assertion.
 
 ```mermaid
 flowchart LR
@@ -2363,8 +2354,8 @@ Feature: Bulk User Import
     And I fill in the form with the following data:
       | First Name | Last Name | Email              | Role   |
       | Jane       | Doe       | jane@example.com   | admin  |
-      | Ahmad      | Ali       | ahmad@example.com  | editor |
-      | Sara       | Hassan    | sara@example.com   | viewer |
+      | John       | Doe       | john@example.com   | editor |
+      | Alex       | Doe       | alex@example.com   | viewer |
     And I press "Import Users"
     And wait for AJAX to finish
     Then I should see "3 users imported successfully"
@@ -2392,7 +2383,7 @@ Feature: User Profile
     And I fill in "First Name" with "Jane"
     And I fill in "Last Name" with "Doe"
     And I fill in "Email" with "jane@example.com"
-    And I fill in "Phone" with "+962-79-1234567"
+    And I fill in "Phone" with "+1-555-0100"
     And I select "Canada" from "Country"
     And I fill in "Bio" with "Software engineer and BDD enthusiast"
     And I press "Save Profile"
@@ -2410,7 +2401,7 @@ That version works, and each `And I fill in` step is explicit. But webship-js 2.
       | First Name | Jane                                 |
       | Last Name  | Doe                                  |
       | Email      | jane@example.com                     |
-      | Phone      | +962-79-1234567                      |
+      | Phone      | +1-555-0100                      |
       | Bio        | Software engineer and BDD enthusiast |
     And I select "Canada" from "Country"
     And I press "Save Profile"
@@ -2420,13 +2411,13 @@ That version works, and each `And I fill in` step is explicit. But webship-js 2.
 
 **How It Works:**
 
-`When I fill in the following:` walks the table row by row and runs each pair through the exact same field resolution as a single fill step: it looks for a label matching the left column first, then falls back to id, name, and placeholder. So the table is not a different mechanism -- it is the same mechanism, batched. That matters for debugging: if "Phone" cannot be found, the failure points at that row, and the fix is the same fix you would make for a standalone fill step.
+`When I fill in the following:` walks the table row by row and runs each pair through the exact same field resolution as a single fill step: it looks for a label matching the left column first, then falls back to placeholder and name. So the table is not a different mechanism -- it is the same mechanism, batched. That matters for debugging: if "Phone" cannot be found, the failure points at that row, and the fix is the same fix you would make for a standalone fill step.
 
 Two practical notes. The select stays outside the table because dropdowns go through `I select ... from ...`, not the fill logic. And the table form earns its keep at around four fields or more -- below that, individual fill steps read just as well and produce more precise step-level timing in reports.
 
 ### Recipe 11: Multi-Column Data Tables for Verification
 
-**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "Ahmad" is on the row that says "admin" and "Jane" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
+**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "John" is on the row that says "admin" and "Jane" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
 
 **Solution:**
 
@@ -2438,7 +2429,7 @@ Feature: User List
     And wait for AJAX to finish
     Then I should see "Jane"
     And I should see "admin"
-    And I should see "Ahmad"
+    And I should see "John"
     And I should see "editor"
 ```
 
@@ -2460,6 +2451,10 @@ The two solutions test different claims. The first scenario's `I should see` ste
 Use presence checks for "did the data load at all" and row-scoped checks for "is the data attached to the right record". Most table bugs that reach production are the second kind, and they are invisible to the first kind of assertion. Chapter 9 goes deep on table testing, including cell-level and column-level checks.
 
 **At scale:** Admin tables are where multi-project portfolios quietly rot -- every CMS-based product has a user list, a content list, an orders list, and they all change shape during upgrades. Standardize on row-scoped assertions for anything destructive (Delete, Unpublish, Revoke) as a house rule. When the platform team rolls a framework upgrade across 20 sites, the suites that assert row association catch the shifted-column regressions; the suites that assert bare text wave them through.
+
+---
+
+## 3.6 Doc Strings
 
 Doc Strings let you pass multiline text to a step.
 
@@ -2538,7 +2533,7 @@ Feature: API - Create Product
 
 **How It Works:**
 
-The API steps run on axios, not on the browser -- no page, no Playwright, no rendering. `Given the API base URL is` sets the root every request in the scenario resolves against, and each `I set header` accumulates a header that rides along on every subsequent request in that scenario, which is exactly what you want for auth tokens. The Doc String body is sent verbatim: `99.99` stays a number and the nested `metadata` object stays nested, because nothing re-parses or re-serializes your payload on the way out. `Then the API response code should be 201` asserts the status, and `the API response should contain` does a substring check against the response body. When you need to assert structure rather than presence -- "the `name` field specifically, not just the string anywhere" -- the JSON-pointer step (`Then the JSON response should have "/name" equal to ...`) does that, and Chapter 11 covers it along with `{{key}}` placeholders for chaining values from one response into the next request.
+The API steps run on Playwright's request client, not in the page -- no navigation, no rendering. `Given the API base URL is` sets the root every request in the scenario resolves against, and each `I set header` accumulates a header that rides along on every subsequent request in that scenario, which is exactly what you want for auth tokens. The Doc String body is sent verbatim: `99.99` stays a number and the nested `metadata` object stays nested, because nothing re-parses or re-serializes your payload on the way out. `Then the API response code should be 201` asserts the status, and `the API response should contain` does a substring check against the response body. When you need to assert structure rather than presence -- "the `name` field specifically, not just the string anywhere" -- the JSON-pointer step (`Then the JSON response should have "/name" equal to ...`) does that, and Chapter 11 covers it along with `{{key}}` placeholders for chaining values from one response into the next request.
 
 While you are debugging a contract, `Then print API response` dumps the full response body to the test output -- crude and perfect.
 
@@ -2742,10 +2737,10 @@ Feature: Product Search
 
   Scenario: Search by exact product name
     Given I am on homepage
-    When I fill in "Search" with "MacBook Pro"
+    When I fill in "Search" with "ShopDemo Laptop"
     And I press "Search"
     And wait for AJAX to finish
-    Then I should see "MacBook Pro"
+    Then I should see "ShopDemo Laptop"
 ```
 
 **How It Works:**
@@ -2800,7 +2795,7 @@ Fonctionnalité: Connexion
 
 **How It Works:**
 
-The `# language: XX` header must be the first line of the file -- it switches the parser's keyword dictionary before parsing begins, so `سيناريو` and `Scénario` are recognized exactly like `Scenario`. Crucially, the keyword is the only thing being translated. Step matching ignores the keyword entirely and matches on the text after it, which is why the examples above mix Arabic keywords with English step text: `عندما I go to "/login"` resolves to the same built-in step definition as `When I go to "/login"`. That mixed mode is not a hack; it is the pragmatic sweet spot. The 411 built-in webship-js steps match English patterns, so keeping step text in English means the whole built-in library keeps working while the structure -- Feature title, scenario names, descriptions -- speaks the team's language.
+The `# language: XX` header must be the first line of the file -- it switches the parser's keyword dictionary before parsing begins, so `سيناريو` and `Scénario` are recognized exactly like `Scenario`. Crucially, the keyword is the only thing being translated. Step matching ignores the keyword entirely and matches on the text after it, which is why the examples above mix Arabic keywords with English step text: `عندما I go to "/login"` resolves to the same built-in step definition as `When I go to "/login"`. That mixed mode is not a hack; it is the pragmatic sweet spot. The 428 built-in webship-js steps match English patterns, so keeping step text in English means the whole built-in library keeps working while the structure -- Feature title, scenario names, descriptions -- speaks the team's language.
 
 If you want fully localized step text too, that is possible: step definitions match regular expressions, and nothing stops you writing custom steps with Arabic patterns that delegate to the same helpers. The cost is that you now maintain a translation layer of step definitions, so reserve it for teams where stakeholders truly cannot work with mixed text. Chapter 32 covers testing international and RTL sites in depth -- a different problem (the SITE is multilingual) from this one (the TEAM is).
 
@@ -2835,7 +2830,7 @@ Imperative                                              Declarative
 
 **Solution:**
 
-**Before (Imperative -- 12 steps, fragile):**
+**Before (Imperative -- 14 steps, fragile):**
 
 ```gherkin
 Scenario: Admin creates a new user
@@ -2855,7 +2850,7 @@ Scenario: Admin creates a new user
   Then I should see "User created"
 ```
 
-**After (Declarative -- 5 steps, resilient):**
+**After (Declarative -- 8 steps, resilient):**
 
 ```gherkin
 Scenario: Admin creates a new user
@@ -2878,7 +2873,7 @@ Scenario: Admin creates a new user
 
 **How It Works:**
 
-Two pieces of webship-js machinery make the declarative version practical. First, field resolution is label-first: `I fill in "Email" with ...` looks for a form label reading "Email" before falling back to id, name, and placeholder. The label is what the user sees, and it is the most stable thing on the page -- redesigns change ids and class names constantly, but renaming "Email" to something else is a product decision someone would notice in review. Writing scenarios against labels means writing them against the same contract the user relies on. Second, the auto-settle hook removes the wait bookkeeping: after every state-changing step, webship-js runs smartSettle with a 1500ms budget, waiting for in-flight requests and pending timers to drain. The imperative version's scattered `wait for AJAX to finish` lines were mostly doing that job by hand; the declarative version keeps only the one after the final submit, where a slow server round-trip deserves an explicit, readable marker.
+Two pieces of webship-js machinery make the declarative version practical. First, field resolution is label-first: `I fill in "Email" with ...` looks for a form label reading "Email" before falling back to placeholder and name. The label is what the user sees, and it is the most stable thing on the page -- redesigns change ids and class names constantly, but renaming "Email" to something else is a product decision someone would notice in review. Writing scenarios against labels means writing them against the same contract the user relies on. Second, the auto-settle hook removes the wait bookkeeping: after every state-changing step, webship-js runs smartSettle with a 1500ms budget, waiting for in-flight requests and pending timers to drain. The imperative version's scattered `wait for AJAX to finish` lines were mostly doing that job by hand; the declarative version keeps only the one after the final submit, where a slow server round-trip deserves an explicit, readable marker.
 
 This is the repo rule "test behaviour, not implementation" applied at the Gherkin layer. The before-version tests the implementation (these ids, this page flow); the after-version tests the behavior (an admin can create a user). Only the second survives contact with a redesign.
 
@@ -3126,7 +3121,7 @@ This scenario tests the complete happy path:
 
 The defensive check in the middle (`Then I should see "Sign In"`) catches a common problem: the test navigates to `/login` but the page did not load correctly. Without this check, the test would try to fill in fields that do not exist and give a confusing error. With it, a broken login PAGE fails at step three with "Sign In not found", while broken login LOGIC fails at the dashboard assertion -- two different bugs, immediately distinguishable in the report.
 
-A few things happen between the lines. The fill steps resolve "Email" and "Password" label-first -- the visible label, then id, name, and placeholder -- so the scenario survives markup changes that keep the labels. After `I press "Sign In"`, webship-js's auto-settle hook is already waiting out the form submission; the explicit `wait for AJAX to finish` adds a larger budget and, just as importantly, documents in plain text that a server round-trip happens here. And the closing trio matters as a set: "Dashboard" proves navigation, "Welcome" proves the page rendered user content, and `I should not see "Sign In"` proves the app did not silently bounce back to the form -- the failure mode where login "works" but the session never sticks.
+A few things happen between the lines. The fill steps resolve "Email" and "Password" label-first -- the visible label, then placeholder and name -- so the scenario survives markup changes that keep the labels. After `I press "Sign In"`, webship-js's auto-settle hook is already waiting out the form submission; the explicit `wait for AJAX to finish` adds a larger budget and, just as importantly, documents in plain text that a server round-trip happens here. And the closing trio matters as a set: "Dashboard" proves navigation, "Welcome" proves the page rendered user content, and `I should not see "Sign In"` proves the app did not silently bounce back to the form -- the failure mode where login "works" but the session never sticks.
 
 **At scale:** This scenario is deliberately shaped so it can be identical on every project you run -- only the labels and landing-page text vary. Make `login.feature` the first file in your starter template, tag it `@smoke`, and wire `--tags @smoke` into every deploy pipeline. When login coverage is a template inherited on day one rather than a task on a backlog, the weekend-outage story above stops being possible anywhere in the portfolio.
 
@@ -3447,8 +3442,8 @@ Output (if the feature does not exist yet):
 4 steps (2 passed, 1 failed, 1 skipped)
 
 Failing step:
-  When I go to "/profile"
-  Error: Navigation to http://localhost:8080/profile failed: 404
+  Then I should see "My Profile"
+  Error: Expected to find "My Profile" on the page
 ```
 
 This is RED. The `/profile` page does not exist yet. That is expected and correct.
@@ -3536,7 +3531,7 @@ Skipped (`-`) is the one that protects you. The moment a step fails, Cucumber ab
 npx cucumber-js --format progress-bar
 
 # Detailed output (shows each step)
-npx cucumber-js --format progress
+npx cucumber-js --format @cucumber/pretty-formatter
 
 # Summary only (just pass/fail counts)
 npx cucumber-js --format summary
@@ -3558,7 +3553,7 @@ npx cucumber-js \
 
 Reporters are independent consumers of the same run -- you are not re-running tests to get a second format, you are attaching another listener to the one execution. That is why you can stack `--format` flags: the progress bar prints to your terminal for a human watching, while `json:reports/results.json` writes the machine-readable record to disk in the same pass. The JSON file is the important one for teams. It is the canonical artifact webship-js's own report generator (`bin/generate-reports.js`) reads to build the HTML and PDF, and it carries every step, status, timing, and attached screenshot, so it is the single source everything downstream is derived from.
 
-The default `progress-bar` is deliberately terse because CI logs are read by machines and skimmed by humans -- one character per step keeps a thousand-step run to a few screens. The verbose `progress` format is for the moment you are debugging a specific scenario locally and want to see each step's text scroll by.
+The default `progress-bar` is deliberately terse because CI logs are read by machines and skimmed by humans -- one character per step keeps a thousand-step run to a few screens. The verbose `@cucumber/pretty-formatter` format (the default in the `cucumber.js` webship-js ships) is for the moment you are debugging a specific scenario locally and want to see each step's text scroll by.
 
 **At scale:** Standardize on writing the JSON report at a fixed path in every project, even the ones nobody has wired a dashboard to yet. The terminal format is a personal preference that can vary by developer; the JSON artifact is a contract. Once every suite across the portfolio emits `reports/results.json` in the same place, one CI template can collect them, one script can roll them into a cross-project quality dashboard, and a new project joins the dashboard for free the day it lands -- no per-project reporting code to write.
 
@@ -3579,8 +3574,7 @@ module.exports = {
     format: [
       'progress-bar',
       'html:reports/cucumber-report.html'
-    ],
-    publishQuiet: true
+    ]
   }
 };
 ```
@@ -3729,7 +3723,7 @@ Feature: Create Blog Post
   @smoke
   Scenario: Create a simple blog post
     When I fill in "Title" with "Getting Started with BDD"
-    And I fill the rich text editor field "Body" with "<p>BDD is a powerful approach to software development.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>BDD is a powerful approach to software development.</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published successfully"
@@ -3737,25 +3731,25 @@ Feature: Create Blog Post
   @regression
   Scenario: Create post with all fields
     When I fill in "Title" with "Complete Guide to webship-js"
-    And I fill the rich text editor field "Body" with "<p>Learn automated testing with webship-js.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Learn automated testing with webship-js.</p>"
     And I fill in "Excerpt" with "A comprehensive guide"
     And I select "Technology" from "Category"
     And I fill in "Tags" with "bdd, testing, automation"
-    And I attach the file "test-image.png" to "Featured Image"
+    And I attach the file "test-image.png" to "input[name=featured_image]"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published successfully"
 
   @regression
   Scenario: Cannot create post without title
-    And I fill the rich text editor field "Body" with "<p>Some content</p>"
+    When I fill in the WYSIWYG field "Body" with the "<p>Some content</p>"
     And I press "Publish"
     Then I should see "Title is required"
 
   @regression
   Scenario: Create post as draft
     When I fill in "Title" with "Draft Post"
-    And I fill the rich text editor field "Body" with "<p>Work in progress.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Work in progress.</p>"
     And I press "Save as Draft"
     And wait for AJAX to finish
     Then I should see "Draft saved"
@@ -3992,7 +3986,7 @@ Feature: Page Reload Behavior
 
     When I reload the page
     And wait for AJAX to finish
-    Then I should see "Jane" value in the "Display Name" input element
+    Then the "Display Name" field should contain "Jane"
 ```
 
 **How It Works:**
@@ -4198,7 +4192,7 @@ A `#fragment` in the URL never reaches the server -- the browser loads `/faq`, t
 
 ## Recipe 41: Clicking Links
 
-**Problem:** A new hire writes their first scenario, uses `When I click "Submit"` on a button, and watches it fail with "element not found" while the button sits right there on the screen. The click/press distinction trips up everyone exactly once. Meanwhile, the seasoned mistake is different: clicking by CSS class, which works until the next theme update renames everything. You want link clicks that read like English and survive a redesign.
+**Problem:** A new hire writes their first scenario, uses `When I click "Submit"` on a button that reads "Submit order", and watches it fail with "element not found" while the button sits right there on the screen. Whole-text matching trips up everyone exactly once. Meanwhile, the seasoned mistake is different: clicking by CSS class, which works until the next theme update renames everything. You want link clicks that read like English and survive a redesign.
 
 **Solution:**
 
@@ -4229,18 +4223,18 @@ Feature: Link Interactions
 
 **How It Works:**
 
-`When I click "About Us"` finds an `<a>` element with the text "About Us" and clicks it. The selector strategy:
+`When I click "About Us"` finds a link or button whose visible text is "About Us" and clicks it. The selector strategy:
 
 ```
-Priority order for finding the element:
-1. Link text content: <a>About Us</a>
-2. Link title attribute: <a title="About Us">...</a>
-3. Link aria-label: <a aria-label="About Us">...</a>
+Elements searched, first match wins:
+1. Links: <a>About Us</a>
+2. Buttons: <button>, [role="button"], <input type="button|submit">
+The whole visible text must match (case-sensitive, white space collapsed)
 ```
 
 **Important distinction:**
-- `When I click "Text"` -- for links (`<a>` elements)
-- `When I press "Text"` -- for buttons (`<button>`, `<input type="submit">`)
+- `When I click "Text"` -- reads best for links (`<a>` elements); it reaches buttons too
+- `When I press "Text"` -- reads best for buttons (`<button>`, `<input type="submit">`); it reaches links too
 
 webship-js 2.0 also gives you role-based clicks built on Playwright's `getByRole`:
 
@@ -4429,7 +4423,7 @@ The `Background` logs in and lands on `/admin` before each scenario, so the menu
 - Test redirects by checking page content first; pin the address with `Then I should be on "/path"` when the URL itself is the behaviour
 - Test error pages (404s) to ensure good user experience
 - Use `wait for AJAX to finish` after dynamic page transitions
-- `click` is for links, `press` is for buttons
+- `click` reads best for links, `press` for buttons; both match the whole visible text
 
 Next chapter: Form Testing -- the most recipe-rich chapter in the book.
 
@@ -4470,7 +4464,7 @@ Feature: Text Input
     And I fill in "Password" with "SecureP@ss123"
 
     # Phone input
-    And I fill in "Phone" with "+962-79-1234567"
+    And I fill in "Phone" with "+1-555-0100"
 
     # URL input
     And I fill in "Website" with "https://example.com"
@@ -4482,7 +4476,7 @@ Feature: Text Input
 
 **How It Works:**
 
-`When I fill in "First Name" with "Jane"` resolves the field **label-first**, then falls back to id, name, and placeholder:
+`When I fill in "First Name" with "Jane"` resolves the field **label-first**, then falls back to placeholder and name:
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -4491,11 +4485,11 @@ Feature: Text Input
 │ 1. Label text:     <label for="fname">First Name</label>      │
 │                    <input id="fname" />                        │
 │                                                                │
-│ 2. ID attribute:   <input id="first-name" />                  │
+│ 2. Placeholder:    <input placeholder="First Name" />         │
 │                                                                │
-│ 3. Name attribute: <input name="first_name" />                │
+│ 3. Name attribute: <input name="First Name" />                │
 │                                                                │
-│ 4. Placeholder:    <input placeholder="First Name" />         │
+│ For an id or another attribute, use the "by attr" variant.    │
 │                                                                │
 │ The FIRST match wins. Label-first means your step targets     │
 │ what the USER sees -- ids and names can change in a refactor, │
@@ -4511,7 +4505,7 @@ Two variants worth knowing. For long forms, the table form fills everything in o
 When I fill in the following:
   | First Name | Jane                |
   | Email      | jane@example.com    |
-  | Phone      | +962-79-1234567     |
+  | Phone      | +1-555-0100     |
 ```
 
 And when a field genuinely has no usable label -- custom widgets, generated markup -- you can target a test attribute directly: `When I fill in "user-email" with "jane@example.com" by its "data-test" attribute`.
@@ -4530,7 +4524,7 @@ Feature: Input Value Verification
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
     And wait for AJAX to finish
-    Then I should see "admin" value in the "Username" input element
+    Then the "Username" field should contain "admin"
 
   Scenario: Verify saved form data
     Given I am a logged in user with the "admin" user
@@ -4540,7 +4534,7 @@ Feature: Input Value Verification
     And wait for AJAX to finish
     When I reload the page
     And wait for AJAX to finish
-    Then I should see "Tester Demo" value in the "Display Name" input element
+    Then the "Display Name" field should contain "Tester Demo"
 ```
 
 **How It Works:**
@@ -4620,7 +4614,7 @@ Feature: Dropdown Selection
     And I select "Mr." from "Title"
     And I select "Canada" from "Country"
     And I select "English" from "Preferred Language"
-    And I select "UTC+3" from "Timezone"
+    And I select "UTC" from "Timezone"
     And I press "Register"
     And wait for AJAX to finish
     Then I should see "Registration successful"
@@ -4826,7 +4820,7 @@ Feature: Rich Text Editor
     When I go to "/admin/posts/new"
     And wait for AJAX to finish
     And I fill in "Title" with "My BDD Journey"
-    And I fill the rich text editor field "Body" with "<p>Today I started learning <strong>BDD</strong> with webship-js.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Today I started learning <strong>BDD</strong> with webship-js.</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published"
@@ -4836,7 +4830,7 @@ Feature: Rich Text Editor
     When I go to "/admin/posts/new"
     And wait for AJAX to finish
     And I fill in "Title" with "Feature List"
-    And I fill the rich text editor field "Body" with "<h2>Features</h2><ul><li>Easy to use</li><li>Powerful automation</li><li>Beautiful reports</li></ul><p>Try it <em>today</em>!</p>"
+    And I fill in the WYSIWYG field "Body" with the "<h2>Features</h2><ul><li>Easy to use</li><li>Powerful automation</li><li>Beautiful reports</li></ul><p>Try it <em>today</em>!</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published"
@@ -4849,7 +4843,7 @@ Rich text editors (CKEditor, TinyMCE, Quill, Froala, etc.) replace standard `<te
 - iframes with their own document
 - Shadow DOM elements
 
-The `I fill the rich text editor field` step handles this complexity by:
+The `I fill in the WYSIWYG field` step handles this complexity by:
 1. Finding the editor instance by its field name
 2. Accessing the editor's internal API
 3. Setting the content programmatically
@@ -4879,8 +4873,8 @@ Feature: Complete Content Form
     And I fill in "Meta Description" with "Learn how to set up automated tests"
 
     # Rich text editors
-    And I fill the rich text editor field "Summary" with "<p>A beginner-friendly guide to automated testing.</p>"
-    And I fill the rich text editor field "Body" with "<h2>Introduction</h2><p>Automated testing saves time and catches bugs early.</p><h2>Getting Started</h2><p>Install webship-js and write your first test in minutes.</p>"
+    And I fill in the WYSIWYG field "Summary" with the "<p>A beginner-friendly guide to automated testing.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<h2>Introduction</h2><p>Automated testing saves time and catches bugs early.</p><h2>Getting Started</h2><p>Install webship-js and write your first test in minutes.</p>"
 
     # Dropdown
     And I select "Technology" from "Category"
@@ -4889,7 +4883,7 @@ Feature: Complete Content Form
     And I check "Featured Article"
 
     # File upload
-    And I attach the file "test-image.png" to "Featured Image"
+    And I attach the file "test-image.png" to "input[name=featured_image]"
 
     # Submit
     And I press "Publish"
@@ -4899,7 +4893,7 @@ Feature: Complete Content Form
 
 **How It Works:**
 
-Each element type gets its specialist step, but they all share the same label-first resolution -- so the scenario reads like the form itself, top to bottom. The comments grouping the steps are not decoration: when this scenario fails at step 9 of 12, the report shows exactly which group broke, and a content editor can read the scenario and confirm it matches their real workflow. That review -- "yes, this is how we publish" -- is worth more than any code review for catching a missing required field. For the three plain text fields at the top, the table step (`When I fill in the following:`) would compress them to one step; with a mixed form like this, many teams prefer the explicit one-step-per-field version because the diff stays readable when the form changes.
+Each element type gets its specialist step, but they all share the same label-first resolution -- so the scenario reads like the form itself, top to bottom. The comments grouping the steps are not decoration: when this scenario fails at step 9 of 14, the report shows exactly which group broke, and a content editor can read the scenario and confirm it matches their real workflow. That review -- "yes, this is how we publish" -- is worth more than any code review for catching a missing required field. For the three plain text fields at the top, the table step (`When I fill in the following:`) would compress them to one step; with a mixed form like this, many teams prefer the explicit one-step-per-field version because the diff stays readable when the form changes.
 
 ---
 
@@ -4916,7 +4910,7 @@ Feature: File Upload
   Scenario: Upload a profile picture
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
-    And I attach the file "test-image.png" to "profile_picture"
+    And I attach the file "test-image.png" to "input[name=profile_picture]"
     And I press "Upload"
     And wait for AJAX to finish
     Then I should see "Profile picture updated"
@@ -4924,21 +4918,21 @@ Feature: File Upload
 
 **How It Works:**
 
-`When I attach the file "test-image.png" to "profile_picture"` does the following:
+`When I attach the file "test-image.png" to "input[name=profile_picture]"` does the following:
 
-1. Looks for the file at `{assets_folder}/test-image.png`
-2. Finds the file input element (`<input type="file" name="profile_picture">`)
+1. Looks for the file at `tests/assets/test-image.png`, then as written from the project root
+2. Finds the file input element by the CSS selector (`<input type="file" name="profile_picture">`)
 3. Uses Playwright's `setInputFiles()` to attach the file
 
 `setInputFiles()` is the trick that makes this possible: it sets the input's file list directly at the protocol level and fires the `change` event, so the page reacts exactly as if a user had picked the file -- preview thumbnails render, upload progress starts -- but no native OS dialog ever opens. That dialog is the reason generic click automation cannot do uploads; Playwright simply routes around it.
 
-The file must exist in your `assets_folder` (configured in `cucumber.js`). If the file is not found, the step fails with a clear error message -- before touching the browser, which makes a missing asset easy to tell apart from a broken upload.
+The file must exist in your project's `tests/assets/` folder (or be named by its path from the project root). If the file is not found, the step fails with a clear error message -- before touching the browser, which makes a missing asset easy to tell apart from a broken upload.
 
 **At scale:** Keep the test assets folder small, versioned, and shared. A handful of canonical files -- a tiny valid PNG, an oversized image, a PDF, a file with a unicode name -- covers nearly every upload scenario on every project, and committing them to the suite repository means CI runners and new laptops get identical bytes. Resist real-world-sized files: a 4MB "realistic" image uploaded by forty nightly suites is pure CI cost with zero added coverage. Test size limits with a file just over the limit, not a huge one.
 
 ### Recipe 58: Testing Upload Validation
 
-**Problem:** Someone uploads a PDF where the avatar goes, and either the app politely refuses -- or the image pipeline chokes, the profile page renders a broken image for every visitor, and you find out from a screenshot in Slack. Upload validation is written once and then forgotten; meanwhile file-type checks are also a security boundary. The rejection paths deserve the same coverage as the happy one.
+**Problem:** Someone uploads a PDF where the avatar goes, and either the app politely refuses -- or the image pipeline chokes, the profile page renders a broken image for every visitor, and you find out from a screenshot in the team chat. Upload validation is written once and then forgotten; meanwhile file-type checks are also a security boundary. The rejection paths deserve the same coverage as the happy one.
 
 **Solution:**
 
@@ -4949,13 +4943,13 @@ Feature: Upload Validation
     When I go to "/profile/edit"
 
   Scenario: Upload valid image
-    When I attach the file "test-image.png" to "profile_picture"
+    When I attach the file "test-image.png" to "input[name=profile_picture]"
     And I press "Upload"
     And wait for AJAX to finish
     Then I should see "Profile picture updated"
 
   Scenario: Upload invalid file type
-    When I attach the file "sample.pdf" to "profile_picture"
+    When I attach the file "sample.pdf" to "input[name=profile_picture]"
     And I press "Upload"
     Then I should see "Only image files are allowed"
 
@@ -5192,19 +5186,19 @@ Feature: Wizard Navigation
     And wait for AJAX to finish
     Then I should see "Step 2 of 3"
     # First Name should still be filled
-    Then I should see "Jane" value in the "First Name" input element
+    Then the "First Name" field should contain "Jane"
 
     # Go back to Step 1
     When I press "Previous"
     And wait for AJAX to finish
     Then I should see "Step 1 of 3"
     # Email should still be filled
-    Then I should see "test@example.com" value in the "Email" input element
+    Then the "Email" field should contain "test@example.com"
 ```
 
 **How It Works:**
 
-The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `"Jane" value in the "First Name" input element` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
+The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `the "First Name" field should contain "Jane"` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
 
 ### Recipe 65: Conditional Form Fields
 
@@ -5280,17 +5274,16 @@ This recipe is where webship-js's timer tracking earns its keep. The debounce in
 │ Check a checkbox                 │ I check "Label"                  │
 │ Uncheck a checkbox               │ I uncheck "Label"                │
 │ Select radio button              │ I select radio button "Label"    │
-│ Upload a file                    │ I attach the file "f" to "Field" │
-│ Fill rich text editor            │ I fill the rich text editor      │
-│                                  │   field "Name" with "HTML"       │
+│ Upload a file                    │ I attach the file "f" to "css"   │
+│ Fill rich text editor            │ I fill in the WYSIWYG field      │
+│                                  │   "Name" with the "HTML"         │
 │ Click a button (submit)          │ I press "Button Text"            │
 │ Click a link                     │ I click "Link Text"              │
 │ Verify text visible              │ I should see "text"              │
 │ Verify text NOT visible          │ I should not see "text"          │
 │ Verify checkbox checked          │ the "X" checkbox is checked      │
 │ Verify radio selected            │ the "X" radio button is selected │
-│ Verify input value               │ I should see "X" value in the    │
-│                                  │   "Y" input element              │
+│ Verify input value               │ the "Y" field should contain "X" │
 └──────────────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -5299,13 +5292,13 @@ This recipe is where webship-js's timer tracking earns its keep. The debounce in
 ## Chapter Summary
 
 - webship-js covers all standard form elements: text, select, checkbox, radio, file, rich text
-- The `buildSelector` helper tries multiple strategies to find elements (label, placeholder, name, id)
+- Fill steps try several strategies to find a field (label, then placeholder, then name); the "by attr" variants reach an id or any other attribute
 - Use `wait for AJAX to finish` after actions that trigger server requests
 - Scenario Outline is perfect for validation testing with many inputs
 - Test the complete form workflow: fill → submit → verify
 - Complex patterns (wizards, conditional fields) just combine basic steps
-- Rich text editors need the special `fill the rich text editor field` step
-- File uploads require test files in the `assets_folder`
+- Rich text editors need the special `fill in the WYSIWYG field` step
+- File uploads require test files in `tests/assets/`
 
 Next chapter: mastering the art of waiting for dynamic content.
 
@@ -5478,7 +5471,7 @@ In practice you can often skip the explicit step, because webship-js runs `smart
 
 ## Recipe 68: Wait for Page Load
 
-**Problem:** The analytics page pulls in two chart libraries, a map widget, and forty thumbnails. On your machine it renders in under a second; on the shared CI runner -- throttled, cold cache, three other suites competing for bandwidth -- the chart script is still downloading when your assertion fires. `wait for AJAX to finish` does not help here, because nothing is an XHR yet: it is plain old resources arriving slowly, before the page's JavaScript even gets a chance to run.
+**Problem:** The analytics page pulls in two chart libraries, a map widget, and forty thumbnails. On your machine it renders in under a second; on the shared CI runner -- throttled, cold cache, three other suites competing for bandwidth -- the chart script is still downloading when your assertion fires. `wait for AJAX to finish` would wait it out too, but its name says the wrong thing: nothing is an XHR yet, it is plain old resources arriving slowly, before the page's JavaScript even gets a chance to run.
 
 **Solution:**
 
@@ -5487,7 +5480,7 @@ Feature: Heavy Page Loading
   Scenario: Report page with many charts
     Given I am a logged in user with the "admin" user
     When I go to "/admin/analytics"
-    And wait for the page to load
+    And wait until the page is loaded
     Then I should see "Analytics Dashboard"
     And I should see "Traffic Chart"
     And I should see "Revenue Chart"
@@ -5495,14 +5488,14 @@ Feature: Heavy Page Loading
 
 **How It Works:**
 
-`And wait for the page to load` checks `document.readyState` until it equals `"complete"`. This means:
+`And wait until the page is loaded` runs `smartSettle` with a 10-second budget: it waits for the body, the `domcontentloaded` and `networkidle` load states, and then for in-flight requests, pending timers, and DOM mutations to go quiet. This means:
 - The HTML document has been fully parsed
-- All sub-resources (images, stylesheets, scripts) have finished loading
-- The `load` event has fired
+- The network has gone idle, so sub-resources (images, stylesheets, scripts) have arrived
+- The page's own JavaScript has finished its requests and its rendering
 
-This is more thorough than `wait for AJAX` because it waits for ALL resources, not just XHR/Fetch requests.
+It is the same engine and the same 10-second budget as `wait for AJAX to finish`; the difference is the name. Pick the phrase that says what the scenario is waiting for: resources here, data after a click.
 
-Know what it does *not* cover, though: anything the page's JavaScript starts **after** the `load` event. A dashboard that fires its data requests on load will be "complete" by this step's definition while the charts are still empty. That is why the two waits pair so well -- `wait for the page to load` for the resource phase, `wait for AJAX to finish` for the data phase. Also worth knowing: every navigation step already probes `domcontentloaded` and `networkidle` inside its `smartSettle` budget, so ordinary pages rarely need this step at all. Reach for it on the genuinely heavy ones -- report pages, media galleries, anything where the resources themselves are the slow part.
+Know what it does *not* cover, though: work the page starts **after** it has gone quiet, such as a poll that fires every 30 seconds. Also worth knowing: every navigation step already probes `domcontentloaded` and `networkidle` inside its `smartSettle` budget, so ordinary pages rarely need this step at all. Reach for it on the genuinely heavy ones -- report pages, media galleries, anything where the resources themselves are the slow part.
 
 ---
 
@@ -5531,10 +5524,10 @@ Feature: Timed Waits
     And wait 5s
     Then I should not see "Settings saved"
 
-  Scenario: Default wait
+  Scenario: Wait with an upper bound
     Given I am on homepage
     When I press "Process"
-    And wait
+    And wait max of 10 seconds
     Then I should see "Done"
 ```
 
@@ -5543,7 +5536,7 @@ Feature: Timed Waits
 - `And wait 2s` -- waits **up to** 2 seconds for the page to settle
 - `And wait 3s` -- waits up to 3 seconds
 - `And wait 5s` -- waits up to 5 seconds
-- `And wait` -- uses the default budget configured in `minWaitTime`
+- `And wait max of 10 seconds` -- the same budget, phrased as an upper bound
 
 Notice the "up to". In webship-js 2.0 these are not raw sleeps -- remember, there are no static sleeps anywhere in the framework. Each duration becomes a `smartSettle` budget. If the page is already quiet, the wait exits early instead of burning your CI minutes. If a timer is pending -- the carousel's next-slide callback, the toast's dismiss timer, both ordinary `setTimeout` calls counted in `window.__webshipPendingTimers` -- the settle condition cannot be met, so the wait holds for its full budget. That gives you exactly the behaviour each scenario above needs: sleep-like patience while the animation timer runs, zero wasted time when there is nothing to wait for.
 
@@ -5555,8 +5548,8 @@ Notice the "up to". In webship-js 2.0 these are not raw sleeps -- remember, ther
 │                                                                  │
 │ ✓ CSS animations with known      ✗ AJAX responses (use         │
 │   duration                          "wait for AJAX" instead)    │
-│ ✓ Auto-dismiss notifications     ✗ Page loads (use "wait for   │
-│ ✓ Slideshow transitions             the page to load" instead)  │
+│ ✓ Auto-dismiss notifications     ✗ Page loads (use "wait until │
+│ ✓ Slideshow transitions             the page is loaded" instead)│
 │ ✓ Debounced input events         ✗ "Just in case" waits        │
 │ ✓ Rate-limited operations        ✗ Replacing actual sync       │
 │                                                                  │
@@ -5759,7 +5752,7 @@ flowchart TD
     Q1 -->|Yes| Q2{"Is it via AJAX (XHR/Fetch)?"}
     Q1 -->|No| Q3{"Is there an animation/timer?"}
     Q2 -->|Yes| R1["Use 'wait for AJAX to finish'"]
-    Q2 -->|No| R2["Use 'wait for the page to load'"]
+    Q2 -->|No| R2["Use 'wait until the page is loaded'"]
     Q3 -->|Yes| R3["Use 'wait Ns' (with known duration)"]
     Q3 -->|No| R4["No wait needed<br/>(Playwright auto-waits for elements)"]
 ```
@@ -5771,9 +5764,9 @@ flowchart TD
 - Timing is the #1 cause of flaky tests
 - Two strategies: **Listening** (event-driven, fast) and **Sampling** (polling, simple)
 - `wait for AJAX to finish` handles most dynamic content scenarios
-- `wait for the page to load` handles resource-heavy pages
+- `wait until the page is loaded` handles resource-heavy pages
 - `wait Ns` is for animations and timers with known durations -- and in 2.0 it is a settle *budget*, not a raw sleep: quiet pages exit early
-- `wait` (no duration) uses the configured `minWaitTime` default
+- `wait max of N seconds` says the same budget as an upper bound
 - Avoid arbitrary sleeps -- they waste time and do not actually fix timing issues
 - The "double wait" pattern (AJAX + short timed wait) handles complex operations
 - Playwright auto-waits for elements to be actionable -- you do not need waits before `fill in` or `press`
@@ -5860,7 +5853,7 @@ There are two fundamentally different kinds of dialogs:
 └────────────────────────────────┘  └────────────────────────────────┘
 ```
 
-webship-js provides built-in steps for **custom modal dialogs** (the second type). For native browser dialogs, you would write custom step definitions using Playwright's dialog event API. Most modern applications use custom modals rather than native dialogs.
+webship-js provides built-in steps for both: modal steps for **custom modal dialogs** (the second type), and dialog steps (`Given I will accept the next dialog` and its companions) for native browser dialogs. Most modern applications use custom modals rather than native dialogs.
 
 ---
 
@@ -5900,7 +5893,7 @@ Feature: Modal Dialog Open/Close
     And I press "Delete Product"
     And wait for the modal to appear
     Then I should see a modal dialog
-    When I dismiss the modal
+    When I press the key "Escape"
     And wait for the modal to disappear
     Then I should not see a modal dialog
 ```
@@ -5928,19 +5921,19 @@ The modal lifecycle in webship-js follows this pattern:
 └─────────────────────┘     └──────────────────────┘     └──────────────────────┘
 ```
 
-webship-js detects modals using a broad CSS selector that covers popular frameworks:
+webship-js detects modals using a default CSS selector that follows the accessibility standard:
 
 ```
-.modal, .modal.show, .modal.in, [role="dialog"], .dialog, .popup
+[role="dialog"], dialog
 ```
 
-This means it works with Bootstrap, Material UI, Foundation, custom dialogs, and any element with `role="dialog"`.
+This means it works with Bootstrap, Material UI, Foundation, custom dialogs, and any element with `role="dialog"` or a native `<dialog>`. For other markup, register a `modal` CSS selector in the named-selector registry.
 
-The `close the modal` step first looks for a close button (`.close`, `.btn-close`, `[aria-label="Close"]`). If no close button is found, it sends the Escape key as a fallback. `dismiss the modal` goes straight to Escape -- which is why the third scenario exists: Escape-to-close is what keyboard users rely on, and a modal that traps them is both a bug and an accessibility failure.
+The `close the modal` step first looks for a close button (`.close`, `.modal-close`, `[data-dismiss="modal"]`, `[aria-label="Close"]`, `.btn-close`, `button[class*="close"]`). If no close button is visible, it sends the Escape key as a fallback. `dismiss the modal` is the same step in other words, so to test Escape itself the third scenario presses the key: `When I press the key "Escape"`. That scenario exists because Escape-to-close is what keyboard users rely on, and a modal that traps them is both a bug and an accessibility failure.
 
 Why a dedicated wait instead of `wait for AJAX to finish`? Because opening a modal usually involves zero network traffic -- it is a class flip plus a CSS transition, and a transition is compositor work that the AJAX counter and timer wrapper never see. The mutation observer registers the class change as a single blip, so `smartSettle` can declare the page quiet while the modal is still fading in. The modal wait polls for a *visible* match of the modal selector instead, which is the one signal that actually means "the user can see this now." The same logic applies in reverse on close: `wait for the modal to disappear` holds until no visible modal remains, so your next click cannot land on a dying backdrop.
 
-**At scale:** The broad selector is what lets one set of modal steps serve an entire portfolio -- the Bootstrap project, the Material UI project, and the hand-rolled design system all match, as long as they use standard classes or `role="dialog"`. The project that breaks the pattern is the one with a bare `<div class="overlay">` and no role attribute. Resist the urge to fork the suite for it: file the missing `role="dialog"` as an accessibility bug instead. The fix makes the shared steps work, makes screen readers work, and costs the frontend team one attribute.
+**At scale:** The default selector is what lets one set of modal steps serve an entire portfolio -- the Bootstrap project, the Material UI project, and the hand-rolled design system all match, as long as they use `role="dialog"` or a native `<dialog>`. The project that breaks the pattern is the one with a bare `<div class="overlay">` and no role attribute. Resist the urge to fork the suite for it: file the missing `role="dialog"` as an accessibility bug instead. The fix makes the shared steps work, makes screen readers work, and costs the frontend team one attribute.
 
 ---
 
@@ -6050,8 +6043,8 @@ Feature: Modal Button Interactions
 
 `When I click "Delete" in the modal` does the following:
 
-1. Waits for a modal to become visible (up to 10 seconds)
-2. Finds the first visible modal using the `MODAL_SELECTOR`
+1. Waits for a modal to become visible (up to 5 seconds)
+2. Finds the first visible modal using the modal selector
 3. Within that modal, looks for buttons, links, or elements with `role="button"` that match the text
 4. Clicks the matching element
 
@@ -6067,9 +6060,9 @@ Modal DOM Search:
 └─────────────────────────────────────────────────┘
 ```
 
-**Important:** The step says `click "X" in the modal`, not `press "X"`. This is because the step searches for any clickable element (buttons AND links) within the modal context. Outside of modals, `click` is for links and `press` is for buttons -- but inside modals, `click "X" in the modal` handles both.
+**Important:** The step says `click "X" in the modal`, not `press "X"`. This is because the step searches for any clickable element (buttons AND links) within the modal context. Outside of modals, `click` and `press` search the whole page -- inside modals, `click "X" in the modal` keeps the search in the modal and handles both.
 
-The scoping solves the twenty-one-Delete-buttons problem by construction: the search never leaves the visible modal's subtree, so the row buttons behind the backdrop are not candidates at all. And because the step waits up to 10 seconds for a visible modal before searching, it absorbs the fade-in race from Recipe 74 on its own -- though keeping the explicit `wait for the modal to appear` line makes the scenario read in the order things actually happen, which your reviewers will thank you for.
+The scoping solves the twenty-one-Delete-buttons problem by construction: the search never leaves the visible modal's subtree, so the row buttons behind the backdrop are not candidates at all. And because the step waits up to 5 seconds for a visible modal before searching, it absorbs the fade-in race from Recipe 74 on its own -- though keeping the explicit `wait for the modal to appear` line makes the scenario read in the order things actually happen, which your reviewers will thank you for.
 
 Look at what the first two scenarios assert *after* the click, too. Confirm-then-deleted and cancel-then-still-there are assertions on the **data outcome**, not just on the modal closing. A modal can close politely and still have done the wrong thing; "I should not see Laptop Pro" is what catches that.
 
@@ -6153,7 +6146,7 @@ Page DOM:
 
 **Note:** If the page behind the modal has fields with the same labels, Playwright will interact with the **visible, interactable** one -- which is the modal's field since the backdrop blocks the page fields. This is correct behavior.
 
-The field resolution is the same label-first strategy from Chapter 6 -- label, then id, name, placeholder -- so a modal form scenario reads exactly like a page form scenario plus the lifecycle steps. Two assertions carry most of the weight here. In the happy-path scenarios, `Then I should not see a modal dialog` followed by the new record's email proves the full round trip: submitted, accepted, closed, *and* the list refreshed with real data. In the validation scenario, the closing `And I should see a modal dialog` is the one teams forget -- it pins that the modal **stayed open** on invalid input. A modal that closes on a failed submit throws away everything the user typed, which is the kind of bug that never shows in a happy-path-only suite.
+The field resolution is the same label-first strategy from Chapter 6 -- label, then placeholder, name -- so a modal form scenario reads exactly like a page form scenario plus the lifecycle steps. Two assertions carry most of the weight here. In the happy-path scenarios, `Then I should not see a modal dialog` followed by the new record's email proves the full round trip: submitted, accepted, closed, *and* the list refreshed with real data. In the validation scenario, the closing `And I should see a modal dialog` is the one teams forget -- it pins that the modal **stayed open** on invalid input. A modal that closes on a failed submit throws away everything the user typed, which is the kind of bug that never shows in a happy-path-only suite.
 
 **At scale:** Add-edit-via-modal is the same workflow on every admin UI you will ever test, which makes this scenario shape a template worth standardizing across projects: open, assert title, fill, submit, assert closed, assert the record. The validation variant doubles as an acceptance criterion product owners write naturally -- "if required fields are empty, the dialog stays open and says what is missing" -- and when the scenario in the suite is that sentence verbatim, sign-off stops being an act of trust and becomes reading a green report.
 
@@ -6324,7 +6317,7 @@ The third scenario hides a timing rule worth making explicit: between modals, **
 
 **Solution:**
 
-Native browser dialogs require custom step definitions because they are not part of the DOM. They are handled through Playwright's `page.on('dialog')` event.
+Native browser dialogs are not part of the DOM. They are handled through Playwright's `page.on('dialog')` event. webship-js ships built-in steps for them (`Given I will accept the next dialog`, `Given I will dismiss the next dialog`, `Given I will accept the next dialog with "My Name"`, and `Then the last dialog message should be "..."`); this recipe writes its own versions to show the mechanism underneath.
 
 ```gherkin
 Feature: Native Browser Dialogs
@@ -6359,7 +6352,7 @@ Feature: Native Browser Dialogs
 
 **Custom Step Definitions:**
 
-These steps are not built into webship-js, but you can add them to your project's step definitions:
+These custom steps say "browser dialog", so they do not clash with the built-in ones; add them to your project's step definitions:
 
 ```javascript
 // tests/step-definitions/custom-dialogs.js
@@ -6651,7 +6644,7 @@ Drawers are technically similar to modals but with different visual behavior. Th
 └──────────────────────────────────────────────────────┘
 ```
 
-If the drawer uses `role="dialog"` or `.modal` classes, webship-js modal steps work directly. If it uses custom classes (like `.drawer`, `.sidebar`, `.off-canvas`), use the standard `should see` / `should not see` text assertions instead.
+If the drawer uses `role="dialog"` or a native `<dialog>` (or matches a `modal` selector you registered), webship-js modal steps work directly. If it uses custom classes (like `.drawer`, `.sidebar`, `.off-canvas`), use the standard `should see` / `should not see` text assertions instead.
 
 The `wait 1s` after the trigger handles the slide-in animation, and it is worth understanding why an explicit wait is legitimate here when this book keeps telling you to avoid them. A CSS slide transition is compositor work: no AJAX fires, no `setTimeout` is scheduled, and the DOM mutates exactly once -- the class flip that starts the slide. All three of `smartSettle`'s signals go quiet while the panel is still visibly moving, so the automatic post-step settle can return mid-animation. The transition's duration is part of the UI, which puts this squarely in Recipe 69's "time is the behaviour" category; most slide transitions run 300-500ms, so a 1-second budget covers them with margin. If your drawer has a stable selector, the web-first form is tighter still: `Then ".drawer" should be visible` polls every 100ms for up to 5 seconds and returns the instant the panel reports visible.
 
@@ -6715,7 +6708,7 @@ Layer 2: │ ┌─────────────────────�
          └──────────────────────────────────┘
 ```
 
-webship-js `findVisibleModal()` returns the **first** visible modal it finds. When nested modals are present, browser frameworks typically give the topmost modal the highest z-index -- but "highest z-index" and "first in the DOM" are not the same element, so the safest scenarios disambiguate by *content*: the `click "X" in the modal` step interacts with whichever visible modal contains the matching button, which is why the scenario clicks button captions that exist in only one layer ("Save" lives in the inner modal, "Close" in the outer).
+webship-js `findVisibleModal()` returns the **first** visible modal it finds. When nested modals are present, browser frameworks typically give the topmost modal the highest z-index -- but "highest z-index" and "first in the DOM" are not the same element, so the safest scenarios disambiguate by *content*: the `in the modal` steps search that first visible modal only, so check which layer your markup puts first, and click button captions that exist in only one layer ("Save" lives in the inner modal, "Close" in the outer) -- a search in the wrong layer then fails loudly instead of clicking the wrong button.
 
 The load-bearing assertion comes after the inner save: `Then I should see "Email Configuration" in the modal`. That line proves the **outer modal survived** the inner one's close -- it is the direct test for the both-layers-collapse bug, and without it the scenario would pass right through that failure. The final disappear-wait then confirms the reverse: closing the outer modal really does end the stack, with no orphaned backdrop left blocking the page.
 
@@ -6770,7 +6763,7 @@ The tab clicks are scoped (`click "Security" in the modal`), so a page that also
 
 Two details make this scenario stronger than a simple tab walk. First, each tab switch is followed by assertions on fields that exist *only* in that pane -- "Current Password" can only mean the Security tab rendered, not merely highlighted its tab button. Second, inactive panes typically keep their fields in the DOM but hidden, and `fill in` targets the visible match -- which is why the scenario navigates back to General *before* typing the first name. Fill while the wrong tab is active and the step either finds nothing or, worse, a hidden duplicate.
 
-The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then I should see "Jane" value in the "First Name" input element` before saving.
+The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then the "First Name" field should contain "Jane"` before saving.
 
 ---
 
@@ -6820,7 +6813,7 @@ Feature: Image Lightbox
 
 **How It Works:**
 
-Most lightbox libraries render as exactly the kind of element webship-js's modal selector already matches -- `.popup`, `.modal`, or a `[role="dialog"]` overlay -- so the standard modal steps work without any custom code: the appear/disappear waits, the scoped clicks for "Next" and "Previous", and `close the modal` for the X button.
+Most lightbox libraries render as exactly the kind of element webship-js's modal selector already matches -- a `[role="dialog"]` overlay or a native `<dialog>` -- so the standard modal steps work without any custom code: the appear/disappear waits, the scoped clicks for "Next" and "Previous", and `close the modal` for the X button.
 
 The captions are doing the clever work. You cannot cheaply assert "the right *image* is showing" -- that would mean pixel comparison -- but a caption rendered alongside its image carries the image's identity as text, and `I should see "Mountain View" in the modal` becomes a precise statement about which photo is on screen. This is also why the second scenario goes forward *and then back*: "Next" landing on Mountain View proves navigation advances, but "Previous" returning to Beach Sunset is what catches the off-by-one index bugs and caption drift that one-direction clicking sails past. The `wait 1s` after each navigation covers the crossfade between images -- compositor animation again, invisible to the settle counters.
 
@@ -6834,21 +6827,21 @@ The captions are doing the clever work. You cannot cheaply assert "the right *im
 
 **Solution:**
 
-Tooltips require hover interaction. webship-js does not have a built-in hover step, but you can create one:
+Tooltips require hover interaction. webship-js has built-in hover steps that take a CSS selector (`When I hover over "#help-icon"`, `When I hover over the element ".tooltip-trigger"`). To hover by visible text, create a custom step with its own phrasing:
 
 ```gherkin
 Feature: Tooltips
   Scenario: Tooltip shows on hover
     Given I am on homepage
     When I go to "/dashboard"
-    And I hover over "Help Icon"
+    And I hover over the text "Help Icon"
     And wait 1s
     Then I should see "Click here for help"
 
   Scenario: Tooltip on disabled button
     Given I am on homepage
     When I go to "/settings"
-    And I hover over "Delete Account"
+    And I hover over the text "Delete Account"
     And wait 1s
     Then I should see "Contact admin to delete your account"
 ```
@@ -6859,14 +6852,9 @@ Feature: Tooltips
 // tests/step-definitions/custom-hover.js
 const { When } = require('@cucumber/cucumber');
 
-When('I hover over {string}', async function (text) {
+When('I hover over the text {string}', async function (text) {
   const element = this.page.getByText(text).first();
   await element.hover();
-});
-
-When('I hover over the {string} element', async function (selector) {
-  const builtSelector = buildSelector(selector);
-  await this.page.locator(builtSelector).first().hover();
 });
 ```
 
@@ -6894,7 +6882,7 @@ Common tooltip implementations:
 
 The custom step itself is small because Playwright's `element.hover()` does the hard part: it scrolls the element into view, moves the virtual pointer to it, and fires the real `mouseenter`/`mouseover` chain -- so CSS `:hover` rules and JavaScript hover listeners both trigger exactly as they would for a human hand on a mouse. The `wait 1s` that follows covers the show-delay most tooltip libraries add (typically 200-500ms, deliberately, so tooltips do not flicker as the pointer crosses the screen). The disabled-button scenario earns its place: explaining *why* an action is unavailable is the tooltip pattern with the most user-experience weight, and the one support tickets quote back at you.
 
-**At scale:** The hover steps belong in your shared custom-step package, not copied into each project -- same rule as the dialog steps in Recipe 80, same five-example documentation standard. And remember that hover does not exist on touch screens: if your portfolio includes mobile-web suites, any information that lives only in a tooltip is information a phone user never gets. That is an accessibility and design finding, not just a testing inconvenience -- raise it once at the design-system level and every project inherits the fix.
+**At scale:** The hover-by-text step belongs in your shared custom-step package, not copied into each project -- same rule as the dialog steps in Recipe 80, same five-example documentation standard. And remember that hover does not exist on touch screens: if your portfolio includes mobile-web suites, any information that lives only in a tooltip is information a phone user never gets. That is an accessibility and design finding, not just a testing inconvenience -- raise it once at the design-system level and every project inherits the fix.
 
 ---
 
@@ -7050,11 +7038,12 @@ A fair question: does one scenario doing create, view, update, *and* delete viol
 │ Dismiss modal (same as close)    │ When I dismiss the modal       │
 │ Fill form fields in modal        │ Standard form steps (they work │
 │                                  │   on visible elements)         │
-│ Handle native alert              │ Custom step + page.on('dialog')│
-│ Handle native confirm            │ Custom step + dialog.accept()  │
-│                                  │   or dialog.dismiss()          │
-│ Handle native prompt             │ Custom step + dialog.accept    │
-│                                  │   (text)                       │
+│ Handle native alert              │ Given I will accept the next   │
+│                                  │   dialog                       │
+│ Handle native confirm            │ Given I will accept (or        │
+│                                  │   dismiss) the next dialog     │
+│ Handle native prompt             │ Given I will accept the next   │
+│                                  │   dialog with "text"           │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
@@ -7063,10 +7052,10 @@ A fair question: does one scenario doing create, view, update, *and* delete viol
 ## Chapter Summary
 
 - Two types of dialogs: **native browser** (alert/confirm/prompt) and **custom modals** (DOM elements)
-- webship-js has built-in steps for custom modals; native dialogs need custom step definitions
+- webship-js has built-in steps for custom modals and for native dialogs (`I will accept the next dialog`)
 - Always **wait for the modal to appear** before interacting with it
 - Always **wait for the modal to disappear** after closing it
-- Modal detection covers: `.modal`, `.modal.show`, `[role="dialog"]`, `.dialog`, `.popup`
+- Modal detection covers: `[role="dialog"]` and native `<dialog>` (register a `modal` selector for other markup)
 - `click "X" in the modal` works for both buttons and links inside modals
 - `close the modal` tries the close button first, then falls back to Escape key
 - Form steps work inside modals because they target visible DOM elements
@@ -7262,7 +7251,7 @@ Feature: Table Row Actions
 `When I click "Edit" in the "john@example.com" row` does the following:
 
 1. Finds the `<tr>` that contains "john@example.com"
-2. Within that row, searches for `<a>`, `<button>`, `[role="button"]`, `.btn`, or `<input type="submit">` elements
+2. Within that row, searches for `<a>`, `<button>`, `[role="button"]`, `<input type="submit">`, or `<input type="button">` elements
 3. Filters to the one with text matching "Edit"
 4. Clicks it
 
@@ -7280,7 +7269,7 @@ Search Strategy:
 │ </tr>                                                         │
 └───────────────────────────────────────────────────────────────┘
 
-Priority: a > button > [role="button"] > .btn > input[type="submit"]
+Priority: a > button > [role="button"] > input[type="submit"] > input[type="button"]
 If no clickable element matches, falls back to getByText exact match.
 ```
 
@@ -7528,7 +7517,7 @@ The filter step triggers either:
 Either way, "wait for AJAX to finish" handles the timing.
 ```
 
-`I fill in "Search" with "john"` resolves the field label-first -- it looks for a `<label>` reading "Search", then falls back to id, name, and placeholder attributes. That matters for filters because filter inputs are often placeholder-only ("Search users..."); the step still finds them without a CSS selector. After typing, the smart-wait machinery takes over: whether the app debounces and fires an AJAX request or filters rows with pure JavaScript, the settle check (no pending fetch/XHR, no pending timers, DOM quiet for 250ms) holds the next step until the table has finished re-rendering.
+`I fill in "Search" with "john"` resolves the field label-first -- it looks for a `<label>` reading "Search", then falls back to placeholder and name attributes. That matters for filters because filter inputs are often placeholder-only ("Search users..."); the step still finds them without a CSS selector. After typing, the smart-wait machinery takes over: whether the app debounces and fires an AJAX request or filters rows with pure JavaScript, the settle check (no pending fetch/XHR, no pending timers, DOM quiet for 250ms) holds the next step until the table has finished re-rendering.
 
 **Tip:** When testing filters, always verify both what SHOULD appear and what SHOULD NOT appear. Just checking "I should see John" does not prove the filter worked -- John might have been visible anyway. The `should not see` assertion for excluded items is what proves the filter is actually filtering. The "fails open" bug in the Problem above passes every positive assertion and fails only the negative one.
 
@@ -7721,7 +7710,7 @@ Feature: Bulk Table Actions
 
 **How It Works:**
 
-`When I check "Laptop Pro"` uses the same label-first resolution as form fields: it looks for a checkbox whose associated label (or nearby text) matches "Laptop Pro". Most row-selection checkboxes are wired to the row's title through a label or aria-label, so this works without selectors. If your table's checkboxes are anonymous (`<input type="checkbox">` with no label), ask the developers to add aria-labels -- it fixes your tests and their accessibility audit in one change.
+`When I check "Laptop Pro"` uses the same label-first resolution as form fields: it looks for a checkbox whose associated label (or id, name, or value) matches "Laptop Pro". Most row-selection checkboxes are wired to the row's title through a label or aria-label, so this works without selectors. If your table's checkboxes are anonymous (`<input type="checkbox">` with no label), ask the developers to add aria-labels -- it fixes your tests and their accessibility audit in one change.
 
 The real assertions in these scenarios are the counts. `"Delete 10 products?"` in the modal and `"10 products deleted"` afterward verify two different things: the first proves the selection state was correct *before* the destructive action, the second proves the backend acted on exactly that selection. The checkbox-desync bug from the Problem statement fails the first assertion -- which is the one that fires before any data is harmed. And note the Cancel scenario: proving that Cancel does nothing is as important as proving Confirm does something.
 
@@ -7908,7 +7897,7 @@ Feature: Inline Table Editing
 
 **How It Works:**
 
-When the Edit click swaps the cell into edit mode, the new `<input>` is inserted by JavaScript -- and `I fill in "Price"` finds it by label-first resolution the same as any form field, falling back to id, name, and placeholder. Inline editors frequently skip visible labels, so check what the input actually carries; a `placeholder="Price"` is enough for the step to resolve it. After Save, the AfterStep settle waits for the PATCH/POST to complete before the row assertion runs.
+When the Edit click swaps the cell into edit mode, the new `<input>` is inserted by JavaScript -- and `I fill in "Price"` finds it by label-first resolution the same as any form field, falling back to placeholder and name. Inline editors frequently skip visible labels, so check what the input actually carries; a `placeholder="Price"` is enough for the step to resolve it. After Save, the AfterStep settle waits for the PATCH/POST to complete before the row assertion runs.
 
 To close the optimistic-UI gap from the Problem statement, do not stop at asserting the cell text after Save. Add a `When I reload the page` followed by the same row assertion: the reload forces a fresh read from the backend, so the test verifies what persisted rather than what the JavaScript painted. It costs one extra page load and converts a cosmetic check into a data-integrity check.
 
@@ -7922,7 +7911,7 @@ The Cancel scenario deserves its place: it asserts both that the old value survi
 
 **Solution:**
 
-Drag-and-drop requires a custom step definition since webship-js does not include a built-in drag step:
+webship-js's built-in `When I drag "source" to "target"` step takes CSS selectors (Recipe 414 in Chapter 42); dragging rows by their text needs a custom step definition:
 
 ```gherkin
 Feature: Table Row Reordering
@@ -7954,7 +7943,7 @@ Feature: Table Row Reordering
 // tests/step-definitions/custom-drag.js
 const { When } = require('@cucumber/cucumber');
 
-When('I drag {string} to {string}', async function (source, target) {
+When('I drag the row {string} to the row {string}', async function (source, target) {
   const sourceEl = this.page.getByText(source).first();
   const targetEl = this.page.getByText(target).first();
 
@@ -8229,7 +8218,7 @@ The testing approach differs for browser-based UI tests and API tests:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ UI Testing (Playwright)            │ API Testing (axios)        │
+│ UI Testing (Playwright)            │ API Testing (request API)  │
 ├─────────────────────────────────────────────────────────────────┤
 │ Fill login form + press submit     │ Basic Auth header          │
 │ Browser stores session cookie      │ Bearer token header        │
@@ -8305,7 +8294,7 @@ Verify dashboard content
 (proves login worked AND redirect worked)
 ```
 
-`I fill in "Email" with "..."` resolves the field label-first -- it tries the `<label>` text, then id, name, and placeholder attributes. That is why the same scenario survives a markup refactor: as long as the field is still labeled "Email" for humans, the step finds it. After pressing "Sign In", the submit triggers a navigation or an XHR depending on how the app is built; webship-js's settle logic covers both, waiting until in-flight requests drain and the DOM stops mutating before the dashboard assertions run. There is one deliberate redundancy in the assertions: `I should not see "Sign In"` catches the nasty failure mode where the server re-renders the login form with no error message -- "Dashboard" might appear in a nav link even on the login page, but the absence check cannot be fooled that way.
+`I fill in "Email" with "..."` resolves the field label-first -- it tries the `<label>` text, then placeholder and name attributes. That is why the same scenario survives a markup refactor: as long as the field is still labeled "Email" for humans, the step finds it. After pressing "Sign In", the submit triggers a navigation or an XHR depending on how the app is built; webship-js's settle logic covers both, waiting until in-flight requests drain and the DOM stops mutating before the dashboard assertions run. There is one deliberate redundancy in the assertions: `I should not see "Sign In"` catches the nasty failure mode where the server re-renders the login form with no error message -- "Dashboard" might appear in a nav link even on the login page, but the absence check cannot be fooled that way.
 
 **Pro Tip:** Do not assert the URL after login. Assert the content. If you see "Dashboard" and "Welcome, Admin," you know:
 1. Login succeeded
@@ -9181,6 +9170,9 @@ The password-change scenario as written trusts the success message. The stronger
 
 ```gherkin
 Feature: API Authentication
+  Background:
+    Given the API base URL is "/"
+
   Scenario: Basic Authentication
     Given I am authenticating as "admin" with "password123" password
     When I send a GET request to "/api/users"
@@ -9216,7 +9208,7 @@ Feature: API Authentication
 
 **How It Works:**
 
-webship-js API steps use axios for HTTP requests. The authentication steps set headers on the internal axios configuration:
+webship-js API steps use Playwright's request API for HTTP requests. The authentication steps set headers on the internal API request configuration:
 
 ```
 Basic Auth Flow:
@@ -9236,7 +9228,7 @@ Basic Auth Flow:
 │ When I send a GET request         │
 │   to "/api/users"                 │
 │                                   │
-│ axios.get("/api/users", {         │
+│ request.get("/api/users", {       │
 │   headers: {                      │
 │     Authorization: "Basic ..."    │
 │   }                               │
@@ -9252,11 +9244,11 @@ Basic Auth Flow:
 └───────────────────────────────────┘
 ```
 
-Two details worth knowing. First, the headers you set with `Given I set header` accumulate on the axios configuration for the scenario -- they ride along on every request that follows, which is exactly what you want for a token but also why a stray header from an earlier step can change a later request's behavior. Each scenario starts clean. Second, these API steps run alongside your browser steps in the same suite -- same Cucumber run, same report -- but they do not share authentication with the browser. Logging in through the UI does not set an API token, and vice versa; the browser holds cookies, axios holds headers.
+Two details worth knowing. First, the headers you set with `Given I set header` accumulate on the API request configuration for the scenario -- they ride along on every request that follows, which is exactly what you want for a token but also why a stray header from an earlier step can change a later request's behavior. Each scenario starts clean. Second, these API steps run alongside your browser steps in the same suite -- same Cucumber run, same report -- but they do not share authentication with the browser. Logging in through the UI does not set an API token, and vice versa; the browser holds cookies, the API steps hold headers.
 
 The unauthenticated and expired-token scenarios are the ones to never skip. The happy paths get exercised implicitly by every other API test you write; the 401 paths only run when you write them deliberately, and they are where partners and mobile clients feel regressions first.
 
-**At scale:** Keep tokens and API keys out of feature files in real projects -- the docstring values here are illustrations. Wire credentials through CI secrets and a setup step, and tag API auth scenarios (`@api`) so your pipeline can run them as a fast pre-stage before the browser suites: a few seconds of API checks that fail in thirty seconds beat a browser suite that fails after ten minutes on the same broken auth service.
+**At scale:** Keep tokens and API keys out of feature files in real projects -- the header values here are illustrations. Wire credentials through CI secrets and a setup step, and tag API auth scenarios (`@api`) so your pipeline can run them as a fast pre-stage before the browser suites: a few seconds of API checks that fail in thirty seconds beat a browser suite that fails after ten minutes on the same broken auth service.
 
 ---
 
@@ -9327,7 +9319,7 @@ Next: API Testing Recipes -- deep-dive into REST API testing with webship-js.
 
 Your web application is an iceberg. The browser-facing UI is the tip -- what users see and click. Below the surface sits the API layer: REST endpoints, JSON payloads, authentication headers, status codes, and data contracts. When the UI breaks, users notice. When the API breaks, everything breaks.
 
-webship-js includes a complete API testing toolkit built on axios. You can test REST APIs without writing a single line of JavaScript -- every HTTP method, header, authentication scheme, and response assertion is available as a Gherkin step. This means your API tests sit in the same test suite as your UI tests, run with the same command, and speak the same BDD language.
+webship-js includes a complete API testing toolkit built on Playwright's request API. You can test REST APIs without writing a single line of JavaScript -- every HTTP method, header, authentication scheme, and response assertion is available as a Gherkin step. This means your API tests sit in the same test suite as your UI tests, run with the same command, and speak the same BDD language.
 
 This chapter covers every API testing pattern you need.
 
@@ -9342,7 +9334,7 @@ This chapter covers every API testing pattern you need.
 │ API Request/Response Lifecycle                                   │
 │                                                                  │
 │  ┌──────────────────┐    HTTP Request    ┌──────────────────┐   │
-│  │ Test (axios)     │   ──────────────►  │ Server           │   │
+│  │ Test (request)   │   ──────────────►  │ Server           │   │
 │  │                  │                    │                  │   │
 │  │ Method: POST     │                    │ Route: /api/users│   │
 │  │ URL: /api/users  │                    │ Controller       │   │
@@ -9360,8 +9352,8 @@ This chapter covers every API testing pattern you need.
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-webship-js API tests use axios (not the browser) to make HTTP requests directly. This means:
-- No browser is needed (faster execution)
+webship-js API tests use Playwright's request API (not a browser page) to make HTTP requests directly. This means:
+- No page is rendered (faster execution)
 - You test the API contract directly (not through the UI)
 - You can test endpoints that have no UI at all
 - Request/response data is precise and inspectable
@@ -9371,7 +9363,7 @@ UI Test vs API Test:
 ┌──────────────────────────────────┬──────────────────────────────┐
 │ UI Test                          │ API Test                     │
 │                                  │                              │
-│ Browser → UI → API → Database   │ axios → API → Database       │
+│ Browser → UI → API → Database   │ request → API → Database     │
 │                                  │                              │
 │ Slow (renders page)              │ Fast (no rendering)          │
 │ Tests UI + API together          │ Tests API in isolation       │
@@ -9418,7 +9410,7 @@ The base URL step accepts three syntax variants:
 - `Given I set the API base URL to "URL"`
 - `Given the base URL is "URL"`
 
-If the URL starts with `http://` or `https://`, it is used as-is. Otherwise, it is appended to the `LAUNCH_URL` environment variable.
+If the URL starts with `http://` or `https://`, it is used as-is. Otherwise, it is appended to the launch URL of the run (`worldParameters.launchUrl`, which the `LAUNCH_URL` environment variable sets).
 
 ```
 URL Resolution:
@@ -9475,19 +9467,18 @@ Feature: GET API Requests
 
 **How It Works:**
 
-`When I send a GET request to "/posts/1"` makes an HTTP GET request using axios:
+`When I send a GET request to "/posts/1"` makes an HTTP GET request using Playwright's request API:
 
 ```javascript
 // What webship-js does internally
-apiResponse = await axios({
+const response = await request.fetch(baseURL + '/posts/1', {
   method: 'GET',
-  url: baseURL + '/posts/1',
   headers: apiHeaders,
-  validateStatus: () => true  // Don't throw on any status
+  failOnStatusCode: false  // Don't throw on any status
 });
 ```
 
-The `validateStatus: () => true` is crucial -- it means axios will NOT throw an error for 4xx or 5xx status codes. This lets you assert the status code in your Then step instead of catching exceptions. The practical consequence: a 404 is not a test failure unless you say it is. That is what makes the fourth scenario possible -- `Then the API response code should be 404` treats the error response as the expected, assertable outcome, which is exactly how you pin down "missing resources return 404, not 200-with-empty-body" as a contract guarantee.
+The `failOnStatusCode: false` is crucial -- it means the request will NOT throw an error for 4xx or 5xx status codes. This lets you assert the status code in your Then step instead of catching exceptions. The practical consequence: a 404 is not a test failure unless you say it is. That is what makes the fourth scenario possible -- `Then the API response code should be 404` treats the error response as the expected, assertable outcome, which is exactly how you pin down "missing resources return 404, not 200-with-empty-body" as a contract guarantee.
 
 The response object is held for the rest of the scenario, so you can stack as many assertions as you like against one request -- status, body text, JSON properties -- without re-fetching. One request, many checks, is both faster and kinder to rate-limited APIs.
 
@@ -9575,7 +9566,7 @@ When to use each:
 └────────────────────────┴───────────────────────────────────┘
 ```
 
-A nuance worth knowing: the data-table forms build a flat object -- every value arrives as a string, and there is no nesting. If the endpoint cares about types (`userId` as a number, `active` as a boolean) or expects nested structures, use the doc string, where you write real JSON and what you see is exactly what is sent. The doc string is also the form a product owner can read in a pull request and recognize as "the payload from the API docs", which is worth something during sign-off.
+A nuance worth knowing: the data-table forms build a flat object with no nesting -- `with values:` sends every value as a string, and `I set the request body with:` turns only "true", "false" and numbers into JSON booleans and numbers. If the endpoint cares about types (`userId` as a number, `active` as a boolean) or expects nested structures, use the doc string, where you write real JSON and what you see is exactly what is sent. The doc string is also the form a product owner can read in a pull request and recognize as "the payload from the API docs", which is worth something during sign-off.
 
 **At scale:** Pick the doc string as the default house style and write it down. The four variants exist because different payloads have different shapes, but a portfolio where every suite freely mixes all four is a portfolio where nobody can grep for "all tests that create a user". One style, documented in your team's testing guideline, makes cross-project review and copy-between-suites cheap.
 
@@ -9845,7 +9836,7 @@ Internally:
 This header is sent with every subsequent request in the scenario.
 ```
 
-Underneath, this is just a header: the step base64-encodes `username:password` and stores the result in the same `apiHeaders` object as Recipe 122, so it follows every request in the scenario and resets before the next one. Two things trip people up. First, base64 is encoding, not encryption -- anyone who can read the request can recover the credentials, which is why Basic Auth belongs behind HTTPS only. Second, this header authenticates the axios client and nothing else: your browser steps know nothing about it, because the browser and the API client carry separate identities -- the same split Chapter 10 called out.
+Underneath, this is just a header: the step base64-encodes `username:password` and stores the result in the same `apiHeaders` object as Recipe 122, so it follows every request in the scenario and resets before the next one. Two things trip people up. First, base64 is encoding, not encryption -- anyone who can read the request can recover the credentials, which is why Basic Auth belongs behind HTTPS only. Second, this header authenticates the API client and nothing else: your browser steps know nothing about it, because the browser and the API client carry separate identities -- the same split Chapter 10 called out.
 
 ---
 
@@ -9877,8 +9868,7 @@ Feature: Bearer Token Authentication
     And the JSON response should have property "token"
 
     # Step 2: Use the token for authenticated requests
-    # Note: You would extract the token and set it as a header
-    # This requires a custom step definition (see below)
+    # Save the token as a placeholder and set it as a header (see below)
 
   Scenario: Expired token returns 401
     Given I set header "Authorization" with value "Bearer expired.token.here"
@@ -9894,24 +9884,11 @@ Feature: Bearer Token Authentication
 
 **How It Works:**
 
-A Bearer token is just an Authorization header with a different prefix, so `Given I set header "Authorization" with value "Bearer ..."` is all the built-in machinery you need -- the header lands in the scenario's `apiHeaders` and rides every request that follows. The interesting question is where the token comes from. The login-then-use scenario shows the shape: POST credentials, receive a token, use it. Out of the box the two halves do not connect, because no built-in step copies a value from a response into a header -- that is the one gap the custom step below closes.
+A Bearer token is just an Authorization header with a different prefix, so `Given I set header "Authorization" with value "Bearer ..."` is all the built-in machinery you need -- the header lands in the scenario's `apiHeaders` and rides every request that follows. The interesting question is where the token comes from. The login-then-use scenario shows the shape: POST credentials, receive a token, use it. The built-in step `I save the JSON property "token" as placeholder "{{token}}"` connects the two halves: it copies a value from the response into a placeholder, and a header value can use that placeholder.
 
-**Custom Step for Token Extraction:**
+**Token Extraction with Built-in Steps:**
 
-To chain a login request with subsequent authenticated requests, add this custom step:
-
-```javascript
-// tests/step-definitions/custom-api-auth.js
-const { Then } = require('@cucumber/cucumber');
-
-Then('I save the response {string} as the auth token', function (propertyPath) {
-  const token = getNestedProperty(apiResponse.data, propertyPath);
-  if (!token) throw new Error(`No value found at "${propertyPath}" in response`);
-  apiHeaders['Authorization'] = 'Bearer ' + token;
-});
-```
-
-Then use it:
+To chain a login request with subsequent authenticated requests, save the token as a placeholder and use it in the header:
 
 ```gherkin
 Scenario: Login and use token
@@ -9920,12 +9897,13 @@ Scenario: Login and use token
     {"email": "admin@example.com", "password": "AdminPass123"}
     """
   Then the API response code should be 200
-  And I save the response "token" as the auth token
+  And I save the JSON property "token" as placeholder "{{token}}"
+  Given I set header "Authorization" with value "Bearer {{token}}"
   When I send a GET request to "/api/profile"
   Then the API response code should be 200
 ```
 
-**At scale:** Put the token-extraction step in your shared step-definition package, with credentials read from environment variables, and every project gets real token auth without pasting anything. One caution from running this across many suites: a fresh login per scenario, multiplied by hundreds of scenarios and dozens of nightly pipelines, is real load on your identity service. If it starts rate-limiting your CI, log in once per run and cache the token -- the API twin of the storage-state trick from Chapter 10.
+**At scale:** Put the login request in a shared `Background`, with credentials read from environment variables through a small custom step, and every project gets real token auth without pasting anything. One caution from running this across many suites: a fresh login per scenario, multiplied by hundreds of scenarios and dozens of nightly pipelines, is real load on your identity service. If it starts rate-limiting your CI, log in once per run and cache the token -- the API twin of the storage-state trick from Chapter 10.
 
 ---
 
@@ -10001,7 +9979,7 @@ Feature: Status Code Verification
 
 **How It Works:**
 
-The Scenario Outline runs once per Examples row -- one request, one status assertion, one independent pass/fail line in the report. Because the API steps configure axios with `validateStatus: () => true` (Recipe 117), the 404 row is just another passing test rather than an exception to catch. The real asset is the Examples table itself: method, endpoint, expected status -- a status-code contract in a format anyone can extend without touching a step definition. When a new endpoint ships, covering it costs one row.
+The Scenario Outline runs once per Examples row -- one request, one status assertion, one independent pass/fail line in the report. Because the API steps send their requests with `failOnStatusCode: false` (Recipe 117), the 404 row is just another passing test rather than an exception to catch. The real asset is the Examples table itself: method, endpoint, expected status -- a status-code contract in a format anyone can extend without touching a step definition. When a new endpoint ships, covering it costs one row.
 
 **HTTP Status Code Reference:**
 
@@ -10272,7 +10250,7 @@ Feature: API CRUD Lifecycle
 
 **How It Works:**
 
-This is one scenario, not five, and that is the point. The steps share one `apiResponse` and one base URL across the whole pickle, so the GET genuinely reads back what the POST wrote, and the assertion after the PUT proves the change persisted rather than just that the PUT returned 200. Each `When` overwrites the stored response and each `Then` asserts against that latest one, so the scenario reads top to bottom like the resource's biography. webship-js drives all of it through axios with no browser involved -- API scenarios skip Playwright entirely, which is why they run in milliseconds and never flake on a slow render.
+This is one scenario, not five, and that is the point. The steps share one `apiResponse` and one base URL across the whole pickle, so the GET genuinely reads back what the POST wrote, and the assertion after the PUT proves the change persisted rather than just that the PUT returned 200. Each `When` overwrites the stored response and each `Then` asserts against that latest one, so the scenario reads top to bottom like the resource's biography. webship-js drives all of it through Playwright's request API with no page involved -- API scenarios never render anything, which is why they run in milliseconds and never flake on a slow render.
 
 The comment markers (`# CREATE`, `# READ`) are free documentation: Cucumber ignores them, but a product owner reading the report sees the lifecycle laid out in plain language. One caveat worth teaching the team -- public sandbox APIs like jsonplaceholder fake their writes, so the "updated" value you read back is the one you sent, not one the server stored. Against a real API the same scenario actually proves persistence; against a mock it proves your test wiring.
 
@@ -10388,7 +10366,7 @@ Feature: API Pagination
 
 The interesting scenarios here are the boundaries, not the first page. "Page beyond available data" pins down a design decision every paginated API has to make -- empty array or 404 -- and freezes it so a future change cannot silently flip the contract and break clients that depend on one or the other. The `X-Total-Count` assertion uses webship-js's response-header step to check the count the UI relies on to draw "Page 1 of 5"; a wrong total there means a correct dataset behind a broken pager. Query strings ride along in the request URL exactly as written, so you are exercising the same parameter parsing a real client hits.
 
-These run as fast as any other API scenario because there is no browser -- you can cover first page, last page, past-the-end, and custom size in the time a single UI test takes to open Chromium. The honest gap: against a mock API the total count and page math are whatever the mock returns, so meaningful pagination tests need either a real environment or a stub seeded with a known number of rows (Recipe in Chapter 39 covers mocking a fixed dataset for exactly this).
+These run as fast as any other API scenario because there is no browser -- you can cover first page, last page, past-the-end, and custom size in the time a single UI test takes to open Chromium. The honest gap: against a mock API the total count and page math are whatever the mock returns, so meaningful pagination tests need either a real environment or a stub seeded with a known number of rows (Recipe 377 in Chapter 39 mocks a fixed dataset for the page's own requests).
 
 **At scale:** Pagination, sorting, and filtering are the parameter-driven features most likely to be copy-pasted between services and least likely to be re-tested after the copy. A shared set of boundary scenarios -- first, last, past-the-end, custom size -- becomes a checklist you apply to every list endpoint across the portfolio, so the off-by-one that one team fixes does not silently reappear in the next service that cloned the code. Pin the empty-vs-404 decision once as an organization-wide API convention and assert it everywhere, so every client team can rely on the same answer.
 
@@ -10446,6 +10424,7 @@ Before(async function () {
   apiResponse = null;    // Clear previous response
   apiRequestData = null; // Clear request body
   apiHeaders = {};       // Clear all headers
+  baseURL = '';          // Clear the base URL
   authorization = '';    // Clear auth
   placeHolders = {};     // Clear placeholders
 });
@@ -10453,7 +10432,7 @@ Before(async function () {
 
 This means:
 - Headers set in one scenario do NOT carry over to the next
-- Authentication must be set up in each scenario (or in a Background)
+- The base URL and authentication must be set up in each scenario (or in a Background)
 - Placeholders are scenario-scoped
 - No state leaks between tests
 
@@ -10527,7 +10506,7 @@ Feature: User API
 
 ## Chapter Summary
 
-- webship-js API testing uses axios, not the browser -- fast and precise
+- webship-js API testing uses Playwright's request API, not a browser page -- fast and precise
 - Every HTTP method is supported: GET, POST, PUT, PATCH, DELETE
 - Four ways to send request bodies: inline JSON, doc string, data table, form data
 - Basic Auth, Bearer Token, and custom headers are all supported
@@ -10608,26 +10587,24 @@ webship-js uses a `BROWSER` environment variable to select which browser engine 
 type BrowserName = 'chromium' | 'firefox' | 'webkit';
 
 const browser = (process.env.BROWSER || 'chromium') as BrowserName;
-const headless = process.env.HEADLESS !== 'false';
-
-// SLOW_MO default adapts to where the suite runs:
-// 0 in CI, 300ms headless on a laptop, 800ms when headed.
-const defaultSlowMo = process.env.CI ? 0 : headless ? 300 : 800;
 
 const chromiumArgs: string[] = [
   '--no-sandbox',
   '--disable-dev-shm-usage',
-  '--disable-web-security',
+  '--disable-setuid-sandbox',
   '--ignore-certificate-errors',
+  '--disable-extensions',
   '--incognito',
+  '--disable-infobars',
   '--start-maximized',
 ];
 
-const config = {
+const config: PlaywrightConfig = {
   browser,
   launchOptions: {
-    headless,
-    slowMo: parseInt(process.env.SLOW_MO || String(defaultSlowMo), 10),
+    headless: process.env.HEADLESS !== 'false',
+    // 300ms by default, 800ms with HEADLESS=false; SLOW_MO wins over both.
+    slowMo: parseInt(process.env.SLOW_MO || (process.env.HEADLESS === 'false' ? '800' : '300'), 10),
     args: browser === 'chromium' ? chromiumArgs : [],
   },
   contextOptions: {
@@ -10641,7 +10618,7 @@ Key points:
 - Default browser is `chromium` if `BROWSER` is not set
 - Chromium gets special launch arguments (no sandbox, ignore certificate errors, etc.)
 - Firefox and WebKit use default arguments
-- All browsers respect `HEADLESS` and `SLOW_MO`; the `SLOW_MO` default adapts to context -- 0 in CI, 300ms headless, 800ms headed
+- All browsers respect `HEADLESS` and `SLOW_MO`; the `SLOW_MO` default is 300ms, 800ms headed, on a laptop and in CI alike
 - `viewport: null` means the page uses the real window size instead of a fixed emulated one
 - `ignoreHTTPSErrors: true` works across all browsers
 
@@ -10687,9 +10664,11 @@ Feature: Login on Chromium
 │                                                                  │
 │ --no-sandbox           Runs without sandbox (needed in Docker/CI)│
 │ --disable-dev-shm-usage  Prevents crashes on low-memory systems │
-│ --disable-web-security   Allows cross-origin requests in tests  │
+│ --disable-setuid-sandbox  No setuid sandbox (needed in Docker)  │
 │ --ignore-certificate-errors  Ignores SSL cert issues (dev certs)│
+│ --disable-extensions   No browser extensions                    │
 │ --incognito            Clean browser state for each context     │
+│ --disable-infobars     No info bars over the page               │
 │ --start-maximized      Full-size viewport                       │
 │                                                                  │
 │ These arguments are only applied to Chromium, not Firefox/WebKit │
@@ -10933,7 +10912,7 @@ The switch is the `HEADLESS` environment variable, read by `playwright.config.ts
 **Solution:**
 
 ```bash
-# Default adapts to context: 0 in CI, 300ms headless, 800ms headed
+# Default: 300ms headless, 800ms headed
 npx cucumber-js
 
 # No delay (fastest, for CI)
@@ -10950,16 +10929,16 @@ HEADLESS=false SLOW_MO=2000 npx cucumber-js
 
 `SLOW_MO` sets the Playwright `slowMo` option, which adds a delay (in milliseconds) before every Playwright action (click, type, navigate). Combined with `HEADLESS=false`, it lets you watch the test run at a pace you can follow.
 
-You rarely need to set it, because the default already adapts to where the suite runs: 0 when `CI` is set (machines do not watch), 300ms for local headless runs, 800ms for headed ones -- and an explicit `SLOW_MO` always overrides all three. One thing slow motion is not: a fix for flaky tests. It slows every action equally, which can mask a race condition on your laptop and leave it to resurface in CI at `SLOW_MO=0`. Waiting is smartSettle's job -- it holds each step until in-flight requests drain and the DOM goes quiet -- so if a scenario only passes with slow motion, treat that as a missing assertion, not a missing delay.
+The default is 300ms for headless runs and 800ms for headed ones, on a laptop and in CI alike -- and an explicit `SLOW_MO` always overrides both. Set `SLOW_MO=0` in CI (or use `npm run test:fast`) for full speed. One thing slow motion is not: a fix for flaky tests. It slows every action equally, which can mask a race condition on your laptop and leave it to resurface in CI at `SLOW_MO=0`. Waiting is smartSettle's job -- it holds each step until in-flight requests drain and the DOM goes quiet -- so if a scenario only passes with slow motion, treat that as a missing assertion, not a missing delay.
 
 ```
 Speed Settings:
 ┌────────────────────────────────────────────────────────────────┐
 │ SLOW_MO Value │ Speed     │ Use Case                          │
 ├────────────────────────────────────────────────────────────────┤
-│ 0             │ Fastest   │ CI/CD pipelines (CI default)      │
+│ 0             │ Fastest   │ CI/CD pipelines (test:fast)       │
 │ 100           │ Fast      │ Quick local runs                  │
-│ 300           │ Normal    │ Default for local headless        │
+│ 300           │ Normal    │ Default for headless runs         │
 │ 500           │ Moderate  │ Watching tests run                │
 │ 800           │ Deliberate│ Default for headed runs           │
 │ 1000          │ Slow      │ Demos and presentations           │
@@ -11238,7 +11217,7 @@ This chapter shows you how to test responsive behavior, verify mobile layouts, a
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-webship-js 2.0 ships this table as a named breakpoints registry in its worldParameters: xs 375x667, sm 576x800, md 768x1024, lg 992x768, xl 1200x900 (the default), xxl 1400x900, and xxxl 1920x1080. You can replace the whole table per project -- or per CI run -- with the WEBSHIP_SELECTORS_BREAKPOINTS environment variable (JSON). Keep your test viewports aligned with the breakpoints your CSS actually uses; testing at 800px when your CSS switches at 768px proves nothing about either side of the switch.
+webship-js 2.0 ships this table as a named breakpoints registry in its worldParameters: xs 375x667, sm 576x800, md 768x1024, lg 992x768, xl 1200x900 (the default), xxl 1400x900, and xxxl 1920x1080. You can override or extend the table per project -- or per CI run -- with the WEBSHIP_SELECTORS_BREAKPOINTS environment variable (a JSON object merged over it). Keep your test viewports aligned with the breakpoints your CSS actually uses; testing at 800px when your CSS switches at 768px proves nothing about either side of the switch.
 
 ---
 
@@ -11353,7 +11332,7 @@ Feature: Mobile Navigation
 
 **How It Works:**
 
-Menu open and close are usually animated, and animations are where naive suites reach for sleeps. webship-js does not need them. After every state-changing step, an AfterStep hook runs smartSettle(page, 1500), which waits until in-flight fetch/XHR calls hit zero (tracked by window.__webshipAjaxCount), wrapped setTimeout timers drain (window.__webshipPendingTimers), and a MutationObserver reports the DOM quiet for at least 250ms (window.__webshipLastMutation). A 300ms slide-in that toggles classes is exactly the kind of activity those trackers see, so by the time `Then I should see "Home"` runs, the menu is genuinely open. This is why webship-js 2.0 ships no static sleep step at all -- a `wait 1s` would only paper over timing the framework already handles.
+Menu open and close are usually animated, and animations are where naive suites reach for sleeps. webship-js does not need them. After every state-changing step, an AfterStep hook runs smartSettle(page, 1500), which waits until in-flight fetch/XHR calls hit zero (tracked by window.__webshipAjaxCount), wrapped setTimeout timers drain (window.__webshipPendingTimers), and a MutationObserver reports the DOM quiet for at least 250ms (window.__webshipLastMutation). A 300ms slide-in that toggles classes is exactly the kind of activity those trackers see, so by the time `Then I should see "Home"` runs, the menu is genuinely open. This is why the scenarios need no static `wait` step here -- a `wait 1s` would only paper over timing the framework already handles.
 
 The third scenario checks the detail teams forget: on single-page apps, navigating from inside the menu often leaves the menu hanging open over the new page. Asserting `I should not see "Contact"` after navigation pins that behavior down before a user finds it.
 
@@ -11375,13 +11354,13 @@ Feature: Responsive Images
     And wait for AJAX to finish
     Then I should see "Products"
     # Verify content loads (images load as part of page)
-    And wait for the page to load
+    And wait until the page is loaded
 
   Scenario: Desktop shows full-size images
     Given I am on a desktop
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then I should see "Products"
 ```
 
@@ -11714,7 +11693,7 @@ Feature: Page Screenshots
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     And I take a screenshot named "product-listing"
     Then I should see "Products"
 ```
@@ -11921,14 +11900,14 @@ Feature: Visual Regression
   @visual
   Scenario: Homepage looks correct
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "homepage" baseline
 
   @visual
   Scenario: Login page looks correct
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "login-page" baseline
 
   @visual
@@ -11936,7 +11915,7 @@ Feature: Visual Regression
     Given I am a logged in user with the "admin" user
     When I go to "/admin/dashboard"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "admin-dashboard" baseline
 ```
 
@@ -12311,7 +12290,7 @@ Feature: ARIA Compliance
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then all images should have alt text
 
   Scenario: Interactive elements are labeled
@@ -12334,7 +12313,19 @@ The landmark step accepts both spellings of the same semantics -- explicit `role
 
 **Solution:**
 
-webship-js has a built-in CSS assertion step that can verify computed styles:
+A small custom step can verify computed styles:
+
+```javascript
+// tests/step-definitions/custom-css.js
+const { Then } = require('@cucumber/cucumber');
+const assert = require('assert');
+
+Then('the element {string} should have CSS {string} of {string}', async function (selector, property, expected) {
+  const value = await this.page.locator(selector).first()
+    .evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
+  assert.strictEqual(value, expected, `Expected ${property} "${expected}", got "${value}"`);
+});
+```
 
 ```gherkin
 Feature: Color Contrast
@@ -12401,14 +12392,14 @@ Feature: Accessibility Audit
   @a11y
   Scenario: Homepage passes accessibility checks
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should pass an accessibility audit at level "AA"
 
   @a11y
   Scenario: Login page has no critical issues
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   @a11y
@@ -12416,7 +12407,7 @@ Feature: Accessibility Audit
     Given I am a logged in user with the "admin" user
     When I go to "/admin/dashboard"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 
@@ -12638,18 +12629,25 @@ class PlaywrightWorld extends World {
   constructor(options) {
     super(options);
     this.launchUrl = this.parameters.launchUrl;
-    this.minWaitTime = this.parameters.minWaitTime;
+    this.minWaitTime = Object.assign({}, MIN_WAIT_TIME, this.parameters.minWaitTime || {});
     this.playwrightBrowser = null;
     this.context = null;
     this.page = null;
-    this.assetsFolder = path.join(__dirname, '../assets/');
+    this.assetsFolder = path.join(process.cwd(), 'tests', 'assets');
   }
 
-  async openBrowser() {
-    const { browser: browserName, launchOptions, contextOptions } = playwrightConfig;
+  async openBrowser(extraContextOptions) {
+    const { browser: browserName, launchOptions } = playwrightConfig;
     this.playwrightBrowser = await playwright[browserName].launch(launchOptions);
-    this.context = await this.playwrightBrowser.newContext(contextOptions);
+    await this.openContext(extraContextOptions);
+  }
+
+  async openContext(extraContextOptions) {
+    // contextOptions of playwright.config.ts + the scenario's own (viewport tags, video)
+    this.context = await this.playwrightBrowser.newContext(options);
+    await this.context.addInitScript(smartWaitProbes);
     this.page = await this.context.newPage();
+    for (const setup of NEW_PAGE_SETUPS) await setup(this, this.page);
   }
 
   async closeBrowser() {
@@ -12663,9 +12661,9 @@ class PlaywrightWorld extends World {
 }
 ```
 
-Where do the constructor values come from? `this.parameters` is the worldParameters block from cucumber.js. In webship-js 2.0 the stock profile sets launchUrl from the LAUNCH_URL environment variable (default http://localhost:8080), minWaitTime.page to 3000ms, and a selectors registry: named CSS and XPath selectors auto-loaded from JSON files in tests/selectors/, plus the breakpoints table and the 60px scroll offset the selector steps use. openBrowser() reads playwright.config.ts, which is itself environment-driven -- BROWSER picks chromium, firefox, or webkit; HEADLESS='false' switches to headed; SLOW_MO defaults to 0 in CI, 300 headless, 800 headed; viewport is null and ignoreHTTPSErrors is true. Nothing about the World is hardcoded, which is exactly what lets one suite run unmodified against five environments.
+Where do the constructor values come from? `this.parameters` is the worldParameters block from cucumber.js. In webship-js 2.0 the stock profile sets launchUrl from the LAUNCH_URL environment variable (default http://localhost:8080), minWaitTime.page to 3000ms, and a selectors registry: named CSS and XPath selectors, the JSON files listed in selectors.files (under tests/selectors/) loaded at scenario start, and the breakpoints table. openBrowser() reads playwright.config.ts, which is itself environment-driven -- BROWSER picks chromium, firefox, or webkit; HEADLESS='false' switches to headed; SLOW_MO defaults to 300, 800 headed; viewport is null and ignoreHTTPSErrors is true. Nothing about the World is hardcoded, which is exactly what lets one suite run unmodified against five environments.
 
-The context created in openBrowser() is also where webship-js installs its smart-wait instrumentation. An addInitScript hook injects three window globals into every page before any application code runs: window.__webshipAjaxCount (a fetch/XHR wrapper counting in-flight requests), window.__webshipPendingTimers (a setTimeout wrapper counting pending timers), and window.__webshipLastMutation (a MutationObserver timestamp). Every built-in step's auto-settle reads those globals through this.page. Remember that when you reach Recipe 160: replace the World and skip the stock browser lifecycle, and the entire smart-wait system silently disappears with it.
+The context created in openContext() is also where webship-js installs its smart-wait instrumentation. An addInitScript hook injects three window globals into every page before any application code runs: window.__webshipAjaxCount (a fetch/XHR wrapper counting in-flight requests), window.__webshipPendingTimers (a setTimeout wrapper counting pending timers), and window.__webshipLastMutation (a MutationObserver timestamp). Every built-in step's auto-settle reads those globals through this.page. Remember that when you reach Recipe 160: replace the World and skip the stock browser lifecycle, and the entire smart-wait system disappears with it.
 
 **Properties breakdown:**
 
@@ -12688,10 +12686,10 @@ The context created in openBrowser() is also where webship-js installs its smart
 │ this.playwright   │ openBrowser()    │ Playwright browser        │
 │ Browser           │                  │ instance (chromium/ff/wk) │
 │                   │                  │                            │
-│ this.context      │ openBrowser()    │ Browser context (like an  │
+│ this.context      │ openContext()    │ Browser context (like an  │
 │                   │                  │ incognito window)          │
 │                   │                  │                            │
-│ this.page         │ openBrowser()    │ The page/tab you interact │
+│ this.page         │ openContext()    │ The page/tab you interact │
 │                   │                  │ with in step definitions   │
 │                   │                  │                            │
 │ this.assetsFolder │ constructor      │ Path to test asset files  │
@@ -12723,9 +12721,10 @@ webship-js defines several helper functions that you can reuse in your custom st
 
 ```javascript
 function buildSelector(attrValue, attr) {
-  // "#id" or ".class" → return as-is
-  // "name" (no spaces) → try tag, #id, .class, [name=], [value=], [placeholder=], [title=]
-  // "two words" → try [value=], [placeholder=]
+  // "#id", ".class" or "[attr]" → return as-is
+  // "name" (no spaces) → try tag, #id, .class, [name=], [data-testid=], [data-test-id=],
+  //   [data-test=], [data-cy=], [aria-label=], [value=], [placeholder=], [title=]
+  // "two words" → try [value=], [placeholder=], [aria-label=], [title=]
   // with attr arg → [attr="value" i] (case insensitive)
 }
 ```
@@ -12737,12 +12736,16 @@ buildSelector Examples:
 ├────────────────────────────────────────────────────────────────┤
 │ buildSelector("#myId")    │ #myId                              │
 │ buildSelector(".myClass") │ .myClass                           │
-│ buildSelector("email")    │ email,#email,.email,[name=email],  │
+│ buildSelector("email")    │ email,#email,.email,[name="email"],│
+│                           │ [data-testid="email"], ...,        │
+│                           │ [aria-label="email"],              │
 │                           │ [value="email"],                    │
 │                           │ [placeholder="email"],              │
 │                           │ [title="email"]                    │
 │ buildSelector("my text")  │ [value="my text"],                 │
-│                           │ [placeholder="my text"]             │
+│                           │ [placeholder="my text"],           │
+│                           │ [aria-label="my text"],            │
+│                           │ [title="my text"]                  │
 │ buildSelector("x","data-id")│ [data-id="x" i]                 │
 └────────────────────────────────────────────────────────────────┘
 ```
@@ -12825,36 +12828,11 @@ One naming habit pays off: prefix your custom properties (`this.testProductName`
 
 ```javascript
 // tests/support/extended-world.js
-const { setWorldConstructor, World } = require('@cucumber/cucumber');
-const playwright = require('playwright');
-const playwrightConfig = require(require('path').join(process.cwd(), 'playwright.config'));
+const { setWorldConstructor } = require('@cucumber/cucumber');
+const { PlaywrightWorld } = require('webship-js/tests/step-definitions/webship');
 const path = require('path');
 
-class ExtendedWorld extends World {
-  constructor(options) {
-    super(options);
-    this.launchUrl = this.parameters.launchUrl;
-    this.minWaitTime = this.parameters.minWaitTime;
-    this.playwrightBrowser = null;
-    this.context = null;
-    this.page = null;
-    this.assetsFolder = path.join(__dirname, '../assets/');
-  }
-
-  async openBrowser() {
-    const { browser: browserName, launchOptions, contextOptions } = playwrightConfig;
-    this.playwrightBrowser = await playwright[browserName].launch(launchOptions);
-    this.context = await this.playwrightBrowser.newContext(contextOptions);
-    this.page = await this.context.newPage();
-  }
-
-  async closeBrowser() {
-    if (this.playwrightBrowser) {
-      await this.playwrightBrowser.close();
-      this.playwrightBrowser = null;
-    }
-  }
-
+class ExtendedWorld extends PlaywrightWorld {
   // Custom method: login programmatically
   async loginAs(role) {
     const users = {
@@ -12907,7 +12885,7 @@ When('I take a screenshot named {string}', async function (name) {
 
 **How It Works:**
 
-`setWorldConstructor(ExtendedWorld)` tells Cucumber to instantiate your class for every scenario -- and there can be only one World constructor per suite, so this *replaces* PlaywrightWorld rather than wrapping it. That is why the example re-implements openBrowser() and closeBrowser() with the same shape: webship-js's Before and After hooks call those methods by name, and all 411 built-in steps expect this.page, this.context, and this.launchUrl to exist exactly as the stock World provides them. Keep the constructor and browser lifecycle identical and layer your methods on top; change the lifecycle and you will discover that the smart-wait instrumentation, the screenshot hooks, and every built-in step assumed the contract you just broke -- and none of them fail with a message that says so.
+`setWorldConstructor(ExtendedWorld)` tells Cucumber to instantiate your class for every scenario -- and there can be only one World constructor per suite, so your class takes the place of PlaywrightWorld. That is why the example *extends* PlaywrightWorld instead of Cucumber's World: webship-js's Before hook calls openBrowser() by name, and all 428 built-in steps expect this.page, this.context, and this.launchUrl to exist exactly as the stock World provides them. Inherit the constructor and browser lifecycle and layer your methods on top; replace them and the smart-wait instrumentation, the viewport tags, video recording, and the page setups are gone -- webship-js prints a warning once when the World of the run does not extend PlaywrightWorld.
 
 The methods themselves follow a rule worth adopting: World methods for *operations* (loginAs, dismissToast), step definitions for *language*. Steps stay one line each, the operation is reusable from any step file, and a Gherkin reader never sees the plumbing.
 
@@ -13127,7 +13105,7 @@ Feature: Admin Dashboard
     Then I should see "Dashboard"
 ```
 
-**How It Works:** Cucumber matches the Gherkin line against the Cucumber Expression `'I am a logged in user with the {string} user'`, extracts `"admin"` into the `role` parameter, and calls your function with `this` bound to the World -- the same object the 411 built-in webship-js steps use. That is why `this.page` and `this.launchUrl` are already there: the built-in Before hook created the browser context and stored them before your step ran. The user map keeps credentials in one place; the `throw` on an unknown role turns a typo in a feature file into a clear error instead of a confusing login failure. Because your custom step lives in `tests/step-definitions/`, the default cucumber.js profile picks it up automatically -- no registration, no imports in the feature file.
+**How It Works:** Cucumber matches the Gherkin line against the Cucumber Expression `'I am a logged in user with the {string} user'`, extracts `"admin"` into the `role` parameter, and calls your function with `this` bound to the World -- the same object the 428 built-in webship-js steps use. That is why `this.page` and `this.launchUrl` are already there: the built-in Before hook created the browser context and stored them before your step ran. The user map keeps credentials in one place; the `throw` on an unknown role turns a typo in a feature file into a clear error instead of a confusing login failure. Because your custom step lives in `tests/step-definitions/`, the default cucumber.js profile picks it up automatically -- no registration, no imports in the feature file.
 
 **At scale:** When you run twenty projects, do not hardcode the user map per project. Read it from an environment-driven JSON file (`TEST_USERS_FILE`) or environment variables, so the same step definition file can be copied -- or better, shared as a small npm package -- across every suite. Your CI then injects per-environment credentials as secrets, and no password ever lives in a repository. Also consider the built-in auth-state steps (save/restore storageState) so login happens once per run, not once per scenario -- across 40 nightly suites that is real CI minutes saved.
 
@@ -13178,7 +13156,7 @@ Feature: Shopping Cart
     And I should not see "Wireless Mouse"
 ```
 
-**How It Works:** The pattern here is *scope, then act*. `locator('.product-card').filter({ hasText: productName })` narrows the page to the one card containing the product name, and the second `locator()` call searches only inside that card. The position of the card on the page no longer matters -- reorder the grid, add a banner, paginate the list, and the step still finds the right button. Because these are `When` steps that change state, webship-js's AfterStep hook fires `smartSettle(page, 1500)` after each one: it waits for `window.__webshipAjaxCount` to hit zero, pending timers to drain, and the DOM to stay quiet for 250ms before the next step runs. That is why there is no explicit wait after the click -- the cart badge update the next assertion depends on has already settled.
+**How It Works:** The pattern here is *scope, then act*. `locator('.product-card').filter({ hasText: productName })` narrows the page to the one card containing the product name, and the second `locator()` call searches only inside that card. The position of the card on the page no longer matters -- reorder the grid, add a banner, paginate the list, and the step still finds the right button. Because the words of the add and remove steps carry an action verb ("add", "remove"), webship-js's AfterStep hook fires `smartSettle(page, 1500)` after each one: it waits for `window.__webshipAjaxCount` to hit zero, pending timers to drain, and the DOM to stay quiet for 250ms before the next step runs. That is why there is no explicit wait after the click -- the cart badge update the next assertion depends on has already settled.
 
 **At scale:** Notice that all three steps share the same two-line scoping idiom. When this pattern appears in your third project, extract a helper -- `cartItem(page, name)` -- into a shared support module so every suite scopes the same way. Teams that skip this end up with five slightly different `filter({ hasText })` variants per project, and nobody knows which one handles the edge cases.
 
@@ -13275,7 +13253,7 @@ Then('I should see {int} results', async function (count) {
   assert.strictEqual(results, count);
 });
 
-When('I wait {int} seconds', async function (seconds) {
+When('I pause for {int} seconds', async function (seconds) {
   await this.page.waitForTimeout(seconds * 1000);
 });
 
@@ -13288,7 +13266,7 @@ Then(/^I should see (\d+) results$/, async function (count) {
 
 Note: With regex, captured values are always strings -- you need `parseInt()`. With Cucumber Expressions, `{int}` automatically converts to a number.
 
-**How It Works:** `{int}` does two things: it matches a run of digits (with optional minus sign) in the Gherkin text, and it converts the match to a JavaScript number before your function sees it. That conversion is what makes `assert.strictEqual(results, count)` safe -- `locator().count()` returns a number, and strict equality between a number and a string always fails. The regex version skips the conversion, which is exactly the trap the `parseInt(count, 10)` call defuses. And a word about that `I wait {int} seconds` example: it shows the mechanics of `{int}`, but treat it as a debugging tool only. webship-js has a hard rule -- no static sleeps. Every built-in step settles through smartSettle (ajax count zero, timers drained, DOM quiet for 250ms), so a scenario that needs a hand-written sleep is usually telling you an assertion should be a polling web-first check instead.
+**How It Works:** `{int}` does two things: it matches a run of digits (with optional minus sign) in the Gherkin text, and it converts the match to a JavaScript number before your function sees it. That conversion is what makes `assert.strictEqual(results, count)` safe -- `locator().count()` returns a number, and strict equality between a number and a string always fails. The regex version skips the conversion, which is exactly the trap the `parseInt(count, 10)` call defuses. And a word about that `I pause for {int} seconds` example: it shows the mechanics of `{int}`, but treat it as a debugging tool only. webship-js has a hard rule -- no static sleeps. Every built-in step settles through smartSettle (ajax count zero, timers drained, DOM quiet for 250ms), so a scenario that needs a hand-written sleep is usually telling you an assertion should be a polling web-first check instead.
 
 ---
 
@@ -13500,8 +13478,8 @@ When(/^I (add|remove) (\d+) items? (to|from) the cart$/, async function (action,
 });
 
 // Optional pronoun
-When(/^(?:I |we )?click the submit button$/, async function () {
-  // Matches: "I click the submit button" AND "click the submit button"
+When(/^(?:I |we )?submit the form$/, async function () {
+  // Matches: "I submit the form" AND "submit the form"
 });
 
 // Alternative words
@@ -13525,8 +13503,7 @@ Then(/^the (page|screen|view) should (show|display|contain) "([^"]*)"$/, async f
 ```
 tests/
 ├── step-definitions/
-│   ├── webship.js           ← Built-in (from webship-js)
-│   ├── webship-api.js       ← Built-in API (from webship-js)
+│   ├── custom.js            ← Your general steps (scaffolded by webship-js)
 │   ├── custom-auth.js       ← Your login/logout steps
 │   ├── custom-cart.js       ← Your e-commerce steps
 │   ├── custom-admin.js      ← Your admin panel steps
@@ -13545,6 +13522,8 @@ tests/
 └── support/
     └── hooks.js             ← Custom hooks
 ```
+
+The built-in steps load from `node_modules/webship-js/tests/step-definitions/`; the scaffolded `cucumber.js` requires both folders.
 
 ---
 
@@ -13632,7 +13611,7 @@ This runs before every scenario:
 3. Creates a new page/tab
 4. Optionally waits the configured `before_scenario` time
 
-**How It Works:** The hook reads its launch options from `playwright.config.ts`: `BROWSER` picks chromium, firefox, or webkit; `HEADLESS=false` gives you a visible window; `SLOW_MO` throttles every action (default 0 in CI, 300ms headless, 800ms headed -- slow enough to watch). The fresh context per scenario is the part worth internalizing: cookies, localStorage, and sessions from the previous scenario are gone, which is what makes scenario order irrelevant. This is also where webship-js plants its smart-wait instrumentation -- `addInitScript` installs `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and `window.__webshipLastMutation` into every page before your app's first line of JavaScript runs. Every smartSettle call for the rest of the scenario reads those three globals.
+**How It Works:** The hook reads its launch options from `playwright.config.ts`: `BROWSER` picks chromium, firefox, or webkit; `HEADLESS=false` gives you a visible window; `SLOW_MO` throttles every action (default 300ms headless, 800ms headed -- slow enough to watch; `SLOW_MO=0` for full speed, in CI too). The fresh context per scenario is the part worth internalizing: cookies, localStorage, and sessions from the previous scenario are gone, which is what makes scenario order irrelevant. This is also where webship-js plants its smart-wait instrumentation -- `addInitScript` installs `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and `window.__webshipLastMutation` into every page before your app's first line of JavaScript runs. Every smartSettle call for the rest of the scenario reads those three globals.
 
 **At scale:** Resist the urge to copy this hook into your project and modify it -- that fork is how twenty projects end up on twenty slightly different lifecycles. Configure instead: `BROWSER`, `HEADLESS`, and `LAUNCH_URL` as environment variables in CI mean the identical test code runs against chromium on the staging URL tonight and webkit on production tomorrow, with the pipeline -- not the repo -- deciding which.
 
@@ -13653,13 +13632,14 @@ After(async function () {
   if (this.minWaitTime.after_scenario > 0) {
     await this.page.waitForTimeout(this.minWaitTime.after_scenario);
   }
-  await this.closeBrowser();
+  await this.context.close();
+  await this.playwrightBrowser.close();
 });
 ```
 
 The After hook ALWAYS runs, even if the scenario fails. This prevents browser instances from accumulating.
 
-**How It Works:** Cucumber treats After hooks like a `finally` block: a step can throw, an assertion can fail, the scenario can be marked failed -- the After hook still executes. `closeBrowser()` tears down page, context, and browser in order, releasing the OS process. This ordering also explains why failure screenshots (Recipe 173) must be captured in an After hook *before* this one runs -- once the browser closes, the page you want to photograph no longer exists. Remember the reverse-execution rule from the end of this chapter: After hooks run last-defined-first, and webship-js defines its cleanup hook early, so your custom After hooks get the still-open browser.
+**How It Works:** Cucumber treats After hooks like a `finally` block: a step can throw, an assertion can fail, the scenario can be marked failed -- the After hook still executes. Closing the context and then the browser tears down page, context, and browser in order, releasing the OS process. This ordering also explains why failure screenshots (Recipe 173) must be captured in an After hook *before* this one runs -- once the browser closes, the page you want to photograph no longer exists. Remember the reverse-execution rule from the end of this chapter: After hooks run last-defined-first, and webship-js defines its cleanup hook early, so your custom After hooks get the still-open browser.
 
 **At scale:** On shared CI runners, leaked browsers are not just your problem -- they starve the next project's job on the same machine. If you ever bypass the built-in lifecycle (custom worlds, experimental hooks), add a belt-and-suspenders `pkill -f chromium` or a container-per-job policy in the pipeline. A container that dies with the job is the only cleanup that never has a bug.
 
@@ -13916,7 +13896,7 @@ Feature: User Management
     # After hook will clean up the created user
 ```
 
-**How It Works:** The hook calls a test-only reset endpoint with axios -- the same HTTP client behind webship-js's built-in API steps -- instead of clicking through admin delete screens, because cleanup through the UI is slow and can itself fail. Because the hook is tagged `@db-cleanup`, only scenarios that create data pay the reset cost. Three rules keep this safe. First, the endpoint must exist only in test environments -- guard it behind the `X-Test-Key` header *and* an environment check on the server, because a reset endpoint reachable in production is a career-defining incident. Second, make the reset idempotent: it must succeed whether the scenario created one record or crashed before creating any. Third, prefer deleting by a recognizable marker (everything matching `test-*@example.com`) over truncating tables, so two suites sharing a staging database cannot wipe each other's fixtures. One more note on the scenario itself: the explicit AJAX wait is belt-and-suspenders here -- in webship-js 2.0 the AfterStep hook already settles after "Save" via smartSettle, so the assertion never races the request.
+**How It Works:** The hook calls a test-only reset endpoint with axios -- installed with webship-js as a dependency -- instead of clicking through admin delete screens, because cleanup through the UI is slow and can itself fail. Because the hook is tagged `@db-cleanup`, only scenarios that create data pay the reset cost. Three rules keep this safe. First, the endpoint must exist only in test environments -- guard it behind the `X-Test-Key` header *and* an environment check on the server, because a reset endpoint reachable in production is a career-defining incident. Second, make the reset idempotent: it must succeed whether the scenario created one record or crashed before creating any. Third, prefer deleting by a recognizable marker (everything matching `test-*@example.com`) over truncating tables, so two suites sharing a staging database cannot wipe each other's fixtures. One more note on the scenario itself: the explicit AJAX wait is belt-and-suspenders here -- in webship-js 2.0 the AfterStep hook already settles after "Save" via smartSettle, so the assertion never races the request.
 
 **At scale:** Per-scenario cleanup keeps shared environments healthy, but defense in depth wins: pair it with a nightly environment reset job owned by DevOps, so a crashed runner that skipped its After hooks cannot poison Wednesday's runs for every project pointed at that database. And standardize the test-data marker convention (`test-` prefix, reserved email domain) across all projects -- it makes the nightly sweep one query instead of forty.
 
@@ -13944,7 +13924,7 @@ Before(async function () {
 // After hooks run in REVERSE order: last defined = first executed
 After(async function () {
   console.log('Hook A: Close browser');
-  await this.closeBrowser();
+  await this.playwrightBrowser.close();
 });
 
 After(async function () {
@@ -14023,8 +14003,7 @@ tests/
 │       └── accessibility.feature
 │
 ├── step-definitions/                    ← Step definitions by domain
-│   ├── webship.js                       ← Built-in (from webship-js)
-│   ├── webship-api.js                   ← Built-in API (from webship-js)
+│   ├── custom.js                        ← General steps (scaffolded by webship-js)
 │   ├── auth-steps.js                    ← Login, logout, roles
 │   ├── product-steps.js                 ← Cart, checkout, inventory
 │   ├── admin-steps.js                   ← Admin panel operations
@@ -14047,7 +14026,7 @@ tests/
 - Support files contain hooks and shared utilities
 - Assets folder holds files used in upload tests
 
-**How It Works:** The default cucumber.js profile loads every step file matching `tests/step-definitions/**/*.js` and every feature matching `tests/features/**/*.feature` -- recursively. That `**` is what makes this structure free: you can nest folders as deep as the domains demand and never touch configuration. The deeper win is that the directory tree doubles as a coverage map. `ls tests/features/auth/` answers "what do we test about authentication?" without opening a single file, and `npx cucumber-js tests/features/auth/` runs exactly that answer. Add `tests/selectors/` to the picture too -- named-selector JSON files auto-load from there via `worldParameters.selectors.filesPath` -- and a stranger can navigate the whole suite from the folder names alone.
+**How It Works:** The default cucumber.js profile loads every step file matching `tests/step-definitions/**/*.js` and every feature matching `tests/features/**/*.feature` -- recursively. That `**` is what makes this structure free: you can nest folders as deep as the domains demand and never touch configuration. The deeper win is that the directory tree doubles as a coverage map. `ls tests/features/auth/` answers "what do we test about authentication?" without opening a single file, and `npx cucumber-js tests/features/auth/` runs exactly that answer. Add `tests/selectors/` to the picture too -- named-selector JSON files listed in `worldParameters.selectors.files` auto-load from there (`worldParameters.selectors.filesPath`) -- and a stranger can navigate the whole suite from the folder names alone.
 
 **At scale:** Make this tree *identical* across every project you maintain. When all twenty suites share the same skeleton -- same folder names, same domains where they apply -- a QA engineer rotating from project A to project B knows where everything lives before opening the repo, and your scaffolding scripts, CI templates, and onboarding docs are written once. This was the quiet rule that made testing a large distribution survivable: the structure was boring on purpose, and boring scales.
 
@@ -14112,7 +14091,7 @@ when-steps.js   ← 300 lines     product-steps.js   ← focused
 then-steps.js   ← 200 lines     admin-steps.js     ← focused
 ```
 
-**How It Works:** Cucumber does not care how you split the files -- all step definitions land in one global registry at load time, and any feature can use any step. The organization is purely for humans, which is exactly why it matters: a domain file is a self-contained story (here is how we log in, here is how we log out, here is the user data both share), while a keyword file is a concordance. Keeping the `users` map at the top of `auth-steps.js` is the same principle at file level -- the data lives next to the only steps that use it. One rule the global registry enforces for you: a step pattern must be unique across *all* files, so a duplicate `When I log out` in two domain files is a load-time ambiguity error, not a silent override. Take it as a feature -- it forces the conversation about which domain owns the step. webship-js follows this layout itself: 411 steps across 36 domain-focused files (forms, navigation, api, cookies, clock, iframe...), not three keyword buckets.
+**How It Works:** Cucumber does not care how you split the files -- all step definitions land in one global registry at load time, and any feature can use any step. The organization is purely for humans, which is exactly why it matters: a domain file is a self-contained story (here is how we log in, here is how we log out, here is the user data both share), while a keyword file is a concordance. Keeping the `users` map at the top of `auth-steps.js` is the same principle at file level -- the data lives next to the only steps that use it. One rule the global registry enforces for you: a step pattern must be unique across *all* files, so a duplicate `When I log out` in two domain files is a load-time ambiguity error, not a silent override. Take it as a feature -- it forces the conversation about which domain owns the step. webship-js follows this layout itself: 428 steps across 36 domain-focused files (forms, navigation, api, cookies, clock, iframe...), not three keyword buckets.
 
 **At scale:** The domain split is also your extraction roadmap. When `auth-steps.js` looks the same in your fourth project, that file wants to become a shared internal package -- one version, one fix, twenty consumers. Files organized by keyword never reveal this; files organized by domain make the duplication impossible to miss.
 
@@ -14726,9 +14705,9 @@ When('I complete the checkout with standard shipping', async function () {
   const checkout = new CheckoutPage(this.page);
   await checkout.fillShippingAddress({
     street: '123 Test St',
-    city: 'Austin',
-    state: 'TX',
-    zip: '78701',
+    city: 'Sample City',
+    state: 'ST',
+    zip: '12345',
   });
   await checkout.selectShippingMethod('Standard Shipping');
   await checkout.placeOrder();
@@ -14752,7 +14731,7 @@ When('I complete the checkout with standard shipping', async function () {
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** Page Objects were invented to solve a Selenium-era problem: raw `driver.findElement` calls scattered through tests, so selectors needed a home. webship-js already gives selectors two homes. The built-in steps resolve fields label-first (`When I fill in "Email"` finds the input by its label, then falls back to id, name, placeholder), and the named-selectors registry maps stable names to selectors in JSON files under `tests/selectors/` -- auto-loaded, referenced by name in any step, changeable without touching code. That covers most of what a Page Object class used to do, with less machinery. What remains is genuinely multi-step *choreography*: a checkout page where address, shipping method, and order placement always travel together. The `CheckoutPage` class bundles that choreography behind methods, and the step definition stays one readable paragraph. The honest test for whether you need one: if the class would only rename Playwright calls one-to-one, it is indirection, not abstraction -- skip it.
+**How It Works:** Page Objects were invented to solve a Selenium-era problem: raw `driver.findElement` calls scattered through tests, so selectors needed a home. webship-js already gives selectors two homes. The built-in steps resolve fields label-first (`When I fill in "Email"` finds the input by its label, then falls back to placeholder and name), and the named-selectors registry maps stable names to selectors in JSON files under `tests/selectors/` -- loaded through `worldParameters.selectors`, referenced by name in any step, changeable without touching code. That covers most of what a Page Object class used to do, with less machinery. What remains is genuinely multi-step *choreography*: a checkout page where address, shipping method, and order placement always travel together. The `CheckoutPage` class bundles that choreography behind methods, and the step definition stays one readable paragraph. The honest test for whether you need one: if the class would only rename Playwright calls one-to-one, it is indirection, not abstraction -- skip it.
 
 **At scale:** Whatever you decide, decide it once and write it down. The expensive outcome across twenty projects is not "Page Objects" or "no Page Objects" -- it is ten projects that wrap everything and ten that wrap nothing, so no engineer's instincts transfer between them. A two-paragraph convention ("built-in steps and named selectors by default; a page class only for widgets with multi-step lifecycles") in your shared testing guide settles every future PR debate before it starts.
 
@@ -14962,7 +14941,7 @@ Then ".messages" should contain text "Saved" within 15 seconds
 
 **How It Works:** webship-js 2.0 has two layers of defense against timing flake, and diagnosing means figuring out which layer the failure escaped. The first layer is `smartSettle`. On every page load, an init script installs three counters in the browser: `window.__webshipAjaxCount` (wraps fetch and XHR), `window.__webshipPendingTimers` (wraps setTimeout), and `window.__webshipLastMutation` (a MutationObserver timestamp). After every state-changing step, an AfterStep hook runs `smartSettle(page, 1500)`: it polls those counters every 50ms and considers the page settled only when AJAX count is zero, pending timers are zero, AND the DOM has been quiet for at least 250ms. Navigations get a 3000ms budget. The second layer is web-first assertions: steps like `should contain text` re-check every 100ms for up to 5 seconds (or the `within N seconds` you specify). A test that flakes despite both layers usually means the update came through a channel the counters cannot see -- a WebSocket push, a long setInterval, a server-sent event -- or the work simply took longer than the budgets on a slow CI runner. The fix is never a sleep; it is a web-first assertion with a window wide enough for your slowest environment.
 
-**At scale:** When you run twenty projects through the same CI farm, log every flaky failure with the project name and the failing step before you fix anything -- the `--metadata Key=Value` flags on `bin/generate-reports.js` let you stamp each report with project and environment. Within a month you will see the pattern: it is almost never twenty different timing bugs, it is two or three (one slow staging server, one WebSocket-heavy app) showing up everywhere. Fix the category, not the scenario.
+**At scale:** When you run twenty projects through the same CI farm, log every flaky failure with the project name and the failing step before you fix anything -- the `--name` and `--env` flags on `bin/generate-reports.js` let you stamp each report with project and environment. Within a month you will see the pattern: it is almost never twenty different timing bugs, it is two or three (one slow staging server, one WebSocket-heavy app) showing up everywhere. Fix the category, not the scenario.
 
 ### Recipe 193: Fixing Race Conditions
 
@@ -15125,7 +15104,7 @@ await page.locator('div.container > form > div:nth-child(3) > input').fill('text
 await page.getByLabel('Email').fill('text');
 ```
 
-**How It Works:** webship-js already builds this resilience into its step definitions. `When I fill in "Email" with "..."` resolves the field label-first -- it looks for a `<label>` with that text, then falls back to id, name, and placeholder -- so the step survives any markup change that keeps the label intact. `When I click the "Submit" button` uses Playwright's `getByRole`, which reads the accessibility tree the same way a screen reader does: role plus accessible name. Both selectors only break when something a *user* would notice changes -- the label text or the button name -- which is exactly the property you want. As a bonus, suites written this way quietly enforce accessible markup: a button that `getByRole` cannot find is usually a button assistive technology cannot find either.
+**How It Works:** webship-js already builds this resilience into its step definitions. `When I fill in "Email" with "..."` resolves the field label-first -- it looks for a `<label>` with that text, then falls back to placeholder and name -- so the step survives any markup change that keeps the label intact. `When I click the "Submit" button` uses Playwright's `getByRole`, which reads the accessibility tree the same way a screen reader does: role plus accessible name. Both selectors only break when something a *user* would notice changes -- the label text or the button name -- which is exactly the property you want. As a bonus, suites written this way quietly enforce accessible markup: a button that `getByRole` cannot find is usually a button assistive technology cannot find either.
 
 **At scale:** for the cases where you genuinely need a CSS or XPath selector (third-party widgets, canvas wrappers, legacy admin themes), do not scatter raw selectors through twenty projects' feature files. Put them in named-selector JSON files under `tests/selectors/` (`{"css": {...}, "xpath": {...}}`, auto-loaded via `worldParameters.selectors.files`) and reference them by name. When the markup changes, you edit one JSON entry per project -- or one shared file -- instead of grepping thirty repositories for `.btn-primary`.
 
@@ -15138,7 +15117,7 @@ await page.getByLabel('Email').fill('text');
 **Problem:** You inherit a suite from a contractor and find `wait 5s` sprinkled through eighty scenarios -- each one a fossil of some flake that someone "fixed" by waiting longer. The suite now takes forty minutes, most of it spent staring at pages that finished loading four seconds ago. Worse, the sleeps still flake on the slowest CI runner, because no fixed number is both fast and safe.
 
 ```gherkin
-# BAD: Arbitrary sleep (always waits 5 seconds, even if done in 0.5)
+# BAD: Arbitrary wait (a guessed number; a static 5-second sleep in older suites)
 And wait 5s
 Then I should see "Result"
 
@@ -15147,7 +15126,7 @@ Then I should see "Result"
 Then ".results" should contain text "Result"
 ```
 
-**How It Works:** webship-js 2.0 has a hard rule -- no static sleeps anywhere -- and the machinery to make it stick. Every state-changing step is followed by `smartSettle(page, 1500)`: it watches `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and the MutationObserver timestamp, and releases the moment requests are drained, timers are empty, and the DOM has been quiet for 250ms. Navigations get a longer ladder under a 3000ms budget -- wait for the body to attach, then `domcontentloaded`, then a `networkidle` probe, then the same 50ms counter polling -- and every gate exits the instant it is satisfied. If the page settles in 300ms, you wait 300ms -- not 5 seconds. Web-first assertions cover the rest by polling every 100ms for up to 5 seconds. So deleting a `wait 5s` is not a trade of speed against stability; the event-based waits are *both* faster on the happy path and more reliable on the slow one, because they key off what actually happened instead of a guess about how long it takes.
+**How It Works:** webship-js 2.0 has a hard rule -- no static sleeps anywhere -- and the machinery to make it stick. Every state-changing step is followed by `smartSettle(page, 1500)`: it watches `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and the MutationObserver timestamp, and releases the moment requests are drained, timers are empty, and the DOM has been quiet for 250ms. Navigations get a longer ladder under a 3000ms budget -- wait for the body to attach, then `domcontentloaded`, then a `networkidle` probe, then the same 50ms counter polling -- and every gate exits the instant it is satisfied. If the page settles in 300ms, you wait 300ms -- not 5 seconds. Web-first assertions cover the rest by polling every 100ms for up to 5 seconds. (In webship-js 2.0 the built-in `wait 5s` step is itself a settle with a 5-second budget, not a sleep -- but it still asserts nothing.) So deleting a `wait 5s` is not a trade of speed against stability; the event-based waits are *both* faster on the happy path and more reliable on the slow one, because they key off what actually happened instead of a guess about how long it takes.
 
 **Impact calculation:**
 
@@ -15188,7 +15167,7 @@ If a behavior can be tested via API (CRUD operations, validation, data transform
 - Visual behavior (modals, animations, responsive layout)
 - Interactions that require a real browser (file upload, drag-and-drop)
 
-**How It Works:** the API steps stay in the same Gherkin suite -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422` -- so moving a test down the pyramid does not mean moving it to a different tool, a different report, or a different team. Under the hood the API steps go through axios, no browser launch, no rendering, no settle cycle: a validation check that took 20 seconds through the UI takes half a second as a request/response pair. The scenarios stay readable to the same product owners; they just stop paying the browser tax for behavior that never needed pixels.
+**How It Works:** the API steps stay in the same Gherkin suite -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422` -- so moving a test down the pyramid does not mean moving it to a different tool, a different report, or a different team. Under the hood the API steps go through Playwright's request API, no page load, no rendering: a validation check that took 20 seconds through the UI takes half a second as a request/response pair. The scenarios stay readable to the same product owners; they just stop paying the browser tax for behavior that never needed pixels.
 
 **At scale:** the pyramid is also a triage policy. When an API scenario fails, the contract broke; when only the browser scenario fails, the UI broke. Reports that separate the two layers let a reviewer on another team localize a failure in seconds. And the runtime math compounds: moving half of each suite's scenarios to the API layer across forty projects often buys back more CI time than any parallelism budget you could approve.
 
@@ -15313,7 +15292,7 @@ This chapter arms you with every debugging technique available in webship-js, Pl
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** the message encodes which layer gave up. `ECONNREFUSED` is the network layer -- the app is not running at `LAUNCH_URL`, so nothing browser-related matters yet. "Step undefined" is Cucumber's matcher -- your Gherkin text did not match any of the 411 built-in step expressions, usually a typo or a missing quote (Recipe 205 catches these in seconds). "Timeout 45000ms exceeded" is the Cucumber step timeout from the default profile -- the step as a whole never finished, which usually means a navigation hung. A web-first assertion failure ("expected ... to be visible") means the framework already did the patient part for you: it polled every 100ms for the full 5-second window, through smartSettle's AJAX/timer/DOM-quiet checks, and the element genuinely never reached that state. That last point changes your diagnosis: with webship-js 2.0 you can mostly stop asking "did the test wait long enough?" and start asking "why did the app never produce this?" -- a much better question.
+**How It Works:** the message encodes which layer gave up. `ECONNREFUSED` is the network layer -- the app is not running at `LAUNCH_URL`, so nothing browser-related matters yet. "Step undefined" is Cucumber's matcher -- your Gherkin text did not match any of the 428 built-in step expressions, usually a typo or a missing quote (Recipe 205 catches these in seconds). "Timeout 45000ms exceeded" is the Cucumber step timeout from the default profile -- the step as a whole never finished, which usually means a navigation hung. A web-first assertion failure ("expected ... to be visible") means the framework already did the patient part for you: it polled every 100ms for the full 5-second window, through smartSettle's AJAX/timer/DOM-quiet checks, and the element genuinely never reached that state. That last point changes your diagnosis: with webship-js 2.0 you can mostly stop asking "did the test wait long enough?" and start asking "why did the app never produce this?" -- a much better question.
 
 **At scale:** write this table into a one-page triage guide and put it in every project repository. The goal is that anyone on the team -- including the engineer seeing this project for the first time -- can classify a failure (app down / test broken / regression / flake) without summoning the person who wrote the suite. Cross-project on-call rotation only works when the failure taxonomy is shared.
 
@@ -15336,7 +15315,7 @@ npx cucumber-js --dry-run
 
 This catches typos and missing step definitions before you waste time running tests.
 
-**How It Works:** `--dry-run` loads everything a real run loads -- the feature files, the 411 built-in step definitions, your custom steps from `tests/step-definitions/` -- and runs the matching phase only. Every step's text is checked against the registered Cucumber expressions; no browser launches, no page loads, so a whole suite verifies in a couple of seconds. It catches the silent killers: a missing `in`, curly quotes pasted from a Word document, a custom step that exists on one project but not the one you copied the scenario into. It cannot catch wrong selectors or wrong expectations -- only that every line of Gherkin has an implementation waiting for it.
+**How It Works:** `--dry-run` loads everything a real run loads -- the feature files, the 428 built-in step definitions, your custom steps from `tests/step-definitions/` -- and runs the matching phase only. Every step's text is checked against the registered Cucumber expressions; no browser launches, no page loads, so a whole suite verifies in a couple of seconds. It catches the silent killers: a missing `in`, curly quotes pasted from a Word document, a custom step that exists on one project but not the one you copied the scenario into. It cannot catch wrong selectors or wrong expectations -- only that every line of Gherkin has an implementation waiting for it.
 
 **At scale:** make `--dry-run` the first job in every project's pipeline -- it costs seconds and fails fast, before you pay for browser minutes. It is also your portability check: before promoting a feature file from one project into a shared library, dry-run it against each consuming project to prove every step resolves there too.
 
@@ -15362,7 +15341,7 @@ This is the single most effective debugging technique. You can see:
 - Whether the button was clicked
 - What error messages the UI shows
 
-**How It Works:** `HEADLESS=false` flips the Playwright launch option in `playwright.config.ts` -- the exact same Chromium (or Firefox/WebKit via the `BROWSER` env var) runs, just with a window. webship-js also adapts its pacing: `SLOW_MO` defaults to 0 in CI, 300ms in headless local runs, and 800ms when headed, so a headed run is already watchable without any flags; set `SLOW_MO=2000` when you need to read each action. Nine times out of ten the bug is obvious within one viewing -- a validation error under the form, a cookie-consent banner covering the button, a redirect to the wrong environment. The failure modes you cannot see in an error message are exactly the ones you can see through a window.
+**How It Works:** `HEADLESS=false` flips the Playwright launch option in `playwright.config.ts` -- the exact same Chromium (or Firefox/WebKit via the `BROWSER` env var) runs, just with a window. webship-js also adapts its pacing: `SLOW_MO` defaults to 300ms in headless runs and 800ms when headed (set `SLOW_MO=0` for full speed, in CI too), so a headed run is already watchable without any flags; set `SLOW_MO=2000` when you need to read each action. Nine times out of ten the bug is obvious within one viewing -- a validation error under the form, a cookie-consent banner covering the button, a redirect to the wrong environment. The failure modes you cannot see in an error message are exactly the ones you can see through a window.
 
 **Pro Tip:** combine headed mode with a single feature file path, as above. Watching one failing scenario is debugging; watching the whole suite is a movie you do not have time for.
 
@@ -15381,12 +15360,12 @@ Feature: Debug Login
   Scenario: Debug login failure
     Given I am on homepage
     When I go to "/login"
-    And I take a screenshot named "01-login-page"
+    And I save screenshot with name "01-login-page"
     And I fill in "Email" with "admin@example.com"
     And I fill in "Password" with "AdminPass123"
-    And I take a screenshot named "02-form-filled"
+    And I save screenshot with name "02-form-filled"
     And I press "Sign In"
-    And I take a screenshot named "03-after-login"
+    And I save screenshot with name "03-after-login"
     Then I should see "Dashboard"
 ```
 
@@ -15411,7 +15390,7 @@ WEBSHIP_JS_ERROR_MODE=warn npx cucumber-js
 # Strict: any page JS error fails the scenario
 WEBSHIP_JS_ERROR_MODE=fail npx cucumber-js
 
-# Widen capture to warnings and info, ignore known third-party noise
+# Widen capture to warnings, ignore known third-party noise
 WEBSHIP_JS_ERROR_LEVELS=error,warning \
 WEBSHIP_JS_ERROR_IGNORE="analytics|gtag" \
 npx cucumber-js
@@ -15422,7 +15401,7 @@ Per-scenario control via tags: `@js-fail` (or `@javascript`) makes errors fail t
 If you also want non-error console output (logs, debug noise) attached to failures, add a custom hook:
 
 ```javascript
-// tests/support/hooks.js
+// tests/step-definitions/hooks.js
 const { Before, After } = require('@cucumber/cucumber');
 
 Before(async function () {
@@ -15470,7 +15449,7 @@ Then a POST request to "**/api/login" should have been made
 For automatic evidence on every failure, add a hook that logs error responses:
 
 ```javascript
-// tests/support/hooks.js
+// tests/step-definitions/hooks.js
 Before(async function () {
   this.networkRequests = [];
   this.page.on('response', response => {
@@ -15544,7 +15523,7 @@ Scenario: Bulk import of 5000 rows
   # Never recorded -- long scenario, huge file, no debugging value
 ```
 
-**How It Works:** under the hood webship-js passes Playwright's `recordVideo` context option for you -- 1280x720 WebM files, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` so a directory listing already tells you which scenario failed and when. Playwright can only decide to record when the browser context is created, which is why this is a context-level setting and why `on-failure` mode records everything and discards the passes. It is also why the mid-scenario `start/stop video recording` steps come with a warning: starting recording mid-flight forces webship-js to rebuild the browser context, and the page state -- cookies, session, the page you were on -- is lost. Use the env var or tags instead unless you genuinely need a partial recording and your scenario re-establishes its own state afterward.
+**How It Works:** under the hood webship-js passes Playwright's `recordVideo` context option for you -- 1280x720 WebM files, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` so a directory listing already tells you which scenario failed and when. Playwright can only decide to record when the browser context is created, which is why this is a context-level setting and why `on-failure` mode records everything and discards the passes. It is also why the mid-scenario `start/stop video recording` steps come with a warning: starting recording mid-flight forces webship-js to rebuild the browser context: cookies and local storage carry over, but the page you were on is lost and the new page starts blank. Use the env var or tags instead unless you genuinely need a partial recording and your scenario re-establishes its own state afterward.
 
 **At scale:** standardize on `WEBSHIP_VIDEO=on-failure` in the shared CI template and have the pipeline upload `WEBSHIP_VIDEO_DIR` as an artifact only when the job fails. Green runs cost you nothing; red runs come with a replay any engineer on any team can watch. Storage adds up across forty nightly suites, so set an artifact retention window -- a video older than the next deploy has already done its job.
 
@@ -15619,7 +15598,7 @@ And I press "Log In"
 3. If you have custom step definitions with hardcoded selectors, update those
 4. Run the suite again to verify all fixes
 
-**How It Works:** the reason this refactor is a find-and-replace instead of an archaeology dig is webship-js's selector strategy. `I fill in "Email"` resolves label-first -- label text, then id, name, placeholder -- and `I press "Sign In"` finds the button by its accessible name through `getByRole`. The test's contract is the words on the screen, so when the words change, the *Gherkin* changes -- a diff any product owner can read and approve -- while the step definitions stay untouched. Compare that with a selector-based suite, where the same redesign means hunting CSS classes through support code. The depth of the change matches the depth of what changed: copy change, copy-level fix.
+**How It Works:** the reason this refactor is a find-and-replace instead of an archaeology dig is webship-js's selector strategy. `I fill in "Email"` resolves label-first -- label text, then placeholder, then name -- and `I press "Sign In"` finds the button by its visible text. The test's contract is the words on the screen, so when the words change, the *Gherkin* changes -- a diff any product owner can read and approve -- while the step definitions stay untouched. Compare that with a selector-based suite, where the same redesign means hunting CSS classes through support code. The depth of the change matches the depth of what changed: copy change, copy-level fix.
 
 **At scale:** centralize before the redesign, not after. If login lives in a `Background:` or one shared step per project, the rename is one edit per repo; if forty feature files each spell out the login form, it is forty edits times twenty projects. Where you do need raw selectors, keep them in named-selector JSON files under `tests/selectors/` so a markup change is one JSON edit. The redesign that hits a prepared portfolio is an afternoon; the same redesign on an unprepared one is the sprint nobody planned for.
 
@@ -15726,7 +15705,7 @@ Test Data Management Strategies:
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** the strategies differ in *where the truth about test data lives*. With per-test creation, the truth is in the scenario itself -- `Given there is a user named "Sara"` both documents and provisions, usually through the API steps (`When I send a POST request to "/api/users" with values:`), which cost milliseconds instead of UI seconds. With a seed script, the truth lives in one versioned script that drifts unless someone owns it. With snapshots, the truth is a binary blob nobody can read in review. That is why the recommendation is per-test creation by default, with seeds or snapshots reserved for the expensive substrate -- roles, taxonomies, configuration -- that every scenario shares and no scenario should rebuild. Mixed mode is normal: seed the skeleton, create the flesh per scenario.
+**How It Works:** the strategies differ in *where the truth about test data lives*. With per-test creation, the truth is in the scenario itself -- `Given there is a user named "Jane Doe"` both documents and provisions, usually through the API steps (`When I send a POST request to "/api/users" with values:`), which cost milliseconds instead of UI seconds. With a seed script, the truth lives in one versioned script that drifts unless someone owns it. With snapshots, the truth is a binary blob nobody can read in review. That is why the recommendation is per-test creation by default, with seeds or snapshots reserved for the expensive substrate -- roles, taxonomies, configuration -- that every scenario shares and no scenario should rebuild. Mixed mode is normal: seed the skeleton, create the flesh per scenario.
 
 **At scale:** per-test creation is also what makes one suite pattern portable across twenty projects, because it removes "prepare the database" from every onboarding checklist -- point `LAUNCH_URL` at any environment and run. This was the working rule for testing a large distribution across many sites: the installation profile provides the same baseline everywhere, and every scenario builds its own content on top. If a scenario only passes on one specially-groomed environment, treat that as a defect in the scenario.
 
@@ -15752,7 +15731,7 @@ Test PR Review Checklist:
   □ No console.log or debug statements left in
 ```
 
-**How It Works:** every line of the checklist encodes one of the failure modes from Chapter 21, caught at the cheapest possible moment -- before merge. "No hardcoded wait times" blocks the static sleeps that smartSettle exists to replace. "Tests create their own data" blocks the fixture coupling that breaks the third environment you deploy to. "New step definitions do not duplicate existing ones" is the big one on a mature project: with 411 built-in steps plus your custom ones, the odds are good the step already exists -- a quick `--dry-run`, or a grep through `tests/step-definitions/`, beats writing a near-twin that drifts apart from the original. The repo's own rule is worth adopting too: every new step definition gets documented with at least five example lines, so the next reviewer can tell at a glance what it is for.
+**How It Works:** every line of the checklist encodes one of the failure modes from Chapter 21, caught at the cheapest possible moment -- before merge. "No hardcoded wait times" blocks the static sleeps that smartSettle exists to replace. "Tests create their own data" blocks the fixture coupling that breaks the third environment you deploy to. "New step definitions do not duplicate existing ones" is the big one on a mature project: with 428 built-in steps plus your custom ones, the odds are good the step already exists -- a quick `--dry-run`, or a grep through `tests/step-definitions/`, beats writing a near-twin that drifts apart from the original. The repo's own rule is worth adopting too: every new step definition gets documented with at least five example lines, so the next reviewer can tell at a glance what it is for.
 
 **At scale:** make the checklist a PR template in every repository -- the same items, the same order, across all twenty projects. That does two things: review quality stops depending on which senior happens to be on rotation, and engineers who move between projects already know the bar. For a QA lead, the checklist is also a teaching document -- the new hire's first PR gets reviewed against written criteria instead of folklore, and the feedback points at a line in the template, not at a person's opinion.
 
@@ -15761,7 +15740,7 @@ Test PR Review Checklist:
 ## Chapter Summary
 
 - Test maintenance is an ongoing discipline, not a one-time task -- and it compounds across projects
-- UI label changes require Gherkin updates, not step definition changes -- label-first and role-based selectors make it so
+- UI label changes require Gherkin updates, not step definition changes -- label-first and text-based selectors make it so
 - New features may require updating shared steps (like login); shared steps are why that is cheap
 - Remove obsolete tests deliberately, not accidentally -- and verify with `--dry-run` after deleting steps
 - Manage test data through per-test creation by default; seed only the shared substrate
@@ -15822,7 +15801,7 @@ node -e "
 
 **How It Works:** Cucumber's JSON formatter records a nanosecond duration on every step result, and the snippet above just sums them per scenario and sorts. webship-js already writes this report on every run -- the default profile sends JSON to `tests/reports/cucumber_report.json` -- so on most projects you can point the script at the file you already have instead of re-running anything. Suite time almost always follows a power law: the top ten scenarios carry a third of the runtime. That top-ten list is your work queue for the rest of this chapter -- and it tells you which fix applies, because a 90-second scenario is usually either a UI journey that belongs at the API level (Recipe 218) or a login repeated through the form forty times.
 
-**At scale:** the same JSON feeds `bin/generate-reports.js`, which stamps reports with `--app-version`, `--env`, `--browser`, `--executed`, and arbitrary `--metadata Key=Value` pairs. Add a project identifier and collect the JSON files centrally, and you get the chart your delivery managers actually want: suite duration per project, per night, trending over a quarter. A suite that doubled its runtime in three months is a maintenance conversation you want to have *before* the nightly window overflows -- and the data makes it a planning item instead of an argument.
+**At scale:** the same JSON feeds `bin/generate-reports.js`, which stamps reports with `--app-version`, `--env`, `--browser`, `--platform`, and `--executed`, and names the project with `--name`. Collect the JSON files centrally, and you get the chart your delivery managers actually want: suite duration per project, per night, trending over a quarter. A suite that doubled its runtime in three months is a maintenance conversation you want to have *before* the nightly window overflows -- and the data makes it a planning item instead of an argument.
 
 ---
 
@@ -15843,7 +15822,7 @@ web-first assertions     │ poll 100ms, up to 5s        │ Only cost time when
 minWaitTime.page         │ worldParameters (3000ms)    │ Lower only if the
                          │                             │ app is genuinely fast
 before/after step delays │ worldParameters minWaitTime │ Set to 0 in CI
-SLOW_MO                  │ 0 CI / 300 headless /       │ Keep 0 in CI; it
+SLOW_MO                  │ 300 headless /              │ Set 0 in CI; it
                          │ 800 headed (defaults)       │ exists for humans
 wait Ns (static sleeps)  │ legacy suites               │ Delete -- never
                          │                             │ needed in 2.0
@@ -15874,7 +15853,7 @@ module.exports = {
 SLOW_MO=0 npx cucumber-js --profile ci
 ```
 
-**How It Works:** the key distinction is budgets versus delays. smartSettle's numbers -- 3000ms per navigation, 1500ms after each state-changing step -- are *budgets*: it polls the AJAX counter, pending timers, and DOM-mutation timestamp every 50ms and returns the instant the page is quiet, so a fast page pays 300ms, not 3000ms. Cutting those buys you nothing on a healthy app and flake on a slow one. The `minWaitTime` values and `SLOW_MO`, by contrast, are *delays* -- unconditional pauses that exist so a human can watch -- and CI has no humans, so they go to zero. webship-js already defaults `SLOW_MO` to 0 in CI; the profile above makes the rest explicit. One thing not to do: do not reach for `WEBSHIP_AUTO_SETTLE=off` to save milliseconds. The settle cycle is what lets the suite run without a single static sleep -- switching it off trades a rounding error of speed for the entire flake category Chapter 21 exists to fix.
+**How It Works:** the key distinction is budgets versus delays. smartSettle's numbers -- 3000ms per navigation, 1500ms after each state-changing step -- are *budgets*: it polls the AJAX counter, pending timers, and DOM-mutation timestamp every 50ms and returns the instant the page is quiet, so a fast page pays 300ms, not 3000ms. Cutting those buys you nothing on a healthy app and flake on a slow one. The `minWaitTime` values and `SLOW_MO`, by contrast, are *delays* -- unconditional pauses that exist so a human can watch -- and CI has no humans, so they go to zero. Set `SLOW_MO=0` in CI (it defaults to 300ms headless); the profile above makes the rest explicit. One thing not to do: do not reach for `WEBSHIP_AUTO_SETTLE=off` to save milliseconds. The settle cycle is what lets the suite run without a single static sleep -- switching it off trades a rounding error of speed for the entire flake category Chapter 21 exists to fix.
 
 **At scale:** keep one `ci` profile shape in a shared template and configure differences through env vars (`LAUNCH_URL`, `BROWSER`, `SLOW_MO`) rather than editing `cucumber.js` per project. The day someone discovers a better timing setting, it rolls out by updating the template -- not by twenty pull requests, of which seventeen get merged and three are forgotten until their pipelines mysteriously run slow.
 
@@ -15900,7 +15879,7 @@ Save: 19.5 seconds per test
 
 **Rule of thumb:** If the test does not need to verify visual behavior or user workflow, use an API test.
 
-**How It Works:** the API steps live in the same webship-js suite and the same report -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422`, `Then the API response should contain "valid email"`. Under the hood they are axios calls: no browser launch, no page render, no settle cycle -- which is where the 20s-to-0.5s drop comes from. Migrate by class, not by scenario: all field validation moves down, all permission-by-role checks move down, and you *keep one* browser scenario per form to prove the error actually renders where a user can see it. The server saying 422 and the user seeing "Please enter a valid email" are two different behaviors; test each once, at its own level.
+**How It Works:** the API steps live in the same webship-js suite and the same report -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422`, `Then the API response should contain "valid email"`. Under the hood they are Playwright request calls: no page load, no page render -- which is where the 20s-to-0.5s drop comes from. Migrate by class, not by scenario: all field validation moves down, all permission-by-role checks move down, and you *keep one* browser scenario per form to prove the error actually renders where a user can see it. The server saying 422 and the user seeing "Please enter a valid email" are two different behaviors; test each once, at its own level.
 
 **At scale:** this is the cheapest CI capacity you will ever add. Thirty validation scenarios going from browser to API saves roughly ten minutes per project per run -- across twenty projects running nightly, that is more than three hours of runner time a night, bought with a refactor instead of a hardware budget. It also splits your reports along an ownership line a PMO can use: API failures mean the contract broke, browser failures mean the experience broke.
 
@@ -15997,7 +15976,7 @@ Next: CI/CD Integration -- putting your test suite into production pipelines.
 
 A test suite that only runs on your laptop is a hobby project. A test suite that runs automatically on every push, every pull request, and every deployment is a production-grade quality gate. CI/CD integration transforms your tests from "something I run sometimes" to "something that protects the team always."
 
-This chapter provides copy-paste CI configurations for the platforms you are most likely to meet. You will not be starting from scratch either way: the webship-js repo ships ready-made configs for thirteen CI providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, and Bamboo. The recipes here explain the moving parts those configs share, because the day a pipeline fails, you need to know which part moved.
+This chapter provides copy-paste CI configurations for the platforms you are most likely to meet. You will not be starting from scratch either way: the webship-js repo ships ready-made configs for fifteen CI providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, Bamboo, TeamCity, and Harness. The recipes here explain the moving parts those configs share, because the day a pipeline fails, you need to know which part moved.
 
 ---
 
@@ -16077,7 +16056,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -16118,7 +16097,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -16147,10 +16126,10 @@ jobs:
           name: test-results-${{ matrix.browser }}
           path: |
             screenshots/
-            reports/
+            tests/reports/
 ```
 
-**How It Works:** The workflow defines two jobs with different speed budgets. `smoke-test` is the PR gate: it installs dependencies with `npm ci` (lockfile-exact, so CI runs the same dependency tree that passed on a laptop), installs Chromium plus its OS libraries with `--with-deps`, boots the app, and runs only `@smoke` scenarios on a single browser. `full-regression` runs after it, fanned out by the matrix into three independent runners -- one per browser engine. The wiring between CI and webship-js is all environment variables, and that is deliberate. `BROWSER` is read by webship-js's `playwright.config.ts` to pick chromium, firefox, or webkit. `LAUNCH_URL` feeds `worldParameters.launchUrl`, so feature files never hardcode a host. `SLOW_MO=0` is technically redundant -- webship-js already defaults slow-motion to 0 in CI -- but stating it makes the config self-documenting. The `wait-on` step matters more than it looks: `npm run start &` returns immediately, and without the wait your first scenario races the app boot and dies with a connection error that has nothing to do with your tests. Finally, the screenshot upload runs `if: failure()` -- webship-js captures a screenshot of every failed step on its own (`WEBSHIP_SCREENSHOT_ON_FAILED` defaults to true, files land in `./screenshots` with a `failed_` prefix), so the artifact holds exactly what you need on a red run and the step is skipped on green ones.
+**How It Works:** The workflow defines two jobs with different speed budgets. `smoke-test` is the PR gate: it installs dependencies with `npm ci` (lockfile-exact, so CI runs the same dependency tree that passed on a laptop), installs Chromium plus its OS libraries with `--with-deps`, boots the app, and runs only `@smoke` scenarios on a single browser. `full-regression` runs after it, fanned out by the matrix into three independent runners -- one per browser engine. The wiring between CI and webship-js is all environment variables, and that is deliberate. `BROWSER` is read by webship-js's `playwright.config.ts` to pick chromium, firefox, or webkit. `LAUNCH_URL` feeds `worldParameters.launchUrl`, so feature files never hardcode a host. `SLOW_MO=0` turns off the 300ms slow-motion webship-js applies by default to headless runs, so CI runs at full speed. The `wait-on` step matters more than it looks: `npm run start &` returns immediately, and without the wait your first scenario races the app boot and dies with a connection error that has nothing to do with your tests. Finally, the screenshot upload runs `if: failure()` -- webship-js captures a screenshot of every failed step on its own (`WEBSHIP_SCREENSHOT_ON_FAILED` defaults to true, files land in `./screenshots` with a `failed_` prefix), so the artifact holds exactly what you need on a red run and the step is skipped on green ones.
 
 **At scale:** When you own twenty repos, do not paste this file twenty times. Extract it into a reusable workflow (`workflow_call`) in a shared repo and have each project call it with two inputs: the launch URL and the tag expression. A pipeline fix then ships to the whole fleet in one PR instead of twenty. Wire `LAUNCH_URL` through repository or environment variables instead of editing YAML per project, and budget the matrix consciously -- three browsers times forty projects is 120 runner jobs a night. Most teams keep the PR gate on Chromium-only `@smoke` and spend the multi-browser minutes on a nightly schedule.
 
@@ -16166,7 +16145,7 @@ jobs:
 
 ```yaml
 # .gitlab-ci.yml
-image: mcr.microsoft.com/playwright:v1.58.0-jammy
+image: mcr.microsoft.com/playwright:v1.65.1-noble
 
 stages:
   - test
@@ -16201,10 +16180,10 @@ full-regression:
     when: always
     paths:
       - screenshots/
-      - reports/
+      - tests/reports/
 ```
 
-**How It Works:** The whole recipe hangs on the first line. `mcr.microsoft.com/playwright:v1.58.0-jammy` is Microsoft's official image with Chromium, Firefox, and WebKit preinstalled, along with every OS library they need -- which is why there is no `playwright install` step anywhere in this file. The rule that keeps it working: the image tag must match the Playwright version in your `package.json`. Playwright looks for browser builds keyed to its own version, so if the lockfile says 1.59 and the image says v1.58.0, the builds it wants are simply not there -- and you are back to "Executable doesn't exist". Treat the image tag and the dependency as one thing; upgrade them in the same merge request. The rest is wiring: `variables` exports `LAUNCH_URL` and `SLOW_MO` to every job, `parallel: matrix` expands `full-regression` into three jobs that each receive a different `BROWSER` value for webship-js's `playwright.config.ts` to read, and the two artifacts blocks differ on purpose -- `when: on_failure` keeps smoke artifacts lean, while `when: always` preserves regression reports even on green runs so you have a baseline to compare against.
+**How It Works:** The whole recipe hangs on the first line. `mcr.microsoft.com/playwright:v1.65.1-noble` is Microsoft's official image with Chromium, Firefox, and WebKit preinstalled, along with every OS library they need -- which is why there is no `playwright install` step anywhere in this file. The rule that keeps it working: the image tag must match the Playwright version in your `package.json`. Playwright looks for browser builds keyed to its own version, so if the lockfile says 1.66 and the image says v1.65.1, the builds it wants are simply not there -- and you are back to "Executable doesn't exist". Treat the image tag and the dependency as one thing; upgrade them in the same merge request. The rest is wiring: `variables` exports `LAUNCH_URL` and `SLOW_MO` to every job, `parallel: matrix` expands `full-regression` into three jobs that each receive a different `BROWSER` value for webship-js's `playwright.config.ts` to read, and the two artifacts blocks differ on purpose -- `when: on_failure` keeps smoke artifacts lean, while `when: always` preserves regression reports even on green runs so you have a baseline to compare against.
 
 **At scale:** Forty projects means forty `.gitlab-ci.yml` files quietly pinning forty image tags -- and they will drift. Move the image line and the job templates into a shared CI include (`include: project: qa/ci-templates`) and let each project's file shrink to a few variables. The next Playwright upgrade becomes one MR in one repo, and the fleet follows. It also gives your platform team a single answer to "which browser versions are we actually testing with?" -- a question that is otherwise forty answers.
 
@@ -16221,7 +16200,7 @@ full-regression:
 pipeline {
     agent {
         docker {
-            image 'mcr.microsoft.com/playwright:v1.58.0-jammy'
+            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
         }
     }
 
@@ -16268,7 +16247,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'screenshots/**,reports/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'screenshots/**,tests/reports/**', allowEmptyArchive: true
         }
     }
 }
@@ -16319,9 +16298,9 @@ reporter.generate({
 });
 ```
 
-**How It Works:** Two formats, two audiences. The `ci` profile keeps the pretty formatter for humans watching the console and adds `json:reports/cucumber-report.json` for machines -- a complete record of every scenario, step, status, duration, and attachment. `cucumber-html-reporter` then renders that JSON into a self-contained HTML page where a red scenario is a red row anyone can click open. The `metadata` block is not decoration: stamping browser, platform, and environment onto the report is what lets you tell "failed on webkit against staging" from "failed on chromium against prod" three weeks later. And webship-js ships this whole pipeline ready-made -- `bin/generate-reports.js` wraps the same reporter with four themes (bootstrap, hierarchy, foundation, simple), can emit PDF as well as HTML (`--format html|pdf|all`, plus `--pdf-format` and `--pdf-landscape`), and takes metadata as flags: `--app-version`, `--env`, `--browser`, `--platform`, `--parallel`, `--executed`, and any number of custom `--metadata Key=Value` pairs. In CI you can pass extra flags through the `WEBSHIP_REPORT_ARGS` environment variable, or set `WEBSHIP_REPORT_DISABLE` for runs where you genuinely do not want a report generated.
+**How It Works:** Two formats, two audiences. The `ci` profile keeps the pretty formatter for humans watching the console and adds `json:reports/cucumber-report.json` for machines -- a complete record of every scenario, step, status, duration, and attachment. `cucumber-html-reporter` then renders that JSON into a self-contained HTML page where a red scenario is a red row anyone can click open. The `metadata` block is not decoration: stamping browser, platform, and environment onto the report is what lets you tell "failed on webkit against staging" from "failed on chromium against prod" three weeks later. And webship-js ships this whole pipeline ready-made -- `bin/generate-reports.js` wraps the same reporter with four themes (bootstrap, hierarchy, foundation, simple), can emit PDF as well as HTML (`--format html|pdf|all`, plus `--pdf-format` and `--pdf-landscape`), and takes metadata as flags: `--app-version`, `--env`, `--browser`, `--platform`, `--parallel`, and `--executed`, with `--name` for the project. In CI you can pass extra flags through the `WEBSHIP_REPORT_ARGS` environment variable, or set `WEBSHIP_REPORT_DISABLE` for runs where you genuinely do not want a report generated.
 
-**At scale:** The JSON report schema is identical for every project, and that is the lever. Stamp each run with `--app-version`, `--env`, and a `--metadata Project=name` pair, collect the JSON files from all forty nightly runs into one place, and a small script can answer "which projects went red last night, on which browsers, since which app version" -- the cross-project quality signal your PMO keeps asking for and nobody can currently produce. The PDF output earns its keep here too: a generated, versioned PDF attached to the release ticket is a sign-off artifact a non-technical stakeholder can actually open.
+**At scale:** The JSON report schema is identical for every project, and that is the lever. Stamp each run with `--app-version`, `--env`, and `--name`, collect the JSON files from all forty nightly runs into one place, and a small script can answer "which projects went red last night, on which browsers, since which app version" -- the cross-project quality signal your PMO keeps asking for and nobody can currently produce. The PDF output earns its keep here too: a generated, versioned PDF attached to the release ticket is a sign-off artifact a non-technical stakeholder can actually open.
 
 ---
 
@@ -16415,13 +16394,13 @@ Feature: Content Creation
     When I go to "/admin/content/add"
     And wait for AJAX to finish
     And I fill in "Title" with "Formatted Article"
-    And I fill in the rich text editor "Body" with "Bold and italic content"
+    And I fill in the WYSIWYG field "Body" with the "Bold and italic content"
     And I press "Save as Draft"
     And wait for AJAX to finish
     Then I should see "Content saved"
 ```
 
-**How It Works:** `Given I am a logged in user with the "editor" user` performs a real login as the named test user, so every step after it runs with editor permissions -- the same lens the real editor sees through. The fill steps do more than they look like: `I fill in "Title" with ...` resolves the field label-first, falling back to id, name, and placeholder only when no label matches. That ordering is the survival trait for CMS tests, because admin themes love to rewrite ids and class names between versions while the human-visible label "Title" stays put. The rich-text step exists because WYSIWYG editors (CKEditor, TinyMCE) replace the textarea with their own editing surface -- typing into the hidden textarea would do nothing, so the dedicated step targets the editor itself. The `wait for AJAX to finish` lines hold the scenario while the admin page does its constant background chatter -- autosave, editor initialization, autocomplete lookups -- by watching `window.__webshipAjaxCount`, the fetch/XHR counter webship-js injects into every page, until in-flight requests reach zero. And after every state-changing step, webship-js runs its smartSettle check automatically (requests at zero, no pending timers, DOM quiet for 250ms), so the explicit waits are belt and braces around the heaviest moments, not the only thing holding back a race.
+**How It Works:** `Given I am a logged in user with the "editor" user` performs a real login as the named test user, so every step after it runs with editor permissions -- the same lens the real editor sees through. The fill steps do more than they look like: `I fill in "Title" with ...` resolves the field label-first, falling back to placeholder and name only when no label matches. That ordering is the survival trait for CMS tests, because admin themes love to rewrite ids and class names between versions while the human-visible label "Title" stays put. The rich-text step exists because WYSIWYG editors (CKEditor, TinyMCE) replace the textarea with their own editing surface -- typing into the hidden textarea would do nothing, so the dedicated step targets the editor itself. The `wait for AJAX to finish` lines hold the scenario while the admin page does its constant background chatter -- autosave, editor initialization, autocomplete lookups -- by watching `window.__webshipAjaxCount`, the fetch/XHR counter webship-js injects into every page, until in-flight requests reach zero. And after every state-changing step, webship-js runs its smartSettle check automatically (requests at zero, no pending timers, DOM quiet for 250ms), so the explicit waits are belt and braces around the heaviest moments, not the only thing holding back a race.
 
 **At scale:** If your team runs one platform across many sites -- one Drupal distribution on thirty client projects, say -- this feature can be literally identical everywhere, with only `LAUNCH_URL` changing per site. That is how the distribution's suite worked: one set of editorial features, one environment variable per site, and a fleet-wide run after every release candidate. The discipline that makes it possible: keep role names and test-user fixtures identical across projects ("editor" means the same thing on every site), and never assert on theme-specific markup.
 
@@ -16698,7 +16677,7 @@ The good news: webship-js handles SPAs well because Playwright understands clien
 │ DOM is fully fresh                   Previous state may persist  │
 │                                                                  │
 │ Wait strategy:                       Wait strategy:              │
-│ wait for the page to load            wait for AJAX to finish     │
+│ wait for the load event              wait for AJAX to finish     │
 │ (document.readyState)                (content updates via API)   │
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
@@ -16756,7 +16735,7 @@ Feature: SPA Navigation
 
 ## Recipe 231: Handling Client-Side Routing
 
-**Problem:** A test flakes right after navigation, so the new hire does the intuitive thing on their first PR and adds `wait for the page to load`. It passes on their laptop -- the dev server is slow enough to mask the race -- and fails in CI, where everything resolves instantly. The confusing part: the wait is not waiting. In an SPA the load event fired once, minutes ago, on the first page; every later "page" is a DOM update, and a step that watches load state has nothing left to watch.
+**Problem:** A test flakes right after navigation, so the new hire does the intuitive thing on their first PR and adds `await this.page.waitForLoadState('load')` to a custom step. It passes on their laptop -- the dev server is slow enough to mask the race -- and fails in CI, where everything resolves instantly. The confusing part: the wait is not waiting. In an SPA the load event fired once, minutes ago, on the first page; every later "page" is a DOM update, and a step that watches load state has nothing left to watch.
 
 **Solution:**
 
@@ -16778,11 +16757,11 @@ When I go to "/dashboard"
 And wait for AJAX to finish     ← API calls made on route change
 Then I should see "Dashboard"
 
-# NOT this (only works for full page loads):
-# And wait for the page to load    ← May resolve immediately in SPA
+# NOT this in a custom step (only works for full page loads):
+# await this.page.waitForLoadState('load')  ← May resolve immediately in SPA
 ```
 
-**How It Works:** `wait for the page to load` watches document readiness -- `document.readyState` and the load event. Those signals fire on real navigations, and in an SPA there is exactly one of those: the first. Every later route change resolves the step immediately, which is why it "passes" while the view is still half-rendered. `wait for AJAX to finish` waits on actual work instead: before any application script runs, webship-js injects wrappers around `fetch` and `XMLHttpRequest` (via Playwright's `addInitScript`), so `window.__webshipAjaxCount` tracks every in-flight request, and the step holds until that count reaches zero. A route change that fetches data keeps the count above zero for exactly as long as it matters. And here is the part that surprises people: most of the time you need neither step. Every navigation gets a settle budget of up to 3000ms, every state-changing step is followed by an automatic settle check -- requests at zero, timers at zero, DOM quiet for at least 250ms, polled every 50ms -- and web-first assertions like `Then "sel" should be visible` poll on their own for up to 5 seconds. Keep the explicit AJAX wait for the heavy transitions where you want a named, visible checkpoint in the scenario; a reader should be able to see where the app breathes.
+**How It Works:** `waitForLoadState('load')` watches document readiness -- `document.readyState` and the load event. Those signals fire on real navigations, and in an SPA there is exactly one of those: the first. Every later route change resolves the call immediately, which is why it "passes" while the view is still half-rendered. `wait for AJAX to finish` waits on actual work instead: before any application script runs, webship-js injects wrappers around `fetch` and `XMLHttpRequest` (via Playwright's `addInitScript`), so `window.__webshipAjaxCount` tracks every in-flight request, and the step holds until that count reaches zero. (The built-in `wait until the page is loaded` runs the same settle check, so it is safe in an SPA too.) A route change that fetches data keeps the count above zero for exactly as long as it matters. And here is the part that surprises people: most of the time you need neither step. Every navigation gets a settle budget of up to 3000ms, every state-changing step is followed by an automatic settle check -- requests at zero, timers at zero, DOM quiet for at least 250ms, polled every 50ms -- and web-first assertions like `Then "sel" should be visible` poll on their own for up to 5 seconds. Keep the explicit AJAX wait for the heavy transitions where you want a named, visible checkpoint in the scenario; a reader should be able to see where the app breathes.
 
 ---
 
@@ -16935,7 +16914,7 @@ Feature: API-Driven Components
 ## Chapter Summary
 
 - SPAs update the DOM via JavaScript, not full page reloads
-- Use `wait for AJAX to finish` instead of `wait for the page to load` for SPAs
+- Use `wait for AJAX to finish` instead of a raw load-event wait (`waitForLoadState('load')`) for SPAs
 - Test browser history (back/forward) -- a common SPA bug
 - Test direct URL navigation (deep linking)
 - Test state persistence across route changes
@@ -17044,7 +17023,7 @@ shopdemo-tests/
 └── .github/workflows/test.yml       ← CI configuration
 ```
 
-The layout works with webship-js's defaults instead of against them: Cucumber discovers step definitions from `tests/step-definitions/**/*.js` and features from `tests/features/**/*.feature`, so the structure is convention, not configuration. Features are foldered by business domain -- auth, cart, checkout -- never by test type, because when checkout breaks you want every checkout scenario in one place, whether it drives a browser or the API. Custom step files stay thin; webship-js's 411 built-in steps carry most scenarios, and `support/builders.js` is where test-data construction lives -- which will matter shortly. When selector complexity grows, add a `tests/selectors/` folder with named-selector JSON files so features speak in names and markup churn gets absorbed in one file instead of fifty.
+The layout works with webship-js's defaults instead of against them: Cucumber discovers step definitions from `tests/step-definitions/**/*.js` and features from `tests/features/**/*.feature`, so the structure is convention, not configuration. Features are foldered by business domain -- auth, cart, checkout -- never by test type, because when checkout breaks you want every checkout scenario in one place, whether it drives a browser or the API. Custom step files stay thin; webship-js's 428 built-in steps carry most scenarios, and `support/builders.js` is where test-data construction lives -- which will matter shortly. When selector complexity grows, add a `tests/selectors/` folder with named-selector JSON files so features speak in names and markup churn gets absorbed in one file instead of fifty.
 
 **At scale:** This tree is your template repository. New project: clone it, change `LAUNCH_URL`, delete the features that do not apply, and the new suite inherits the structure, the CI workflow, and the conventions on day one. Twenty projects with the same skeleton means any QA engineer can navigate any suite. The alternative -- twenty hand-grown layouts -- is how teams end up with suites only their original author can maintain.
 
@@ -17091,7 +17070,7 @@ Feature: User Login
     Then I should see "Email is required"
 ```
 
-Look at what the steps are quietly doing for you. `I fill in "Email"` resolves the field label-first -- it finds the label with that text and follows it to the input, falling back to id, name, and placeholder -- so the scenario survives the markup refactor that renames `#edit-email` to `#login-email`. After `I press "Sign In"`, webship-js's settle hook waits for the login request to drain and the DOM to go quiet before the next step fires, and the explicit `wait for AJAX to finish` adds a checkpoint a reader can see. The three scenarios are the three things that actually happen at a login form: right password, wrong password, empty submit. And the negative assertion in the first scenario matters -- `I should not see "Sign In"` proves the page genuinely changed state, which the positive assertion alone cannot.
+Look at what the steps are quietly doing for you. `I fill in "Email"` resolves the field label-first -- it finds the label with that text and follows it to the input, falling back to placeholder and name -- so the scenario survives the markup refactor that renames `#edit-email` to `#login-email`. After `I press "Sign In"`, webship-js's settle hook waits for the login request to drain and the DOM to go quiet before the next step fires, and the explicit `wait for AJAX to finish` adds a checkpoint a reader can see. The three scenarios are the three things that actually happen at a login form: right password, wrong password, empty submit. And the negative assertion in the first scenario matters -- `I should not see "Sign In"` proves the page genuinely changed state, which the positive assertion alone cannot.
 
 **Pro Tip:** This feature tests login. The rest of the suite just needs to *be* logged in, which is a different requirement. webship-js ships auth-state steps that save, restore, and clear the browser's storage state: drive the form once, save the state, and let every later scenario restore it instead of re-typing credentials (Chapter 10 covers the pattern). With thirty scenarios needing a customer session, that is minutes off every single run.
 
@@ -17240,7 +17219,7 @@ Feature: Products API
     # Admin endpoints require admin auth, which we have
 ```
 
-These scenarios never launch a browser. The API steps drive HTTP requests directly through axios, which is why this whole feature finishes in seconds and makes a perfect early pipeline stage: if `POST /api/products` is broken, you want to know before spending browser minutes watching the admin form fail for the same reason. The `Background` applies to every scenario in the feature -- and that is exactly the trap in the last one. Its name says unauthenticated access fails, but the Background has already authenticated as admin, so 200 is all it can ever see; a genuine unauthenticated check has to live in a feature file without that Background. Scenario names are documentation. When the name and the assertion disagree, the next reader inherits the confusion -- treat that mismatch as a bug in the test, even when the run is green.
+These scenarios never load a page. The API steps drive HTTP requests directly through Playwright's request API, which is why this whole feature finishes in seconds and makes a perfect early pipeline stage: if `POST /api/products` is broken, you want to know before spending browser minutes watching the admin form fail for the same reason. The `Background` applies to every scenario in the feature -- and that is exactly the trap in the last one. Its name says unauthenticated access fails, but the Background has already authenticated as admin, so 200 is all it can ever see; a genuine unauthenticated check has to live in a feature file without that Background. Scenario names are documentation. When the name and the assertion disagree, the next reader inherits the confusion -- treat that mismatch as a bug in the test, even when the run is green.
 
 ### Accessibility
 
@@ -17250,20 +17229,20 @@ These scenarios never launch a browser. The API steps drive HTTP requests direct
 Feature: Accessibility
   Scenario: Homepage is accessible
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Login page is accessible
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Product listing is accessible
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 
@@ -17309,7 +17288,7 @@ module.exports = {
 };
 ```
 
-Two profiles, one shared `common` block. The `require` array is what wires webship-js in: the first path loads the framework's 411 built-in steps out of `node_modules`, the next two load your custom steps and hooks -- delete that first line and every built-in step suddenly "does not exist". `minWaitTime.page: 3000` is the per-navigation settle budget: after each page load, webship-js gives the application up to three seconds to finish its AJAX, drain its timers, and stop mutating the DOM before the next step runs. The `ci` profile changes exactly two things: it adds a JSON formatter -- the input that `bin/generate-reports.js` later turns into HTML and PDF reports -- and it reads `LAUNCH_URL` from the environment instead of hard-coding localhost. That second change is the important one.
+Two profiles, one shared `common` block. The `require` array is what wires webship-js in: the first path loads the framework's 428 built-in steps out of `node_modules`, the next two load your custom steps and hooks -- delete that first line and every built-in step suddenly "does not exist". `minWaitTime.page: 3000` is the per-navigation settle budget: after each page load, webship-js gives the application up to three seconds to finish its AJAX, drain its timers, and stop mutating the DOM before the next step runs. The `ci` profile changes exactly two things: it adds a JSON formatter -- the input that `bin/generate-reports.js` later turns into HTML and PDF reports -- and it reads `LAUNCH_URL` from the environment instead of hard-coding localhost. That second change is the important one.
 
 **At scale:** `LAUNCH_URL` as an environment variable is the difference between one suite that tests every environment and four diverging copies that each test one. The pipeline sets `LAUNCH_URL=https://staging.example.com` for the staging job and the production URL for the post-deploy smoke job -- same repo, same features, zero edits. Apply the rule everywhere: base URLs and secrets live in CI variables, never in committed config. Across twenty projects, that single convention is what lets a platform engineer rewire an environment without opening twenty repos.
 
@@ -17330,7 +17309,7 @@ npx cucumber-js --tags "@api"
 # Accessibility audit
 npx cucumber-js --tags "@a11y"
 
-# Full suite, all browsers, parallel
+# Full suite on Chromium, parallel
 BROWSER=chromium npx cucumber-js --parallel 4 --profile ci
 ```
 
@@ -17511,7 +17490,7 @@ Feature: User Registration
 - Is the language correct for our application's UI labels?
 - Are the step patterns compatible with our webship-js setup?
 
-**How It Works:** The prompt does two jobs. The business half ("password must be at least 8 characters, email must be unique") gives the model rules to turn into scenarios -- including the unhappy paths a rushed human skips. The "webship-js Gherkin style" half anchors the output to step phrasings that actually exist: `I fill in "Email" with ...` resolves the field by its visible label first, then falls back to id, name, and placeholder; `I press` clicks the named button; `I should see` asserts visible text. Because every line maps to one of the 411 built-in steps, the generated file runs with zero step-definition work, and your review can focus on the one thing AI cannot verify -- whether these are the right scenarios for the business. One more detail worth knowing: in webship-js 2.0, the `wait for AJAX to finish` lines are belt and braces. After every state-changing step, an AfterStep hook runs smartSettle, which watches `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page has been quiet for 250ms. The suite stays stable even where the model forgets a wait.
+**How It Works:** The prompt does two jobs. The business half ("password must be at least 8 characters, email must be unique") gives the model rules to turn into scenarios -- including the unhappy paths a rushed human skips. The "webship-js Gherkin style" half anchors the output to step phrasings that actually exist: `I fill in "Email" with ...` resolves the field by its visible label first, then falls back to placeholder and name; `I press` clicks the named button; `I should see` asserts page text. Because every line maps to one of the 428 built-in steps, the generated file runs with zero step-definition work, and your review can focus on the one thing AI cannot verify -- whether these are the right scenarios for the business. One more detail worth knowing: in webship-js 2.0, the `wait for AJAX to finish` lines are belt and braces. After every state-changing step, an AfterStep hook runs smartSettle, which watches `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page has been quiet for 250ms. The suite stays stable even where the model forgets a wait.
 
 **At scale:** By the third project you onboard, the prompt itself becomes an asset. Keep a prompt template in the repo with your house rules baked in -- UI label conventions, your tag taxonomy, the `page--test-category.feature` naming scheme -- so every AI draft across the portfolio starts out consistent instead of drifting with whoever typed the prompt that day. One shared prompt is cheaper to maintain than twenty diverging suite styles.
 
@@ -17725,6 +17704,7 @@ This chapter distills everything so far into actionable rules. After more than t
 ```gherkin
 # DAMP: Self-contained, clear
 Scenario: Customer completes checkout
+  # Custom login step (Recipe 162)
   Given I am a logged in user with the "customer" user
   When I go to "/cart"
   And wait for AJAX to finish
@@ -17788,7 +17768,7 @@ Scenario: New customer discovers and purchases a product
   Then I should see "Added to cart"
 ```
 
-**How It Works:** Every line is written in the user's vocabulary -- search, see the price, add to cart -- yet every line executes. `I fill in "Search"` finds the field by its visible label first, exactly the way the user does; `I should see "$49.99"` polls the page's visible text the way a human eyeballs it. There is no translation layer between the acceptance criteria and the test, so there is nothing to drift. A green run of this scenario is evidence a product owner can read without an engineer interpreting -- which is what turns sign-off from a trust exercise into a reading exercise. Write acceptance criteria in this shape from day one, and QA stops rewriting them from scratch.
+**How It Works:** Every line is written in the user's vocabulary -- search, see the price, add to cart -- yet every line executes. `I fill in "Search"` finds the field by its visible label first, exactly the way the user does; `I should see "$49.99"` polls the page's text the way a human eyeballs it. There is no translation layer between the acceptance criteria and the test, so there is nothing to drift. A green run of this scenario is evidence a product owner can read without an engineer interpreting -- which is what turns sign-off from a trust exercise into a reading exercise. Write acceptance criteria in this shape from day one, and QA stops rewriting them from scratch.
 
 ---
 
@@ -17805,6 +17785,7 @@ Scenario: New customer discovers and purchases a product
 Given the system is fully set up with admin user and products and orders
 
 # GOOD: Specific, composable steps
+# Custom login step (Recipe 162)
 Given I am a logged in user with the "admin" user
 And I go to "/admin/products"
 And wait for AJAX to finish
@@ -17831,6 +17812,7 @@ Scenario: Edit the product
 
 # GOOD: Each scenario creates its own data
 Scenario: Edit a product
+  # Custom steps: login (Recipe 162) and project data setup
   Given I am a logged in user with the "admin" user
   And there is a product named "Test Widget"
   When I click "Edit" in the "Test Widget" row
@@ -17857,7 +17839,7 @@ Then I should see "Dashboard"
 And I should see "Welcome, Jane"
 ```
 
-**How It Works:** Behavior assertions survive refactors because they pin down the contract, not the mechanism. `I should see "Dashboard"` polls the page's visible text for up to five seconds -- the same check a human makes, indifferent to whether the session lives in a JWT, a cookie, or carrier pigeons. The flip side: when a requirement genuinely lives below the UI -- a compliance rule that a session cookie must exist, say -- assert it at that level deliberately. webship-js ships twelve cookie matchers (`Then a cookie with the name "session" should exist`) for exactly those cases. The rule is not "never look under the hood." It is "assert at the level where the requirement lives."
+**How It Works:** Behavior assertions survive refactors because they pin down the contract, not the mechanism. `I should see "Dashboard"` polls the page's text for up to five seconds -- the same check a human makes, indifferent to whether the session lives in a JWT, a cookie, or carrier pigeons. The flip side: when a requirement genuinely lives below the UI -- a compliance rule that a session cookie must exist, say -- assert it at that level deliberately. webship-js ships twelve cookie matchers (`Then a cookie with the name "session" should exist`) for exactly those cases. The rule is not "never look under the hood." It is "assert at the level where the requirement lives."
 
 **At scale:** Implementation-coupled suites punish platform upgrades portfolio-wide: upgrade the framework under twenty sites and watch tests fail on markup no user ever sees. Behavior-level suites are how a small team re-validates dozens of sites after every core update -- the suites assert what visitors and editors experience, so they keep passing while the internals churn. That is the difference between an upgrade week and an upgrade quarter.
 
@@ -18247,10 +18229,10 @@ Feature: Contact form submission
 
   Scenario: Submit contact form with all fields
     Given I am on "/contact"
-    When I fill in "Your Name" with "Jon Smith"
-    And I fill in "Company name" with "Webship.co"
-    And I fill in "Business email" with "test@webship.co"
-    And I fill in "Phone number" with "+212 (367) 487-7851"
+    When I fill in "Your Name" with "Jane Doe"
+    And I fill in "Company name" with "ShopDemo"
+    And I fill in "Business email" with "user@example.com"
+    And I fill in "Phone number" with "555-0100"
     And I select "11-50 employees" from "Team Size"
     And I fill in "Job title" with "Administrative Assistant II"
     And I fill in "Your message" with "This is just an automated testing"
@@ -18266,7 +18248,7 @@ The agent knows to:
 - Handle rate limiting with custom steps when needed
 - Follow the `page--test-category.feature` naming convention
 
-**How It Works:** Every generated line maps to a real built-in step, which is why these files run on the first try. `I fill in "Your Name"` resolves the field by its visible label before falling back to id, name, and placeholder -- and the agent used the exact labels it saw while exploring the page, so the label-first match hits. `I select "11-50 employees" from "Team Size"` drives a real select element. The explicit AJAX waits are the readable half of a two-layer defense: underneath, webship-js 2.0's AfterStep hook runs smartSettle after every state-changing step, watching `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page is quiet. The generated suite never needs a sleep tuned to anyone's network speed.
+**How It Works:** Every generated line maps to a real built-in step, which is why these files run on the first try. `I fill in "Your Name"` resolves the field by its visible label before falling back to placeholder and name -- and the agent used the exact labels it saw while exploring the page, so the label-first match hits. `I select "11-50 employees" from "Team Size"` drives a real select element. The explicit AJAX waits are the readable half of a two-layer defense: underneath, webship-js 2.0's AfterStep hook runs smartSettle after every state-changing step, watching `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page is quiet. The generated suite never needs a sleep tuned to anyone's network speed.
 
 **At scale:** The naming convention is doing quiet portfolio work. When every agent-built project follows `page--test-category.feature`, the output of `ls tests/features` reads as a coverage map of the site -- and the same `ls` means the same thing on all twenty projects. Dashboards can group results by page prefix, and an engineer dropped into an unfamiliar repo knows where everything lives before opening a file.
 
@@ -18290,9 +18272,9 @@ Agent output:
    initial networkidle.
    Fix: Added extra 'wait for AJAX to finish' after navigation.
 
-3. 'Links check' - Step 'the info@webship.co link should contain mailto'
+3. 'Links check' - Step 'the info@example.com link should contain mailto'
    Root cause: Used 'response should contain' which checks text, not HTML attrs.
-   Fix: Changed to 'the "info@webship.co" link should contain "mailto:" by "href" attr'
+   Fix: Changed to 'the "info@example.com" link should contain "mailto:" by "href" attr'
 
 Rerunning... 8 of 8 scenarios passed."
 ```
@@ -18350,7 +18332,7 @@ Look at the three failures again and you will see the classic triage taxonomy: a
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** This is a curated working set, not a dump. The full framework ships 411 built-in steps across 36 step files; the agent's reference distills the categories that handle most pages, plus the critical rules -- the gotchas this book teaches -- written as instructions instead of war stories. That curation is deliberate prompt engineering: an agent that knows the 80 steps it needs and the ten mistakes to avoid outperforms one drowning in an unranked list of everything.
+**How It Works:** This is a curated working set, not a dump. The full framework ships 428 built-in steps across 36 step files; the agent's reference distills the categories that handle most pages, plus the critical rules -- the gotchas this book teaches -- written as instructions instead of war stories. That curation is deliberate prompt engineering: an agent that knows the 80 steps it needs and the ten mistakes to avoid outperforms one drowning in an unranked list of everything.
 
 **At scale:** The knowledge base is a file, which means it is extensible. Teams running many projects append their own conventions -- the org's tag taxonomy, where selector JSON files live, which environments exist and their base URLs -- so the agent writes tests that pass *your* review, not just generic review. Recipe 261 shows the pattern. Once the org's rules live in the agent file, every project gets them automatically; the alternative is re-explaining house style in every session, forever.
 
@@ -18535,7 +18517,7 @@ Claude: "## Test Results
 // 5. Use @desktop and @mobile tags
 // 6. Feature file naming: page--test-category.feature
 // 7. Custom steps in tests/step-definitions/custom.js
-// 8. "I fill in" tries: label → id/name/placeholder
+// 8. "I fill in" tries: label → placeholder → name
 // 9. "I should see" checks visible text; "response should contain" checks textContent
 // 10. Each scenario runs in fresh incognito context
 ```
@@ -18719,8 +18701,8 @@ bash install.sh --project /path/to/project
 **Solution:** Each skill has a critical section: **Context Loading**. Before doing any work, the skill instructs Claude to read:
 
 1. **Official documentation** -- All webship.co docs pages
-2. **Source code** -- The actual step definition files (`webship.js`, `webship-api.js`)
-3. **Example files** -- All 49 example `.feature` files and 30 example HTML pages
+2. **Source code** -- The actual step definition files (`webship.js` and the `*.steps.js` files)
+3. **Example files** -- All 127 example `.feature` files and 89 example HTML pages
 4. **Project files** -- Existing configuration and tests
 
 This context loading ensures that every skill invocation uses the most accurate, up-to-date step definitions. The source code is the source of truth -- not cached documentation, not memory from a previous conversation.
@@ -18729,9 +18711,9 @@ This context loading ensures that every skill invocation uses the most accurate,
 ┌──────────────────────────────────────────────────────────────────┐
 │ Context Loading Priority                                         │
 │                                                                  │
-│  1. Source code (webship.js, webship-api.js)   ← Source of truth │
-│  2. Example .feature files (49 examples)       ← Patterns        │
-│  3. Example .html pages (30 pages)             ← Test targets    │
+│  1. Source code (webship.js, *.steps.js)       ← Source of truth │
+│  2. Example .feature files (127 examples)      ← Patterns        │
+│  3. Example .html pages (89 pages)             ← Test targets    │
 │  4. Official docs (webship.co)                 ← Reference       │
 │  5. Project files (cucumber.js, existing tests)← Current state   │
 │                                                                  │
@@ -18741,7 +18723,7 @@ This context loading ensures that every skill invocation uses the most accurate,
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** The priority order is the point. Step definition files are regular expressions and code -- they cannot drift from reality, because they *are* reality. The 49 example feature files show those steps used correctly in context, which teaches the model patterns no API listing can. Docs come fourth because docs describe; source defines. It is the same rule this book keeps repeating about testing itself, applied to the AI: trust what executes, verify everything else.
+**How It Works:** The priority order is the point. Step definition files are regular expressions and code -- they cannot drift from reality, because they *are* reality. The 127 example feature files show those steps used correctly in context, which teaches the model patterns no API listing can. Docs come fourth because docs describe; source defines. It is the same rule this book keeps repeating about testing itself, applied to the AI: trust what executes, verify everything else.
 
 **At scale:** Steal this pattern for any in-house AI tooling you build, on any framework. Point the AI at source code and living examples first, documentation second, and its own memory never. One paragraph of context-loading instructions in a prompt file is the difference between an assistant that is confidently wrong about your stack and one that quotes your actual code back to you -- and it costs nothing to maintain, because the source maintains itself.
 
@@ -18848,7 +18830,7 @@ You are a testing specialist for MyApp, an e-commerce platform.
 ## Custom Test Patterns
 - All product pages follow: /products/{slug}
 - Cart uses WebSocket updates (wait 2s after adding)
-- Checkout requires Stripe test card: 4242424242424242
+- Checkout requires the payment test card: 4242424242424242
 
 ## Available Steps
 (Include all webship-js steps here, plus your custom ones)
@@ -18856,8 +18838,8 @@ You are a testing specialist for MyApp, an e-commerce platform.
 ## Application-Specific Steps
 Given I am logged in as "admin"
 Given the cart contains {int} items
-When I apply coupon "{string}"
-Then the order total should be "{string}"
+When I apply coupon {string}
+Then the order total should be {string}
 ```
 
 ---
@@ -18962,10 +18944,10 @@ The `$ARGUMENTS` placeholder is replaced with whatever the user types after the 
 - All three share the same knowledge base of webship-js step definitions
 - Context loading ensures the AI always uses accurate, up-to-date references
 - You can extend or build your own agents, plugins, and skills
-- The source code (`webship.js`, `webship-api.js`) is always the source of truth
+- The source code (`webship.js` and the `*.steps.js` files) is always the source of truth
 - AI does not replace the tester -- it amplifies the tester's capabilities
 
-Next: Real-World Example -- testing webship.co from start to finish.
+Next: Real-World Testing -- International and Enterprise Websites.
 
 ---
 
@@ -19182,7 +19164,7 @@ Feature: Language Switching
 
 **How It Works:** the dual assertion in the French scenario is the heart of this recipe: `I should see "Bienvenue"` proves the target language rendered, and `I should not see "Welcome"` proves the source language actually left. Half-translated pages pass the first check and fail the second -- this pair is your chimera catcher. The Arabic scenario works because Gherkin strings are plain UTF-8: you write العربية directly in the feature file and Playwright matches it in the DOM like any other text, so keep feature files saved as UTF-8 and RTL needs no special handling at the assertion level. The persistence scenario matters most in practice: language switchers typically set a cookie or URL prefix, and the bug class to fear is the language silently resetting on the second click. The direct-URL scenario (`/fr`, `/fr/a-propos`) covers the visitor who lands from a search engine -- which is most visitors.
 
-**Pro Tip:** the moment your multilingual tests go beyond clicking and reading -- filling forms on translated pages -- remember that `I fill in "Label" with "value"` resolves fields label-first, then by id, name, and placeholder. "Your Name" will not find "Votre nom". Either keep one feature file per language with translated labels, or target fields `by its "data-test" attribute` so one step phrase works in all six languages.
+**Pro Tip:** the moment your multilingual tests go beyond clicking and reading -- filling forms on translated pages -- remember that `I fill in "Label" with "value"` resolves fields label-first, then by placeholder and name. "Your Name" will not find "Votre nom". Either keep one feature file per language with translated labels, or target fields `by its "data-test" attribute` so one step phrase works in all six languages.
 
 **At scale:** languages multiply everything: twenty projects times four languages is eighty homepage variants. Do not write eighty features. Keep one language-switching feature per project, one scenario per language, all tagged `@multilingual`, and let a nightly `--tags "@multilingual"` run sweep the whole matrix. When a translation regression shows up, the scenario name alone tells the delivery manager which site and which language broke -- no screenshots required.
 
@@ -19219,9 +19201,9 @@ Feature: Contact Form
 
   Scenario: Submit contact form with valid data
     Given I am on "/contact"
-    When I fill in "Your Name" with "Dr. Sarah Johnson"
+    When I fill in "Your Name" with "Jane Doe"
     And I fill in "Organization" with "Research Institute"
-    And I fill in "Email" with "s.johnson@research.org"
+    And I fill in "Email" with "user@example.com"
     And I fill in "Phone" with "+1 (555) 234-5678"
     And I select "Partnership Inquiry" from "Subject"
     And I fill in "Message" with "We would like to explore collaboration opportunities for the upcoming regional program."
@@ -19231,11 +19213,11 @@ Feature: Contact Form
 
   Scenario: Contact page is accessible
     Given I am on "/contact"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 
-**How It Works:** the first scenario asserts every label before anything is filled -- a cheap canary for the "someone edited the form in the CMS" class of regression. The fill steps resolve fields label-first (then id, name, placeholder), exactly the way a human reads a form; if the label-to-input association breaks in the markup, the step fails -- and since that same broken association is an accessibility defect, one failure flags two problems. After `I press "Submit"`, webship-js's AfterStep hook runs smartSettle for up to 1500ms, holding the "Thank you" assertion until the submission round-trip and any confirmation rendering go quiet. The closing scenario runs the axe-core audit on the form page deliberately: forms are where critical accessibility violations concentrate, because every input needs a programmatic label.
+**How It Works:** the first scenario asserts every label before anything is filled -- a cheap canary for the "someone edited the form in the CMS" class of regression. The fill steps resolve fields label-first (then placeholder, then name), exactly the way a human reads a form; if the label-to-input association breaks in the markup, the step fails -- and since that same broken association is an accessibility defect, one failure flags two problems. After `I press "Submit"`, webship-js's AfterStep hook runs smartSettle for up to 1500ms, holding the "Thank you" assertion until the submission round-trip and any confirmation rendering go quiet. The closing scenario runs the axe-core audit on the form page deliberately: forms are where critical accessibility violations concentrate, because every input needs a programmatic label.
 
 ### Handling Rate Limiting
 
@@ -19315,18 +19297,18 @@ Feature: Site Navigation
     And I should see "Data"
 
   Scenario: Breadcrumb navigation works
-    Given I am on "/programs/regional/east-africa"
+    Given I am on "/programs/regional/region-a"
     And wait for AJAX to finish
     Then I should see "Home"
     And I should see "Programs"
     And I should see "Regional"
-    And I should see "East Africa"
+    And I should see "Region A"
     When I click "Programs"
     And wait for AJAX to finish
     Then I should see "Our Programs"
 ```
 
-**How It Works:** the main-navigation scenario walks click, assert, back, click again -- `I move backward one page` uses browser history instead of re-typing the homepage URL, which is faster and quietly verifies the site survives back-button traffic, something CMS cache layers occasionally mishandle. The breadcrumb scenario starts from a deep URL on purpose: breadcrumbs are generated from the route, and deep links are where route-to-breadcrumb logic breaks first. Between steps, smartSettle keeps assertions from firing while menus are still animating or panels still loading. One detail that saves real debugging time on these sites: when webship-js scrolls an element into view it applies a configurable offset -- 60px by default, tunable via `WEBSHIP_SELECTORS_OFFSET` -- precisely so sticky headers do not sit on top of the element it is about to interact with.
+**How It Works:** the main-navigation scenario walks click, assert, back, click again -- `I move backward one page` uses browser history instead of re-typing the homepage URL, which is faster and quietly verifies the site survives back-button traffic, something CMS cache layers occasionally mishandle. The breadcrumb scenario starts from a deep URL on purpose: breadcrumbs are generated from the route, and deep links are where route-to-breadcrumb logic breaks first. Between steps, smartSettle keeps assertions from firing while menus are still animating or panels still loading. One detail that saves real debugging time on these sites: before a click, Playwright scrolls the element into view and checks that nothing else -- a sticky header, say -- sits on top of it, so a covered menu link fails with a clear message instead of a wrong click.
 
 **Pro Tip:** when navigation labels differ per language ("Programs", "Programmes", "البرامج"), define named selectors for the menu containers in `tests/selectors/*.json` and assert the structure with CSS, keeping text assertions inside the language-specific features. Structure is language-independent; labels are not.
 
@@ -19581,9 +19563,9 @@ Feature: Events
     When I press "Register"
     And wait for AJAX to finish
     Then I should see "Registration"
-    When I fill in "Full Name" with "Dr. Maria Santos"
-    And I fill in "Email" with "m.santos@university.edu"
-    And I fill in "Organization" with "University of Geneva"
+    When I fill in "Full Name" with "Jane Doe"
+    And I fill in "Email" with "user@example.com"
+    And I fill in "Organization" with "Example University"
     And I press "Submit Registration"
     And wait for AJAX to finish
     Then I should see "Registration Confirmed"
@@ -19673,12 +19655,12 @@ Feature: Careers
   Scenario: Filter jobs by location
     Given I am on "/careers"
     And wait for AJAX to finish
-    When I select "Geneva" from "Location"
+    When I select "Remote" from "Location"
     And wait for AJAX to finish
-    Then I should see "Geneva"
+    Then I should see "Remote"
 ```
 
-**How It Works:** the scenarios assert the stable skeleton and ignore the churn: the page frames its purpose ("Career Opportunities"), a click-through reveals the three blocks every posting needs (description, requirements, a way to apply), and the location filter narrows. Notice what is NOT asserted -- no job titles, no listing counts -- because content that changes weekly would turn this into a feature file someone has to edit weekly. The filter scenario's closing `I should see "Geneva"` is intentionally loose for the same reason; tighten it only if your filter develops a history of lying.
+**How It Works:** the scenarios assert the stable skeleton and ignore the churn: the page frames its purpose ("Career Opportunities"), a click-through reveals the three blocks every posting needs (description, requirements, a way to apply), and the location filter narrows. Notice what is NOT asserted -- no job titles, no listing counts -- because content that changes weekly would turn this into a feature file someone has to edit weekly. The filter scenario's closing `I should see "Remote"` is intentionally loose for the same reason; tighten it only if your filter develops a history of lying.
 
 ---
 
@@ -19773,7 +19755,7 @@ Feature: Public API
     And the JSON response should have property "total_visitors"
 ```
 
-**How It Works:** `Given the API base URL is "..."` in the Background sets the base for every request in the feature, and the requests go through axios rather than the browser -- so these scenarios run in milliseconds with no page involved. The property assertions are contract checks: `the JSON response should have property "title"` fails the moment a serializer change drops a field a consumer depends on, whether or not the website still renders. The language-filter scenario (`?lang=fr`) is the international-site special -- translated content endpoints break independently of the default language, and only an explicit per-language request catches it. The 404 scenario pins error behaviour, because an API that answers unknown routes with a 200 HTML error page (a classic CMS misconfiguration) breaks every consumer that parses JSON. The authenticated scenario proves the wall stands in one direction; pair it with an unauthenticated request to the same admin endpoint asserting a 401 or 403 to prove it stands in the other.
+**How It Works:** `Given the API base URL is "..."` in the Background sets the base for every request in the feature, and the requests go through Playwright's request API rather than the page -- so these scenarios run in milliseconds with no page involved. The property assertions are contract checks: `the JSON response should have property "title"` fails the moment a serializer change drops a field a consumer depends on, whether or not the website still renders. The language-filter scenario (`?lang=fr`) is the international-site special -- translated content endpoints break independently of the default language, and only an explicit per-language request catches it. The 404 scenario pins error behaviour, because an API that answers unknown routes with a 200 HTML error page (a classic CMS misconfiguration) breaks every consumer that parses JSON. The authenticated scenario proves the wall stands in one direction; pair it with an unauthenticated request to the same admin endpoint asserting a 401 or 403 to prove it stands in the other.
 
 **At scale:** API features are the cheapest tests in your portfolio -- no browser, no screenshots, milliseconds per scenario -- so they are the tier you can run on every push across twenty projects without anyone asking about CI minutes. Keep the Background's base URL as the single per-environment line the pipeline owns, and tag the suite `@api` so it can run standalone (`npx cucumber-js --tags "@api"`) as a fast first gate before any browser container spins up.
 
@@ -19790,38 +19772,38 @@ Feature: Public API
 Feature: Accessibility Compliance
   Scenario: Homepage is accessible
     Given I am on the homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Contact page is accessible
     Given I am on "/contact"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Publications page is accessible
     Given I am on "/publications"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: News page is accessible
     Given I am on "/news"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Keyboard navigation works on homepage
     Given I am on the homepage
-    When I press the "Tab" key
-    Then the focused element should be visible
-    When I press the "Tab" key
-    Then the focused element should be visible
-    When I press the "Enter" key
+    When I press the key "Tab"
+    Then ":focus" should be visible
+    When I press the key "Tab"
+    Then ":focus" should be visible
+    When I press the key "Enter"
     And wait for AJAX to finish
     Then I should not see "error"
 ```
 
-**How It Works:** `the page should have no critical accessibility violations` injects axe-core into the live page and runs its rule engine against the rendered DOM -- real markup, real contrast, real ARIA relationships, not a static lint of templates. Critical violations (missing form labels, broken ARIA references, keyboard traps) are the ones that make a page unusable with assistive technology, which is why this threshold makes a sane CI gate where a full audit would drown you in noise; when you are ready for the stricter bar, the same engine backs `the page should pass an accessibility audit at level "AA"`. The keyboard scenario covers what no rule engine can: whether tabbing actually moves focus somewhere visible. And the `wait for the page to load` lines before each audit are not decoration -- auditing a page whose components are still mounting produces phantom violations, and settling first prevents exactly that.
+**How It Works:** `the page should have no critical accessibility violations` injects axe-core into the live page and runs its rule engine against the rendered DOM -- real markup, real contrast, real ARIA relationships, not a static lint of templates. Critical violations (missing form labels, broken ARIA references, keyboard traps) are the ones that make a page unusable with assistive technology, which is why this threshold makes a sane CI gate where a full audit would drown you in noise; when you are ready for the stricter bar, the same engine backs `the page should pass an accessibility audit at level "AA"`. The keyboard scenario covers what no rule engine can: whether tabbing actually moves focus somewhere visible. And the `wait until the page is loaded` lines before each audit are not decoration -- auditing a page whose components are still mounting produces phantom violations, and settling first prevents exactly that.
 
 **Pro Tip:** when an audit fails in CI, reproduce locally and add `Then print accessibility violations` after the failing step -- you get the violation list with selectors in your console instead of reverse-engineering it from a report.
 
@@ -19839,13 +19821,13 @@ Feature: Accessibility Compliance
 @mobile @regression
 Feature: Mobile Experience
   Scenario: Homepage loads on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on the homepage
     And wait for AJAX to finish
     Then I should see "Welcome"
 
   Scenario: Mobile navigation menu works
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on the homepage
     And wait for AJAX to finish
     When I click "Menu"
@@ -19858,7 +19840,7 @@ Feature: Mobile Experience
     Then I should see "Contact"
 
   Scenario: Contact form works on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on "/contact"
     And wait for AJAX to finish
     When I fill in "Your Name" with "Mobile User"
@@ -19869,13 +19851,13 @@ Feature: Mobile Experience
     Then I should see "Thank you"
 
   Scenario: Tables are readable on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on "/data"
     And wait for AJAX to finish
     Then I should see "Dashboard"
 ```
 
-**How It Works:** `I set the viewport to mobile` resizes the page to a phone-sized viewport, and everything after it runs the same steps as desktop -- that symmetry is the point. webship-js carries a named breakpoint registry for exactly this work (xs at 375x667 up through xxxl at 1920x1080, with xl at 1200x900 as the default), and you can redefine the whole set as JSON via `WEBSHIP_SELECTORS_BREAKPOINTS`. The menu scenario exercises the hamburger pattern -- navigation collapsed behind a "Menu" toggle -- and the form scenario re-runs the full fill-and-submit flow because mobile is where elements actually overlap: Playwright refuses to click an element that another element covers, so a sticky banner sitting on the Submit button fails here while passing on desktop. That refusal is not flakiness. It is the bug you wanted caught.
+**How It Works:** `I am viewing the site on a mobile screen` resizes the page to the phone-sized `mobile` breakpoint, and everything after it runs the same steps as desktop -- that symmetry is the point. webship-js carries a named breakpoint registry for exactly this work (xs at 375x667 up through xxxl at 1920x1080, with xl at 1200x900 as the default), and you can redefine the whole set as JSON via `WEBSHIP_SELECTORS_BREAKPOINTS`. The menu scenario exercises the hamburger pattern -- navigation collapsed behind a "Menu" toggle -- and the form scenario re-runs the full fill-and-submit flow because mobile is where elements actually overlap: Playwright refuses to click an element that another element covers, so a sticky banner sitting on the Submit button fails here while passing on desktop. That refusal is not flakiness. It is the bug you wanted caught.
 
 **At scale:** breakpoints are a portfolio convention, not a per-project setting. Define them once -- the same `WEBSHIP_SELECTORS_BREAKPOINTS` JSON exported by your shared CI configuration -- so "mobile" means 375x667 on every project and a designer's "which width failed?" has one answer everywhere. And do not double your whole suite for mobile: run everything at desktop, plus a curated `@mobile` subset (navigation, forms, anything sticky-positioned) per project. That covers the genuinely viewport-sensitive behaviour for roughly 15% of the runtime -- a number your DevOps team will accept without a meeting.
 
@@ -19958,7 +19940,7 @@ npx cucumber-js --tags "@api"
 npx cucumber-js --parallel 4 --tags "not @wip"
 ```
 
-**At scale:** standardize this exact command set across every project. When all pipelines in the portfolio call the same handful of commands with the same tags, the platform team maintains one CI template instead of twenty bespoke pipelines -- and webship-js ships starter configs for thirteen CI providers (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, and friends), so the template is mostly written for you. The `--parallel 4` flag is your nightly cost lever: workers multiply CPU but divide wall-clock time, and on a farm running forty suites a night, wall-clock is what you pay for.
+**At scale:** standardize this exact command set across every project. When all pipelines in the portfolio call the same handful of commands with the same tags, the platform team maintains one CI template instead of twenty bespoke pipelines -- and webship-js ships starter configs for fifteen CI providers (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, and friends), so the template is mostly written for you. The `--parallel 4` flag is your nightly cost lever: workers multiply CPU but divide wall-clock time, and on a farm running forty suites a night, wall-clock is what you pay for.
 
 ---
 
@@ -20020,7 +20002,7 @@ If you ever need to justify the testing budget to a steering committee, this is 
 
 ---
 
-webship-js 2.0 ships 411 built-in step definitions across 36 step files, demonstrated by 49 example feature files and 30 example HTML pages in the repo. This chapter walks through every major step pattern, including the attribute-based variants that many teams miss. Consider this the encyclopedia of webship-js steps -- the chapter you keep open in a second tab while you write features.
+webship-js 2.0 ships 428 built-in step definitions across 36 step files, demonstrated by 127 example feature files and 89 example HTML pages in the repo. This chapter walks through every major step pattern, including the attribute-based variants that many teams miss. Consider this the encyclopedia of webship-js steps -- the chapter you keep open in a second tab while you write features.
 
 Every phrasing in this chapter was checked against the 2.0 step sources. Where 1.x habits no longer match 2.0 behavior -- especially around waits -- the text says so explicitly.
 
@@ -20063,7 +20045,7 @@ When I reload the page
 // 2. Otherwise, prepend launchUrl: http://localhost:8080/about-us
 // 3. Wait for <body> to attach, then run smartSettle:
 //    domcontentloaded -> networkidle -> ajax 0, timers 0, DOM quiet 250ms
-await gotoUrl(this.page, this.launchUrl + url);
+await gotoUrl(this.page, resolveUrl(this.launchUrl, url));
 await this.page.waitForSelector('body', { state: 'attached', timeout: defaultTime });
 await waitForPageLoad(this.page, defaultTime);  // alias for smartSettle
 ```
@@ -20125,10 +20107,10 @@ The resolution is label-first and exact-match. That is deliberate: an exact `get
 When I fill in "user_email" for "#email-input" by attr
 
 # By specific attribute
-When I fill in "John Smith" for "uname" by its "id" attribute
+When I fill in "Jane Doe" for "uname" by its "id" attribute
 
 # By placeholder attribute
-When I fill in "Dr. Smith" for "Your full name" by its "placeholder" attribute
+When I fill in "Jane Doe" for "Your full name" by its "placeholder" attribute
 ```
 
 **How It Works:** The `by attr` form (no attribute named) runs the value through `buildSelector`, which builds a candidate list covering `#id`, `.class`, `[name]`, and the whole test-attribute family -- `data-testid`, `data-test-id`, `data-test`, and `data-cy` -- plus `aria-label`, `value`, `placeholder`, and `title`. The first match on the page wins. The explicit form (`by its "id" attribute`) is stricter: it builds `[id="value" i]`, with the `i` flag making the match case-insensitive, so `"UName"` and `"uname"` both hit. Note the argument order: the value to type comes first, the target second -- `I fill in "<value>" for "<target>"`.
@@ -20150,12 +20132,12 @@ When I fill in the following:
 
 # Table fill by attribute
 When I fill in the following: by attr
-  | #uname   | John Smith |
+  | #uname   | Jane Doe   |
   | pwordcss | 1234       |
 
 # Table fill by specific attribute
 When I fill in the following: by its "placeholder" attribute
-  | Your full name | John Smith |
+  | Your full name | Jane Doe   |
   | Your Password  | 1234       |
 ```
 
@@ -20209,11 +20191,11 @@ And I wait for AJAX to finish
 
 ```gherkin
 # Select from dropdown
-When I select "United States" from "Country"
+When I select "Monthly" from "Billing"
 When I select "Premium Plan" from "Subscription"
 
 # Additionally select (multi-select)
-When I additionally select "Canada" from "Countries"
+When I additionally select "Design" from "Interests"
 
 # Checkboxes
 When I check "I agree to the terms"
@@ -20256,7 +20238,7 @@ When I click "aboutUsid" by its "id" attribute
 When I click "aboutUs" by "class" attr
 
 # Click within a table row
-When I click "Edit" in the "John Smith" row
+When I click "Edit" in the "Jane Doe" row
 When I click "Delete" in the "Expired Product" row
 When I click "View" in the "john@example.com" row
 
@@ -20266,7 +20248,7 @@ When I click "Save" button in the modal
 When I close the modal
 ```
 
-**How It Works:** The row-scoped variant (`click "Edit" in the "John Smith" row`) first finds the `<tr>` whose text contains the identifier, then searches for the clickable text inside that row only. Pick the most unique cell value as the identifier -- an email or an ID column beats a first name. The modal-scoped variants do the same trick with the dialog: webship-js resolves the modal container (a named `modal` selector if you registered one, otherwise ARIA `role="dialog"` and native `<dialog>` elements) and clicks within it, so a "Confirm" button in the page background cannot steal the click. For role-based precision there is also the web-first family -- `When I click the "Save" button`, `When I click the "Pricing" link`, and the other `getByRole` variants -- which targets elements by their accessibility role and polls up to 5 seconds for the element to become actionable.
+**How It Works:** The row-scoped variant (`click "Edit" in the "Jane Doe" row`) first finds the `<tr>` whose text contains the identifier, then searches for the clickable text inside that row only. Pick the most unique cell value as the identifier -- an email or an ID column beats a first name. The modal-scoped variants do the same trick with the dialog: webship-js resolves the modal container (a named `modal` selector if you registered one, otherwise ARIA `role="dialog"` and native `<dialog>` elements) and clicks within it, so a "Confirm" button in the page background cannot steal the click. For role-based precision there is also the web-first family -- `When I click the "Save" button`, `When I click the "Pricing" link`, and the other `getByRole` variants -- which targets elements by their accessibility role and polls up to 5 seconds for the element to become actionable.
 
 **At scale:** Row-scoped and modal-scoped clicks are the steps to push hardest in cross-team reviews, because they are the ones that keep table-heavy admin UIs testable without per-project step code. A useful convention for the portfolio: scenario data should always create or reference a uniquely identifiable row (email, reference number), never "the first row" -- ordering is an implementation detail that varies per environment and per dataset.
 
@@ -20386,7 +20368,7 @@ When I scroll to top of "#content-section"
 When I scroll to bottom of "#content-container"
 ```
 
-**How It Works:** Directional scrolls without a number move one viewport-sized step; with a number they move exactly that many pixels. The element-targeted variants scroll until the element's top or bottom edge enters view -- handy when a sticky header would otherwise cover the thing you are about to click. The part that makes scrolling reliable in 2.0: whatever the scroll triggers -- an IntersectionObserver firing a fetch, a lazy image swap, an infinite-scroll page append -- shows up in `__webshipAjaxCount` and the mutation timestamp, so the auto-settle after the scroll step waits for the loaded content before your next assertion runs. You rarely need `scroll down 500` + `wait 2 seconds` pairs anymore; the settle is built in.
+**How It Works:** Directional scrolls without a number move 350 pixels; with a number they move exactly that many pixels. The element-targeted variants scroll inside a scrollable container, to its top or its bottom -- handy for chat panes, off-canvas menus, and result lists with their own scroll bar. The part that makes scrolling reliable in 2.0: whatever the scroll triggers -- an IntersectionObserver firing a fetch, a lazy image swap, an infinite-scroll page append -- shows up in `__webshipAjaxCount` and the mutation timestamp, so the auto-settle after the scroll step waits for the loaded content before your next assertion runs. You rarely need `scroll down 500` + `wait 2 seconds` pairs anymore; the settle is built in.
 
 ---
 
@@ -20412,7 +20394,7 @@ Then I should see text matching "Order #[0-9]+"
 Then I should see text matching "\\d{4}-\\d{2}-\\d{2}"
 
 # Text inside a specific element
-Then I should see "John Smith" in the "user-name" element
+Then I should see "Jane Doe" in the "user-name" element
 Then I should see "Active" in the "status" element
 
 # Text inside element by attribute
@@ -20420,14 +20402,14 @@ Then I should see "user1" in the "uname" element by its "id" attr
 Then I should see "1234" in the "pwordcss" element by attr
 
 # Text inside a table row
-Then I should see "Active" in the "John Smith" row
+Then I should see "Active" in the "Jane Doe" row
 Then I should see "$999.99" in the "Laptop Pro" row
 
 # Text matches pattern inside element
 Then I should see text matching "Total: \\$[0-9.]+" in the "cart-total" element
 ```
 
-**How It Works:** The plain form checks the rendered text of the whole page -- text a user could actually read, not markup. The element-scoped forms narrow the search to one container resolved by `buildSelector`, the row-scoped form narrows it to the matching `<tr>`, and `text matching` compiles your pattern as a JavaScript regex (escape backslashes once for Gherkin, hence `\\d`). Scoping is not just about correctness; it is about failure messages. "Expected 'Active' in the 'status' element" points a reviewer at one element. "Expected 'Active' on the page" points them at the whole DOM. For assertions that should tolerate slow rendering, the web-first family (`Then "sel" should have text "..."` / `should contain text`) polls every 100ms for up to 5 seconds before failing.
+**How It Works:** The plain form checks the text of the whole page -- letter case ignored, hidden elements included, never the markup. The element-scoped forms narrow the search to one container resolved by `buildSelector`, the row-scoped form narrows it to the matching `<tr>`, and `text matching` compiles your pattern as a JavaScript regex (escape backslashes once for Gherkin, hence `\\d`). Scoping is not just about correctness; it is about failure messages. "Expected 'Active' in the 'status' element" points a reviewer at one element. "Expected 'Active' on the page" points them at the whole DOM. For assertions that should tolerate slow rendering, the web-first family (`Then "sel" should have text "..."` / `should contain text`) polls every 100ms for up to 5 seconds before failing.
 
 **At scale:** Page-level `I should see` is fine for smoke tests; element-scoped assertions are the standard to hold in shared suites. The portfolio failure mode is real: sites share headers, footers, cookie banners, and chat widgets full of words like "Error", "Success", and "Submit". A whole-page assertion that passes for the wrong reason on project A gets copied to project B, where it fails for an even more confusing reason. Scope early.
 
@@ -20546,18 +20528,18 @@ Then I should see "This action cannot be undone" in the modal
 
 # Click inside modal
 When I click "Confirm" in the modal
-When I press "Save Changes" in the modal
-When I click "Cancel" in the modal content
+When I click "Save Changes" button in the modal
+When I click "Cancel" in the modal dialog
 
-# Fill fields inside modal
-When I fill in "Name" with "New Value" in the modal
+# Fill fields inside modal (the regular fill steps reach them)
+When I fill in "Name" with "New Value"
 
 # Close modal
 When I close the modal
 
 # Wait for modal
 And wait for the modal to appear
-And wait for the modal to close
+And wait for the modal to disappear
 ```
 
 ---
@@ -20732,16 +20714,16 @@ Feature: Dynamic Elements
     Given I am on "/dynamic-page"
     When I scroll down 200
     And I wait 1 second
-    When I click "Load Countries"
+    When I click "Load Categories"
     And I wait 2 seconds
-    When I select "United States" from "country"
-    Then I should see "You selected: United States"
+    When I select "Books" from "category"
+    Then I should see "You selected: Books"
 
   Scenario: Interact with dynamically loaded table
     Given I am on "/dynamic-page"
     When I click "Load Users Table"
     And I wait 2 seconds
-    Then I should see "John Smith" in the "john@example.com" row
+    Then I should see "Jane Doe" in the "john@example.com" row
     When I click "Edit" in the "john@example.com" row
     Then I should see "Editing user: john@example.com"
 
@@ -20943,17 +20925,17 @@ Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAK
 
 ## Chapter Summary
 
-- webship-js ~2.0 ships 96+ built-in step definitions across 14 categories: navigation, forms, waits, clicks, visibility, tables, API, screenshots, selectors, spatial, breakpoints, focus, click-by-name, and more.
+- webship-js 2.0 ships 428 built-in step definitions across 36 step files: navigation, forms, waits, clicks, visibility, tables, API, screenshots, selectors, spatial, breakpoints, focus, click-by-name, and more.
 - The `buildSelector` helper tries multiple strategies to find elements.
 - Attribute-based steps (`by attr`, `by its "id" attribute`) handle cases where labels are ambiguous.
 - Table-based filling (`I fill in the following:`) reduces repetition in form tests.
-- AJAX wait is the most critical step -- use it after every form submission and navigation.
+- The AfterStep hook settles the page after every state-changing step; add the AJAX wait only where a request is slower than its 1.5-second budget.
 - `response should contain` checks text content; use `by "href" attr` for HTML attributes.
 - All API steps were rebuilt from Behat's WebAPIExtension with additional capabilities.
 - Screenshot steps support manual capture, resized capture, filename tokens, and auto-capture on failure.
 - Named selectors (css + xpath) plus spatial assertions turn tests into layout documentation.
 - Named breakpoints (xs -> xxxl) make responsive testing concise.
-- The 49 example feature files and 33 HTML pages in the webship-js repo serve as a living reference.
+- The 127 example feature files and 89 HTML pages in the webship-js repo serve as a living reference.
 
 ---
 
@@ -20974,7 +20956,7 @@ Multiply by 50 tests. Then multiply by the eight other projects your team mainta
 
 Webship-js ~2.0 solves this with a **named selector system**. You register long CSS or XPath strings once with a friendly name, then refer to them in tests by that name. You also get spatial assertions (`above`, `below`, `inside`, `over`), viewport breakpoints by name (`xs`, `md`, `xl`), and focus / text-selection steps that work on any labeled field.
 
-The whole family lives in `webship-selectors.js`. It is loaded automatically in the default `cucumber.js`.
+The whole family lives in `selectors.steps.js`. It is loaded automatically in the default `cucumber.js`.
 
 ---
 
@@ -21009,7 +20991,7 @@ The whole family lives in `webship-selectors.js`. It is loaded automatically in 
 
 Every scenario starts with a fresh copy of the registry. A `Before` hook rebuilds it from `worldParameters.selectors` -- the inline `css` and `xpath` maps first, then every JSON file listed in `files` (read from `filesPath`, which defaults to `./tests/selectors/`), in order. Later entries override earlier ones with the same name -- **last wins**. This lets each scenario tweak selectors without leaking to the next.
 
-The same `selectors` block carries two more settings you will meet later in this chapter: a scroll offset (60px by default, tunable with `WEBSHIP_SELECTORS_OFFSET` -- headroom for sticky headers when elements get scrolled into position) and the named viewport breakpoints (`WEBSHIP_SELECTORS_BREAKPOINTS`).
+The same `selectors` block carries one more setting you will meet later in this chapter: the named viewport breakpoints (`WEBSHIP_SELECTORS_BREAKPOINTS`).
 
 ---
 
@@ -21210,7 +21192,7 @@ Each assertion measures real geometry. The step scrolls the element into view if
 | `A to the right of B`     | A.left >= B.right                                           |
 | `A inside of B`           | A's box fully contained in B's box                          |
 | `A outside of B`          | A's box fully contains B's box                              |
-| `A over B`                | A and B overlap AND A has lower (or equal) z-index than B   |
+| `A over B`                | A and B overlap AND A has higher (or equal) z-index than B  |
 | `A not over B`            | A and B do not overlap OR z-indexes do not satisfy `over`   |
 
 ### Multi-subject dispatch
@@ -21291,7 +21273,7 @@ Now `Given I am viewing the site on a phone screen` works. Override via env:
 export WEBSHIP_SELECTORS_BREAKPOINTS='{"phone":{"width":360,"height":640}}'
 ```
 
-Two mechanics worth knowing. First, the step works because webship-js ships `viewport: null` in `playwright.config.ts` -- no fixed window size -- so when the step resolves the name and calls `page.setViewportSize()`, it is the single authority over the window. Ask for a name that is not defined and you get a friendly error pointing at `worldParameters.selectors.breakpoints`, not a silent fallback. Second, the env var **replaces** the whole breakpoint map -- it is parsed as one JSON object, not merged. The export above leaves you with only `phone` defined; include every breakpoint your features mention.
+Two mechanics worth knowing. First, the step works because webship-js ships `viewport: null` in `playwright.config.ts` -- no fixed window size -- so when the step resolves the name and calls `page.setViewportSize()`, it is the single authority over the window. Ask for a name that is not defined and you get a friendly error pointing at `worldParameters.selectors.breakpoints`, not a silent fallback. Second, the env var is merged over the map name by name: each name it gives replaces that size, and every other name stays. The export above redefines `phone` and keeps the rest.
 
 **At scale:** stop letting each project pick its own numbers. Define the breakpoint map once, export `WEBSHIP_SELECTORS_BREAKPOINTS` at the CI level, and every suite in the organization tests identical widths without touching a single `cucumber.js`. The payoff is an answer your QA lead can give in one sentence: "every project is tested at 375, 768, and 1200." Device-lab debates end, and a "broken on mobile" report maps to a breakpoint name the whole team shares.
 
@@ -21344,6 +21326,7 @@ A screen-reader user reports that focus lands in the wrong field after the page 
 ```gherkin
 Scenario: Keyboard input
   Given I am on "/register"
+  And I add "Email" selector for "#email" css selector
   When I move focus to "Email" field
   Then I see Email has focus
 
@@ -21516,7 +21499,7 @@ Feature: Complete homepage contract
   Scenario Outline: <bp> viewport renders all sections correctly
     Given I am viewing the site on a <bp> screen
     And I am on homepage
-    When I wait page is loaded
+    When I wait until the page is loaded
 
     # Visibility
     Then I see visible site header, primary nav, hero, cta, site footer
@@ -21538,7 +21521,7 @@ Feature: Complete homepage contract
       | xl  |
 ```
 
-Five named selectors. Three breakpoints. Eight assertions. Zero raw CSS in the Gherkin. Hand this feature to a product owner and they can read every line. Hand it to a new QA engineer and they can extend it without learning your DOM first.
+Six named selectors. Three breakpoints. Six assertions. Zero raw CSS in the Gherkin. Hand this feature to a product owner and they can read every line. Hand it to a new QA engineer and they can extend it without learning your DOM first.
 
 ---
 
@@ -21554,10 +21537,10 @@ And on teams that maintain many projects at once, names do one more job: they ma
 
 ## Chapter Summary
 
-- `webship-selectors.js` ships in webship-js ~2.0 and is loaded by default.
+- `selectors.steps.js` ships in webship-js ~2.0 and is loaded by default.
 - Register named selectors inline (`When I add "..." selector for "..." css selector`), in bulk (`Given I define css selectors:`), or from JSON files (`When I add selectors from "file.json" file`). Files use the `{"css": {...}, "xpath": {...}}` shape and live in `tests/selectors/` by default.
 - Spatial assertions: `above`, `below`, `left of`, `right of`, `inside of`, `outside of`, `over`, `not over`.
-- Built-in breakpoints: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`, `xxxl` (`xl` is the default). Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAKPOINTS` -- remember the env JSON replaces the whole map. Scroll offset: 60px default, via `WEBSHIP_SELECTORS_OFFSET`.
+- Built-in breakpoints: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`, `xxxl` (`xl` is the default). Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAKPOINTS` -- the env JSON is merged over the map, name by name.
 - `I see <name> has focus`, `I move focus to "<field>" field`, and text-range selection steps drive keyboard-first flows.
 - Click any named selector with `When I click <name>`.
 - Layer your registry: shared file -> feature area -> scenario overrides. Last write wins.
@@ -21804,7 +21787,7 @@ Scenario: Reset email passes SPF / DKIM / DMARC
   When I fill in "Email" with "user@example.com"
   And I press "Send reset link"
   And I wait for AJAX to finish
-  Then the API response status code should be 200
+  Then the response status code should be 200
   And the most recent email to "user@example.com" should pass SPF
   And the most recent email to "user@example.com" should pass DKIM
   And the most recent email to "user@example.com" should pass DMARC
@@ -22005,8 +21988,8 @@ jobs:
 
       - name: Run SPDD generator (dry-run)
         run: |
-          npx claude-code --headless \
-            --prompt "Read every tests/features/*.feature file. Confirm the implementation in src/ matches every scenario. List any divergences."
+          npx @anthropic-ai/claude-code -p \
+            "Read every tests/features/*.feature file. Confirm the implementation in src/ matches every scenario. List any divergences."
 
       - name: Run webship-js suite
         run: npx cucumber-js --tags "@critical"
@@ -22115,8 +22098,8 @@ Feature: Submit form
 
   Scenario: Successful submission shows banner
     Given I am on "/contact"
-    When I fill in "name" with "Maria"
-    And I fill in "email" with "maria@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     And I press "Send"
     Then ".success-banner" should be visible within 10 seconds
 ```
@@ -22196,8 +22179,8 @@ A "Save" button stays disabled until the form is valid. Two sprints ago someone 
   Scenario: Save unlocks after required fields
     Given I am on "/profile"
     Then "#save" should be disabled
-    When I fill in "name" with "Lina"
-    And I fill in "email" with "lina@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     Then "#save" should be enabled within 2 seconds
 ```
 
@@ -22310,7 +22293,7 @@ An `<img>` lazy-loads. Its `src` attribute starts as a 1x1 placeholder and becom
 ```gherkin
   Scenario: Lazy image swaps src
     Given I am on "/gallery"
-    When I scroll to "img[data-id='hero']"
+    When I scroll to the element "img[data-id='hero']"
     Then "img[data-id='hero']" should have attribute "src" with value "https://cdn.example.com/hero.jpg" within 5 seconds
 ```
 
@@ -22370,7 +22353,7 @@ Web-first assertions retire two old habits: `wait for AJAX` before checks, and `
 
 Iframes are the cockroaches of web testing. Hard to kill, hard to ignore, and hidden in places you least expect: payment widgets, embedded video players, ad units, third-party comment systems, OAuth consent pages. The DOM inside an iframe is a separate document. Standard selectors do not cross that boundary. Click an iframe's button with a normal step, and Playwright reports "element not found" -- because as far as the parent document is concerned, the button doesn't exist.
 
-Webship-js ~2.0 ships first-class iframe support. You switch into a frame, interact normally, then switch back to the root document. All steps inside an iframe behave exactly as they do on a top-level page. The frame context is per-scenario -- the next scenario starts fresh on the root document.
+Webship-js ~2.0 ships first-class iframe support. You switch into a frame, interact with the steps that end in `inside the iframe`, then switch back to the root document. Those steps behave inside the frame exactly as their page counterparts do on a top-level page. The frame context is per-scenario -- the next scenario starts fresh on the root document.
 
 ---
 
@@ -22378,7 +22361,7 @@ Webship-js ~2.0 ships first-class iframe support. You switch into a frame, inter
 
 <!-- diagram: page-lifecycle -->
 
-Every interaction step in webship-js targets a "current frame." By default, that is the top-level document. When you switch to an iframe, the current frame becomes that iframe's content. All subsequent clicks, fills, and assertions resolve against the iframe's DOM. When you switch back to the root document, you return to the top-level page.
+Every `inside the iframe` step in webship-js targets a "current frame." By default, that is the top-level document. When you switch to an iframe, the current frame becomes that iframe's content. All subsequent `inside the iframe` clicks, fills, and assertions resolve against the iframe's DOM; the other steps keep reading the page. When you switch back to the root document, you return to the top-level page.
 
 ```
 ┌──────────────────────────────────┐
@@ -22397,9 +22380,9 @@ Every interaction step in webship-js targets a "current frame." By default, that
 └──────────────────────────────────┘
 ```
 
-Without switching, `When I fill in "card" with "4242..."` fails. After `switch to the iframe with name "payment"`, the same step succeeds.
+Without switching, `When I fill in "card" with "4242..."` fails. After `switch to the iframe with name "payment"`, `When I fill in "card" with "4242..." inside the iframe` succeeds.
 
-Under the hood, the switch steps are built on Playwright's `frameLocator`. When you switch to an iframe, webship-js stores a frame-scoped locator for the scenario -- effectively `page.frameLocator('iframe[name="payment"]')` -- and every later step resolves its selectors through that scope instead of the page. Two properties of `frameLocator` matter in practice. First, it is lazy: the iframe element is re-resolved on every action, so a widget that reloads itself mid-scenario does not leave you holding a stale frame reference. Second, it is strict about existence: if the iframe never attaches, the step fails with a clear "frame not found" instead of silently clicking the wrong document. Switching to the root document simply drops the stored scope, and the per-scenario reset means the next scenario always starts on the top-level page -- no leakage between tests.
+Under the hood, the switch steps are built on Playwright's `frameLocator`. When you switch to an iframe, webship-js stores a frame-scoped locator for the scenario -- effectively `page.frameLocator('iframe[name="payment"]')` -- and every later `inside the iframe` step resolves its selectors through that scope instead of the page. Two properties of `frameLocator` matter in practice. First, it is lazy: the iframe element is re-resolved on every action, so a widget that reloads itself mid-scenario does not leave you holding a stale frame reference. Second, it does not guess: if the iframe never attaches, the next step that acts in it fails with a clear message saying what is missing, instead of silently clicking the wrong document. Switching to the root document simply drops the stored scope, and the per-scenario reset means the next scenario always starts on the top-level page -- no leakage between tests.
 
 ---
 
@@ -22416,17 +22399,17 @@ Feature: Checkout via payment iframe
   Scenario: Pay with card
     Given I am on "/checkout"
     When I switch to the iframe with name "card-frame"
-    And I fill in "cardNumber" with "4242424242424242"
-    And I fill in "expiry" with "12/30"
-    And I fill in "cvc" with "123"
+    And I fill in "cardNumber" with "4242424242424242" inside the iframe
+    And I fill in "expiry" with "12/30" inside the iframe
+    And I fill in "cvc" with "123" inside the iframe
     And I switch to the root document
     And I click "Place Order"
     Then ".order-confirmation" should be visible within 10 seconds
 ```
 
-The switch step builds `page.frameLocator('iframe[name="card-frame"]')` and stores it as the scenario's current frame. From that point, `I fill in "cardNumber"` runs the same label-first field resolution it always does -- label, then id, name, placeholder -- just scoped to the iframe's DOM instead of the page's. Auto-waiting still applies inside the frame: the fill waits for the field to be attached, visible, and editable before typing, and the AfterStep `smartSettle` still watches the parent page's AJAX counter and mutation timestamp, so a parent-side reaction to the iframe (a price recalculation, say) settles before the next step.
+The switch step builds `page.frameLocator('iframe[name="card-frame"]')` and stores it as the scenario's current frame. From that point, `I fill in "cardNumber" ... inside the iframe` runs the same field resolution as the page fill -- label, then placeholder, name, id -- just scoped to the iframe's DOM instead of the page's. Auto-waiting still applies inside the frame: the fill waits for the field to be attached, visible, and editable before typing, and the AfterStep `smartSettle` still watches the parent page's AJAX counter and mutation timestamp, so a parent-side reaction to the iframe (a price recalculation, say) settles before the next step.
 
-The `switch to the root document` step is critical. If you forget it, subsequent steps still target the iframe and will not find the "Place Order" button.
+The `switch to the root document` step is critical. If you forget it, every later `inside the iframe` step in the scenario still targets the card frame.
 
 **At scale:** payment iframes are the most duplicated test code in a multi-project portfolio -- every commerce site you run has the same switch-fill-fill-fill-switch dance. Put the iframe's selector in a shared JSON file under `tests/selectors/` (loaded through the `worldParameters.selectors` registry) and, if the provider is the same everywhere, wrap the whole dance in one custom step. When the provider renames its frame, you fix one file and twenty checkouts go green again.
 
@@ -22443,7 +22426,7 @@ The third project you onboard uses the same payment vendor as the first two -- b
   Scenario: Pay via iframe with no name attribute
     Given I am on "/checkout"
     When I switch to the iframe with title "Payment form"
-    And I fill in "cardNumber" with "4242424242424242"
+    And I fill in "cardNumber" with "4242424242424242" inside the iframe
     And I switch to the root document
 ```
 
@@ -22454,21 +22437,21 @@ The step resolves to `page.frameLocator('iframe[title="Payment form"]')` -- same
 ## Recipe 357: Switching by Locator
 
 ### Problem
-Then there is the iframe with neither `name` nor `title` -- usually one your own front-end team generated, because nobody writes those attributes unless a linter makes them. The new hire's first PR targets it with `.css-x7k2j > iframe:nth-child(2)`, which works until the next style refactor. The only identifier that will survive a redesign is a CSS selector on something deliberate, like `iframe[data-component="stripe-card"]`.
+Then there is the iframe with neither `name` nor `title` -- usually one your own front-end team generated, because nobody writes those attributes unless a linter makes them. The new hire's first PR targets it with `.css-x7k2j > iframe:nth-child(2)`, which works until the next style refactor. The only identifier that will survive a redesign is a CSS selector on something deliberate, like `iframe[data-component="payment-card"]`.
 
 ### Solution
 
 ```gherkin
   Scenario: Switch by CSS selector
     Given I am on "/checkout"
-    When I switch to iframe with locator "iframe[data-component='stripe-card']"
-    And I fill in "cardNumber" with "4242424242424242"
+    When I switch to iframe with locator "iframe[data-component='payment-card']"
+    And I fill in "cardNumber" with "4242424242424242" inside the iframe
     And I switch to the root document
 ```
 
 The locator string goes straight into `page.frameLocator(...)`, so anything Playwright accepts as a selector works here -- CSS, attribute selectors, the lot. That makes this the escape hatch when `name` and `title` are missing, and the foot-gun when you feed it a generated class name. Prefer `data-*` attributes: they exist only for hooks like this, so no designer has a reason to rename them.
 
-**At scale:** raw CSS strings inside feature files are where multi-project maintenance goes to die. Register the locator once in a shared selectors JSON file (`{"css": {"payment_frame": "iframe[data-component='stripe-card']"}}` in `tests/selectors/`, auto-loaded via `worldParameters.selectors.files`) and reference the name. When the vendor changes its embed markup, the diff that fixes all your projects is one line in one file -- and the review takes thirty seconds instead of a selector hunt across twenty repositories.
+**At scale:** raw CSS strings inside feature files are where multi-project maintenance goes to die. Register the locator once in a shared selectors JSON file (`{"css": {"payment_frame": "iframe[data-component='payment-card']"}}` in `tests/selectors/`, auto-loaded via `worldParameters.selectors.files`) and reference the name. When the vendor changes its embed markup, the diff that fixes all your projects is one line in one file -- and the review takes thirty seconds instead of a selector hunt across twenty repositories.
 
 ---
 
@@ -22482,7 +22465,7 @@ An order flow ends in a confirmation iframe: click "Confirm" inside it, then che
 ```gherkin
   Scenario: Confirm inside iframe
     Given I am on "/orders/new"
-    When I switch to the iframe "confirmation"
+    When I switch to the iframe with name "confirmation"
     And I click "Confirm" inside the iframe
     Then I should see "Order accepted" inside the iframe
     And I switch to the root document
@@ -22516,21 +22499,21 @@ The `inside the iframe` variant of `I should see` searches the iframe's body tex
 ## Recipe 360: Filling a Field Inside an Iframe by Attribute
 
 ### Problem
-An embedded comment widget renders a textarea with no label, no placeholder, no id -- just `data-role="comment-body"`, because the vendor's accessibility story is "we'll get to it". Label-first resolution has nothing to latch onto, and you don't control the widget's markup, so fixing the HTML is not on the table. You need to fill and submit through the attribute you actually have.
+An embedded comment widget renders a textarea with no label, no placeholder, no id -- just `name="comment-body"`, because the vendor's accessibility story is "we'll get to it". Label-first resolution has nothing to latch onto, and you don't control the widget's markup, so fixing the HTML is not on the table. You need to fill and submit through the attribute you actually have.
 
 ### Solution
 
 ```gherkin
   Scenario: Submit a comment via embedded widget
     Given I am on "/articles/42"
-    When I switch to the iframe "comments"
+    When I switch to the iframe with name "comments"
     And I fill in "comment-body" with "Loved the article" inside the iframe
     And I click "Post" inside the iframe
     Then I should see "Comment posted" inside the iframe
     And I switch to the root document
 ```
 
-The combined `inside the iframe` step lets you target attribute-based fields without breaking out of the frame. Resolution still walks the usual chain -- label, id, name, placeholder, then attribute values -- it just walks it inside the iframe's document, so `comment-body` matches the `data-role` value even though no label exists. Everything else stays scenario-normal: the fill waits for editability, the click on "Post" waits for actionability, and the closing assertion polls for the success message inside the same frame. One scenario, one behaviour, frame boundary explicit at both ends.
+The combined `inside the iframe` step lets you target attribute-based fields without breaking out of the frame. Resolution still walks the usual chain -- label, placeholder, name, id -- it just walks it inside the iframe's document, so `comment-body` matches the `name` value even though no label exists. Everything else stays scenario-normal: the fill waits for editability, the click on "Post" waits for actionability, and the closing assertion polls for the success message inside the same frame. One scenario, one behaviour, frame boundary explicit at both ends.
 
 ---
 
@@ -22549,7 +22532,7 @@ A sponsored iframe drops over your page's hero section, and until it is dismisse
     Then "iframe[title='Sponsored']" should be hidden within 3 seconds
 ```
 
-The `by attr` variant matches the click target against attribute values -- `aria-label`, `title`, `data-*` -- instead of visible text, which is exactly what icon-only buttons need. The closing assertion uses `should be hidden`, the web-first matcher that passes when the element is invisible *or* detached entirely; an iframe that removes itself from the DOM satisfies it either way, polled every 100ms until it does. One quirk to know: after clicking inside an iframe that removes itself, you would normally still need `switch to the root document` -- but if the current frame is gone, the next step falls back to the root automatically rather than failing on a dead frame reference.
+The `by attr` variant matches the click target against attribute values -- `aria-label`, `title`, `data-testid` -- instead of visible text, which is exactly what icon-only buttons need. The closing assertion uses `should be hidden`, the web-first matcher that passes when the element is invisible *or* detached entirely; an iframe that removes itself from the DOM satisfies it either way, polled every 100ms until it does. One quirk to know: after clicking inside an iframe that removes itself, the scenario still holds that frame as its scope, so add `switch to the root document` before any further `inside the iframe` step.
 
 **At scale:** before you copy this recipe into twenty suites, ask whether the ad needs to exist in your tests at all. If the ad's behaviour is not what you are testing, the cheaper fix is one shared `Background` line that blocks the ad network's URL with the network-mock step from Chapter 39 -- no iframe ever loads, no overlay ever intercepts a click, and every page loads faster in CI. Reserve the click-to-dismiss pattern for the one suite where the ad experience itself is under test.
 
@@ -22565,12 +22548,12 @@ A returning customer navigates back to the checkout page and the payment iframe 
 ```gherkin
   Scenario: Card field empty after navigation
     Given I am on "/checkout"
-    When I switch to the iframe "payment"
+    When I switch to the iframe with name "payment"
     Then I should not see "4242" inside the iframe
     And I switch to the root document
 ```
 
-`should not see ... inside the iframe` is the negation matcher, scoped to the current frame's body text. It returns immediately when the text is absent and fails the moment it is found -- which makes it nearly free to run, so there is no runtime excuse to skip it. One honest caveat: a negative text assertion proves absence *at the moment it runs*. Place it after the navigation that could trigger the leak, not before, or it passes without testing anything.
+`should not see ... inside the iframe` is the negation matcher, scoped to the current frame's body text. It returns as soon as the text is absent and fails if the text is still there after 5 seconds -- which makes it nearly free to run, so there is no runtime excuse to skip it. One honest caveat: a negative text assertion proves absence *at the moment it runs*. Place it after the navigation that could trigger the leak, not before, or it passes without testing anything.
 
 **At scale:** checks like this are evidence, not just tests. Tag them `@security` or `@compliance`, run the tag across every project nightly, and stamp the run with report metadata (`--metadata` flags on the report generator) so the cross-project dashboard carries a per-product "no sensitive data echoed" line. When an auditor -- or your PMO -- asks how you know card data never leaks into the page, "a tagged scenario asserts it on every site, every night" is an answer; "we reviewed the code in March" is not.
 
@@ -22582,41 +22565,41 @@ A returning customer navigates back to the checkout page and the payment iframe 
 A pricing widget arrives as an iframe, and somewhere inside it the vendor embedded *another* iframe for the live-chat trigger. Iframes in iframes -- the test that needs to click "Talk to sales" has to cross two document boundaries, and the first time someone tries it with a single switch, the step fails and the debugging session runs long because the button is visible right there on the screen.
 
 ### Solution
-Webship-js currently supports one level of iframe switching at a time. To reach a nested iframe, switch to the outer first, then re-target the inner -- the resolver matches against frames at every depth.
+Webship-js switches one level at a time. To reach a nested iframe, switch to the outer first, then to the inner -- while an iframe is active, a switch looks for the iframe inside it first, then in the page.
 
 ```gherkin
   Scenario: Click chat trigger inside nested iframe
     Given I am on "/pricing"
-    When I switch to the iframe "pricing-widget"
-    And I switch to the iframe "chat-trigger"
+    When I switch to the iframe with name "pricing-widget"
+    And I switch to the iframe with name "chat-trigger"
     And I click "Talk to sales" inside the iframe
     And I switch to the root document
 ```
 
 Each switch re-scopes from wherever you currently stand. The first switch stores a `frameLocator` for the pricing widget; the second resolves "chat-trigger" from inside that scope, chaining frame locators the way Playwright chains `frameLocator().frameLocator()`. Both hops stay lazy -- each level re-resolves on every action -- so a chat widget that re-renders its inner frame does not stale the chain. The single `switch to the root document` at the end unwinds the whole stack; you do not exit one level at a time.
 
-> **Note:** This pattern works because the iframe resolver searches all frames at every depth. For deeply nested chains, design your fixtures so the inner iframe has a unique name -- a one-hop switch to a uniquely named frame is far less brittle than a multi-hop chain that breaks whenever the vendor restructures its embed.
+> **Note:** This pattern works because a switch looks inside the active iframe first, then in the page. For deeply nested chains, design your fixtures so the inner iframe has a unique name -- a one-hop switch to a uniquely named frame is far less brittle than a multi-hop chain that breaks whenever the vendor restructures its embed.
 
 ---
 
 ## Recipe 364: Returning to the Root Document
 
 ### Problem
-A scenario fails on `I click "Place Order"` with "element not found", and the button is plainly there when you open the page yourself. Someone re-runs it, someone blames the environment, someone adds a longer timeout that changes nothing. The actual bug is three lines up: the scenario switched into the payment iframe and never switched back, so the click is hunting for "Place Order" inside a card widget that has no such button.
+A scenario fails on `I click "Apply coupon" inside the iframe` with "element not found", and the button is plainly there when you open the page yourself. Someone re-runs it, someone blames the environment, someone adds a longer timeout that changes nothing. The actual bug is many lines up: the scenario switched into the payment iframe and never switched back, so the click is hunting for "Apply coupon" inside a card widget that has no such button.
 
 ### Solution
 
 ```gherkin
   Scenario: Iframe round trip
     Given I am on "/checkout"
-    When I switch to the iframe "payment"
-    And I fill in "cardNumber" with "4242424242424242"
+    When I switch to the iframe with name "payment"
+    And I fill in "cardNumber" with "4242424242424242" inside the iframe
     And I switch to the root document
     And I click "Place Order"
     Then ".confirmation" should be visible within 10 seconds
 ```
 
-`switch to the root document` drops the stored `frameLocator` and points the scenario back at the page object itself -- the cheapest step in the suite, and the one whose absence costs the most afternoons. Forgetting it is the single most common iframe-test bug, and the symptom is always the same: "element not found" on a step that targets the parent page, right after an iframe block. The frame scope is per-scenario, so the damage never leaks into the next scenario -- which is exactly why the bug is confusing: scenario B passes while scenario A fails on a "missing" element that both of them use.
+`switch to the root document` drops the stored `frameLocator` and points the scenario back at the page object itself -- the cheapest step in the suite, and the one whose absence costs the most afternoons. Forgetting it is the single most common iframe-test bug, and the symptom is always the same: "element not found" on a later `inside the iframe` step, long after the iframe block. The frame scope is per-scenario, so the damage never leaks into the next scenario.
 
 **At scale:** make the pairing a review convention -- every `switch to the iframe` must have a matching `switch to the root document` in the same scenario, the way every opening brace has a closing one. This is mechanical enough to automate: a few lines of script over your `.feature` files can count switches per scenario and fail the pipeline on an unbalanced pair. Cheap lint, and it deletes an entire class of "works on my machine" tickets across every project that touches an iframe.
 
@@ -22626,7 +22609,7 @@ A scenario fails on `I click "Place Order"` with "element not found", and the bu
 
 | Step | Use case |
 |------|----------|
-| `I switch to the iframe "name"` | iframe has a `name` attribute |
+| `I switch to the iframe with name "X"` | iframe has a `name` attribute |
 | `I switch to the iframe with title "X"` | iframe has only a `title` |
 | `I switch to iframe with locator "sel"` | iframe identified by CSS |
 | `I switch to the root document` | exit iframe context |
@@ -22698,7 +22681,7 @@ Feature: Sale countdown
     Then ".countdown" should contain text "23 hours" within 2 seconds
 ```
 
-`the system time is "X"` accepts any ISO-8601 timestamp and installs the fake clock at that instant -- which is why it comes *before* `I am on "/sale"`. Install happens via an init script, so by the time the countdown code calls `Date.now()`, it already sees December 25th, midnight UTC. The clock is frozen there until you advance it explicitly. Notice the assertion says "23 hours", not "24": with exactly 24 hours remaining, a floor-based formatter displays 23 -- the off-by-one you only catch when you can pin the clock to the boundary. Network requests still happen in real time; only the in-page clock is mocked.
+`the system time is "X"` accepts any ISO-8601 timestamp and installs the fake clock at that instant -- which is why it comes *before* `I am on "/sale"`. Install happens via an init script, so by the time the countdown code calls `Date.now()`, it already sees December 25th, midnight UTC. From there the fake clock runs on at the normal rate; pause it (Recipe 369) when an assertion must not drift. Notice the assertion says "23 hours", not "24": with exactly 24 hours remaining, a floor-based formatter displays 23 -- the off-by-one you only catch when you can pin the clock to the boundary. Network requests still happen in real time; only the in-page clock is mocked.
 
 **At scale:** pick one canonical frozen instant for the whole organization -- mid-quarter, midday UTC, nowhere near a DST switch or a month boundary -- and use it as the default in every suite. When twenty projects each invent their own "today", a date-formatting bug reproduces on three of them and the triage call wastes an hour discovering the difference was the fixture, not the code. One shared timestamp makes failures comparable across the portfolio.
 
@@ -22789,7 +22772,7 @@ A relative-time label reads "5 seconds ago" when the page renders -- and "6 seco
     Then ".comment .relative-time" should contain text "1 minute" within 1 second
 ```
 
-With the clock paused, `Date.now()` returns the same value no matter how slowly the CI runner grinds through the steps -- the "5 seconds ago" assertion cannot drift into "6 seconds ago", because in-page time literally does not pass between steps. The label then changes *only* in response to `advance the clock`, which is the behaviour under test: the page recomputes relative times from the clock, and the test owns the clock. `pause the clock` is implicit after `set the system time` -- listing it explicitly costs one line and makes the intent obvious to whoever reads the scenario next. One more thing to notice: `the active comment timestamp is ...` is not a webship-js step. It is an app-specific fixture step you write yourself (Chapter 17 territory) to seed the data the page renders -- the clock steps control time, but your fixtures still control state.
+With the clock paused, `Date.now()` returns the same value no matter how slowly the CI runner grinds through the steps -- the "5 seconds ago" assertion cannot drift into "6 seconds ago", because in-page time literally does not pass between steps. The label then changes *only* in response to `advance the clock`, which is the behaviour under test: the page recomputes relative times from the clock, and the test owns the clock. `pause the clock` is not implicit: after `the system time is`, the fake clock keeps running from that instant, so the explicit pause is what holds the label still. One more thing to notice: `the active comment timestamp is ...` is not a webship-js step. It is an app-specific fixture step you write yourself (Chapter 17 territory) to seed the data the page renders -- the clock steps control time, but your fixtures still control state.
 
 ---
 
@@ -22804,7 +22787,7 @@ You froze time to get the dashboard into a known state -- "yesterday's data, 24 
   Scenario: Resume real time for network assertions
     Given the system time is "2026-01-01T00:00:00Z"
     And I am on "/dashboard"
-    When I advance the clock by 24 hours
+    When I advance the clock by 1440 minutes
     And I resume the clock
     And I click "Refresh data"
     Then ".data-loaded" should be visible within 5 seconds
@@ -22817,20 +22800,19 @@ Resuming releases the page back to wall time: timers tick on their own again and
 ## Recipe 371: Settling Pending Timers
 
 ### Problem
-The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next sprint they retune the timings, because that is what animation teams do. The test that advanced the clock by exactly 1000ms breaks on every retune, and the review thread fills with the eternal question: "how long should we advance?" You want a step that means "fire everything that is queued, whatever the delays happen to be this week."
+The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next sprint they retune the timings, because that is what animation teams do. The test that advanced the clock by exactly 1000ms breaks on every retune, and the review thread fills with the eternal question: "how long should we advance?" You want a step that means "wait for everything that is queued, whatever the delays happen to be this week."
 
 ### Solution
 
 ```gherkin
   Scenario: All pending timers fire
-    Given the system time is "2026-01-01T00:00:00Z"
-    And I am on "/"
+    Given I am on "/"
     When I click "Start all animations"
     And I wait until pending timers settle
     Then ".animation-done" should have a count of 3 within 1 second
 ```
 
-`wait until pending timers settle` advances the fake clock just far enough to run every queued callback, in scheduled order, regardless of what the delays are -- fast-forward-everything semantics. It is the clock-mock sibling of the smart-wait machinery: where `smartSettle` *observes* `window.__webshipPendingTimers` and waits for the count to reach zero in real time, this step actively drains the queue by moving time itself. The decision rule between this recipe and the previous three: advance by an exact amount when the delay *is* the contract you are testing (a 60-second lockout must be 60 seconds); settle everything when the delays are incidental (animation polish that retunes every sprint).
+`wait until pending timers settle` waits, in real time and for up to 10 seconds, until every queued callback has run, regardless of what the delays are. It reads the same `window.__webshipPendingTimers` counter that `smartSettle` watches after every step, with a longer budget of its own. It refuses to run under a fake clock -- there the page's timers move only when the clock does, so the step fails with a hint to advance the clock instead. The decision rule between this recipe and the previous three: advance a fake clock by an exact amount when the delay *is* the contract you are testing (a 60-second lockout must be 60 seconds); settle everything on the real clock when the delays are incidental (animation polish that retunes every sprint).
 
 **At scale:** adopt that decision rule as a written convention and the "how long should we advance?" review argument disappears across all your projects. Hardcoded advance values in feature files should always trace to a documented product number -- if a reviewer cannot find where the spec says 60 seconds, the scenario should be settling timers instead. That single convention keeps twenty suites from breaking every time a front-end team retunes its easing curves.
 
@@ -22839,7 +22821,7 @@ The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next
 ## Recipe 372: Testing a Daily Cron Boundary
 
 ### Problem
-The daily quota resets at midnight UTC, which means your users in Auckland hit the rollover during their workday and find the bugs first -- while your developers, asleep nine timezones away, never see the boundary at all. "Wait until tomorrow and check" is not a test plan. You need to stand at 23:59:50 and step across midnight on demand, as many times per day as the suite runs.
+The daily quota resets at midnight UTC, which means your users far ahead of UTC hit the rollover during their workday and find the bugs first -- while your developers, asleep nine timezones away, never see the boundary at all. "Wait until tomorrow and check" is not a test plan. You need to stand at 23:59:50 and step across midnight on demand, as many times per day as the suite runs.
 
 ### Solution
 
@@ -22922,8 +22904,8 @@ The lesson is simple: any time you reach for `I wait for N seconds`, ask whether
 |------|---------|
 | Freeze for a deterministic page snapshot | `Given the system time is "X"` |
 | Fire scheduled callback now | `When I advance the clock by N ms` |
-| Cross a calendar boundary | `When I advance the clock by N hours` |
-| Fast-forward everything queued | `When I wait until pending timers settle` |
+| Cross a calendar boundary | `When I advance the clock by N minutes` |
+| Wait out everything queued (real clock only) | `When I wait until pending timers settle` |
 | Stop the in-page clock from drifting | `And I pause the clock` |
 | Hand back to real time | `When I resume the clock` |
 
@@ -22938,7 +22920,7 @@ Use the clock mock anywhere your test logic depends on "what time is it now." Re
 
 A test suite that hits real APIs is at the mercy of real APIs. The payment gateway times out at 3am. The third-party search backend returns a 500 because someone deployed bad config. The stock-data provider returns yesterday's data because a cache hasn't refreshed. None of these are your bugs, but every one of them turns your green build red.
 
-Webship-js ~2.0 ships a **network mocking** family that lets you control exactly what the browser sees over the wire. You can block requests, delay them, force them to return specific status codes, or return arbitrary JSON. Combined with the **network recording** family, you can also assert what requests the page actually fired -- useful for tracking analytics, GTM events, or back-end RPC calls.
+Webship-js ~2.0 ships a **network mocking** family that lets you control exactly what the browser sees over the wire. You can block requests, delay them, force them to return specific status codes, or return arbitrary JSON. Combined with the **network recording** family, you can also assert what requests the page actually fired -- useful for tracking analytics, tag-manager events, or back-end RPC calls.
 
 This chapter covers the two halves: shaping what the page receives, and observing what the page sends.
 
@@ -23149,7 +23131,7 @@ A search page makes a JSON request to `/api/search?q=...`. You want predictable 
 
 ```gherkin
   Scenario: Autocomplete shows top results
-    Given the URL "/api/search" returns the JSON:
+    Given the URL "**/api/search**" returns the JSON:
       """
       {
         "results": [
@@ -23165,7 +23147,7 @@ A search page makes a JSON request to `/api/search?q=...`. You want predictable 
     And ".autocomplete .result" should contain text "Playwright in Practice"
 ```
 
-A `q=...` query string variant matches the exact path; webship-js matches against the URL substring by default, so any request whose URL includes `/api/search` is served the mock.
+The pattern is a glob, not a substring: the leading `**/` matches any host, and the trailing `**` matches the `q=...` query string, so every request to `/api/search` is served the mock.
 
 ---
 
@@ -23178,8 +23160,8 @@ Your page calls a primary API and a fallback API. You want to force the fallback
 
 ```gherkin
   Scenario: Fallback path serves response when primary fails
-    Given the URL "/api/v2/items" is blocked
-    And the URL "/api/v1/items" returns the JSON:
+    Given the URL "**/api/v2/items" is blocked
+    And the URL "**/api/v1/items" returns the JSON:
       """
       {"items": [{"id": "legacy", "name": "Legacy Item"}]}
       """
@@ -23223,11 +23205,10 @@ A single page-load should fire exactly one POST to `/api/track`. Two POSTs would
     Given I start recording network requests
     When I am on "/article/42"
     Then a POST request to "/api/track" should have been made
-    When I am on "/article/42"
-    Then a POST request to "/api/track" should have been made
+    And exactly 1 POST request to "/api/track" should have been made
 ```
 
-Each navigation triggers a fresh check. The recording is per-scenario; switching scenarios resets the recorder.
+The built-in step proves at least one POST went out; it cannot tell one from two. Webship-js has no count step for recorded requests, so the last line is a custom step of your own (Chapter 17) that counts the matching entries in the log the recorder keeps on the World (`this._requestLog`, one `{ url, method, resourceType }` per request). The log grows for the whole scenario, so count after the one navigation under test. The recording is per-scenario; switching scenarios resets the recorder.
 
 > **Tip:** Network mocking is per-scenario. If you mock `/api/x` in scenario A, scenario B starts with the real URL again. Use a `Background:` block to share mocks across scenarios in a feature.
 
@@ -23371,7 +23352,7 @@ Your "Download project" button packages a working directory into a ZIP. Six mont
       | tests/index.test  |
 ```
 
-The step reads the captured ZIP in memory -- nothing is extracted to disk -- and walks the archive's entry list, checking that every row in the table exists as an entry path. Matching is exact: case-sensitive, full path from the archive root, forward slashes (ZIP entries use `/` regardless of the OS that built them). A missing entry fails with the name of the file that wasn't there, which is precisely the message you want at triage time.
+The step reads the captured ZIP in memory -- nothing is extracted to disk -- and walks the archive's entry list, checking that every row in the table exists as an entry path. Matching is exact and case-sensitive, on the full path from the archive root or on the file name alone, with forward slashes (ZIP entries use `/` regardless of the OS that built them). A missing entry fails with the name of the file that wasn't there, which is precisely the message you want at triage time.
 
 **At scale:** treat the table as your packaging manifest. It is the written contract of what ships, and it lives in a feature file a product owner can actually read. Keep it next to the packaging code in the repo so the developer who adds a file to the export updates the expected list in the same pull request -- review catches the mismatch, not the customer.
 
@@ -23451,7 +23432,7 @@ WEBSHIP_VIDEO=on-failure npx cucumber-js
 
 Videos land in `WEBSHIP_VIDEO_DIR` (default `./videos`) at 1280x720, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- note `{status}` in the name, which is what lets your artifact step glob only the failures. In `tag` mode, only scenarios tagged `@video` record; in any mode, `@no-video` suppresses recording for a scenario and `@video` forces it on.
 
-The second way is the in-scenario steps shown above -- and they come with a warning that belongs in bold. Playwright can only attach a recorder when a browser *context* is created, so `start video recording` and `stop video recording` rebuild the context mid-scenario. Rebuilding the context throws away everything in it: cookies, session, localStorage, the page you were on. Drop `Given I start video recording` after a login step and you will continue the scenario logged out, on a blank page, wondering why. That is exactly why this example puts it on the *first* line, before any state exists worth losing. Use the steps when you want recording scoped inside one scenario; use the env var for everything else.
+The second way is the in-scenario steps shown above -- and they come with a warning that belongs in bold. Playwright can only attach a recorder when a browser *context* is created, so `start video recording` and `stop video recording` rebuild the context mid-scenario. The cookies, the local storage and the viewport carry over to the new context, but the page you were on does not: the new page starts blank. Drop `Given I start video recording` after a login step and you will continue the scenario on a blank page, wondering why, until you open the page again. That is exactly why this example puts it on the *first* line, before any navigation. Use the steps when you want recording scoped inside one scenario; use the env var for everything else.
 
 **At scale:** set `WEBSHIP_VIDEO=on-failure` once in the shared CI configuration, not per project -- it's a pipeline concern, and it belongs next to the other env wiring (`LAUNCH_URL`, browser choice). Budget the storage: forty suites recording nightly add up even at 1280x720 webm, so let the `{status}` token do the work -- upload only `*.failed.*` as artifacts and purge the rest at the end of the job. A green run's video is a file nobody will ever watch.
 
@@ -23472,7 +23453,7 @@ You've finally reproduced ticket #1284 -- the checkout that misbehaves when "App
     And I save the current video as "bug-1284-empty-coupon.webm"
 ```
 
-(The coupon field is deliberately never filled -- the empty submit *is* the bug being recorded.) The save step takes the recording in progress and writes it under the exact filename you give it, instead of the default `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Because the name is stable across runs, re-running the repro overwrites the same file -- the artifact link you pasted into the ticket keeps pointing at the latest recording. Remember the context-rebuild rule from Recipe 394 still applies: `start video recording` is the first step here for a reason.
+(The coupon field is deliberately never filled -- the empty submit *is* the bug being recorded.) The save step reserves the exact filename you give it for the recording in progress -- the file is written when the scenario ends -- instead of the default `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Because the name is stable across runs, re-running the repro overwrites the same file -- the artifact link you pasted into the ticket keeps pointing at the latest recording. Remember the context-rebuild rule from Recipe 394 still applies: `start video recording` is the first step here for a reason.
 
 **Pro Tip:** put the ticket ID in the filename, always. Six weeks from now, nobody searches artifacts by date -- they search by ticket. `bug-1284-*.webm` is findable; `2026-06-09T03-14-22.checkout.feature` is archaeology.
 
@@ -23493,7 +23474,7 @@ First week with the suite, first local recording -- and then the hunt begins. Th
     Then print video path
 ```
 
-The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_DIR` (default `./videos`) plus the generated filename -- and logs the absolute path into the test output, right in the step stream where you're already looking. No directory spelunking, no reconstructing the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern in your head. It's the video sibling of `Then print current URL`: a debug step you drop in while investigating and delete before commit.
+The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_DIR` (default `./videos`) plus the generated filename -- and logs that path into the test output, right in the step stream where you're already looking. No directory spelunking, no reconstructing the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern in your head. It's the video sibling of `Then print current URL`: a debug step you drop in while investigating and delete before commit.
 
 **Pro Tip:** no video player on your CI-image-matched dev container? Drag the `.webm` straight into a browser tab -- every Chromium and Firefox build plays webm natively.
 
@@ -23511,7 +23492,7 @@ The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_
 
 - Recording adds 5-10% overhead. Don't record every test by default -- set `WEBSHIP_VIDEO=on-failure` in CI and let the framework keep video only where it earns its disk space. Use `@video` to force recording on a scenario you're watching, `@no-video` to silence a noisy one.
 - The filename pattern includes `{status}`, so your artifact-upload step can glob `*.failed.*` from `WEBSHIP_VIDEO_DIR` and skip green-run videos entirely.
-- Never put `start video recording` mid-scenario after state you care about -- the context rebuild logs you out and blanks the page. First step or env var; those are the two safe positions.
+- Never put `start video recording` mid-scenario after a navigation you care about -- the context rebuild blanks the page. First step or env var; those are the two safe positions.
 - Combine with screenshots at key milestones for a hybrid evidence trail: stills for the report, video for the argument-settler.
 
 Downloads test the file the user gets. Video records the path they took. Together, they cover both the artifact and the journey.
@@ -23540,9 +23521,9 @@ This chapter starts with XML, then moves to YAML. The two families share most co
 | Attribute | `the XML attribute "..." on element "..."` | `the YAML attribute ...` |
 | Namespace | `the XML should use the namespace` | `the YAML should use the namespace` |
 | Type | (XML schema) | `the YAML value at "..." should be of type` |
-| Multi-document | -- | `the YAML response should have N document(s)` |
+| Multi-document | -- | `the YAML response should have N documents` |
 
-XPath is the path language for XML. YAMLPath (`a.b[0].c`) is the path language for YAML. Both are exposed via the same step shapes.
+XPath is the path language for XML. A slash-separated path (`/a/b/0/c`, JSON Pointer style) is the path language for YAML. Both are exposed via the same step shapes.
 
 ---
 
@@ -23557,17 +23538,12 @@ The third client your team onboards is a logistics company, and their order API 
 Feature: SOAP order placement
 
   Scenario: Order envelope contains orderId
-    Given the API base URL is "https://partner.example.com/soap"
-    When I send a POST request to "/orders" with body:
-      """
-      <?xml version="1.0"?>
-      <Envelope><Body><PlaceOrder><Item>SKU-42</Item></PlaceOrder></Body></Envelope>
-      """
+    Given the response content from the file "fixtures/order-response.xml"
     Then the response should be in XML format
     And the XML element "//orderId" should exist
 ```
 
-The plumbing is the same API family you know from Chapter 11 -- `the API base URL is` sets the host, `with body:` sends the docstring verbatim as the request payload. What changes is the assertion layer: `should be in XML format` parses the response body into an XML document (and fails loud, with the parser error, if the partner returns an HTML error page wearing an XML content type -- a thing partners do). The `exist` step then runs the XPath against that parsed document and passes if the match set is non-empty. `//orderId` means "an `<orderId>` element at any depth" -- forgiving of envelope restructuring. Swap in a strict path like `/Envelope/Body/Response/orderId` when the position itself is the contract. One trap worth knowing before it costs you an afternoon: if the partner namespaces every element, a bare `//orderId` may match nothing -- the portable XPath form is `//*[local-name()='orderId']`, and Recipe 401 shows how to assert the namespace itself.
+The XML family reads the content you load into it -- from a file, as here, or inline with `the response content is the following:` -- not the answer of the API steps from Chapter 11. Keep the partner's latest response under `tests/assets/fixtures/` and refresh it whenever the partner ships; for the live call itself, Chapter 11's `the API response should contain "<orderId>"` checks the raw body. Then the assertion layer: `should be in XML format` parses the response body into an XML document (and fails loud, with the parser error, if the partner returns an HTML error page wearing an XML content type -- a thing partners do). The `exist` step then runs the XPath against that parsed document and passes if the match set is non-empty. `//orderId` means "an `<orderId>` element at any depth" -- forgiving of envelope restructuring. Swap in a strict path like `/Envelope/Body/Response/orderId` when the position itself is the contract. One trap worth knowing before it costs you an afternoon: if the partner namespaces every element, a bare `//orderId` may match nothing -- the portable XPath form is `//*[local-name()='orderId']`, and Recipe 401 shows how to assert the namespace itself.
 
 **At scale:** SOAP partners multiply quietly across an enterprise portfolio -- banking, telco, government, logistics -- and the worst outcome is each project growing its own ad-hoc XML parsing. With one shared step family, the QA engineer who wrote the SOAP suite for project three reads project nine's suite without a glossary. Keep one feature file per partner contract and tag it with the partner name, so when "the partner deployed something" alerts fire, you can run exactly that contract suite on demand.
 
@@ -23582,18 +23558,13 @@ Your order code treats any status it doesn't recognise as a failure -- a sane de
 
 ```gherkin
   Scenario: Status is Accepted
-    Given the API base URL is "https://partner.example.com/soap"
-    When I send a POST request to "/orders" with body:
-      """
-      <?xml version="1.0"?>
-      <Envelope><Body><PlaceOrder><Item>SKU-42</Item></PlaceOrder></Body></Envelope>
-      """
+    Given the response content from the file "fixtures/order-response.xml"
     Then the XML element "//status" should be equal to "Accepted"
 ```
 
 The step resolves the XPath, takes the first matching element's text content, trims surrounding whitespace, and compares it to the expected string -- exact and case-sensitive, which is exactly what you want for an enum-like status field, because `ACCEPTED` vs `Accepted` is precisely the bug this test exists to catch. The whitespace trim handles pretty-printed XML, where the text node is really `\n      Accepted\n    `. Use `should contain` when the element wraps prose and you only care about a fragment. One thing XML doesn't give you: types. Without a schema, `<count>3</count>` is the *string* "3" -- compare it as one.
 
-**Pro Tip:** put `Then the API response code should be 200` before the value assertion. When the partner is down, you want the failure to read "got 503" -- transport problem -- not "expected Accepted, found nothing", which sends the triager hunting a content bug that doesn't exist.
+**Pro Tip:** in the live scenario that calls the partner with the API steps, put `Then the API response code should be 200` before any content check. When the partner is down, you want the failure to read "got 503" -- transport problem -- not "expected Accepted, found nothing", which sends the triager hunting a content bug that doesn't exist.
 
 ---
 
@@ -23610,7 +23581,7 @@ The partner's `<order>` element carries a `currency="USD"` attribute -- and thei
     Then the XML attribute "currency" on element "//order" should be equal to "USD"
 ```
 
-Two things are happening here. First, `the response content from the file` loads a saved XML sample from disk and treats it as if it were the live response -- so the rest of the assertion family works identically against fixtures and against real calls. That decouples your contract tests from partner uptime: the live smoke test runs once, the fixture-based assertions run on every commit. Second, the attribute step takes two arguments -- the attribute name and the XPath of the element that owns it -- finds the first matching element, and compares that element's attribute value. `should not be equal to`, `should contain`, and `should not contain` complete the family.
+Two things are happening here. First, `the response content from the file` loads a saved XML sample from disk and treats it as the response -- so the rest of the assertion family reads a saved sample exactly as it would read the partner's answer. That decouples your contract tests from partner uptime: the live smoke test runs once, the fixture-based assertions run on every commit. Second, the attribute step takes two arguments -- the attribute name and the XPath of the element that owns it -- finds the first matching element, and compares that element's attribute value. `should not be equal to`, `should contain`, and `should not contain` complete the family.
 
 **At scale:** check the `fixtures/` directory into the repo and treat it as the partner's living archive. Every time a partner sends a "here's our new response format" sample -- or breaks you in production -- the offending document goes into fixtures and becomes a permanent regression test. When three projects integrate the same partner, share one fixtures package between them; the partner has one contract, your portfolio should have one copy of it.
 
@@ -23633,10 +23604,10 @@ A deduplication bug doubles every line item in the cart export, and not a single
         <item id="3"/>
       </cart>
       """
-    Then the XML element "//cart/item" should have 3 element(s)
+    Then the XML element "//cart/item" should have 3 elements
 ```
 
-The step evaluates the XPath, collects the full match set instead of stopping at the first hit, and asserts the set's size -- exact equality, so both the dedup bug (6 items) and the lost-row bug (2 items) fail it. This recipe also shows the third way to feed the XML family: `the response content is the following:` takes the document inline as a docstring, which keeps tiny examples self-contained -- handy for the assertion-logic tests themselves and for teaching scenarios like this one. Live response, fixture file, inline docstring: same assertions over all three.
+The step evaluates the XPath, collects the full match set instead of stopping at the first hit, and asserts the set's size -- exact equality, so both the dedup bug (6 items) and the lost-row bug (2 items) fail it. This recipe also shows the third way to feed the XML family: `the response content is the following:` takes the document inline as a docstring, which keeps tiny examples self-contained -- handy for the assertion-logic tests themselves and for teaching scenarios like this one. Fixture file or inline docstring: same assertions over both.
 
 ---
 
@@ -23670,13 +23641,12 @@ Your platform team built an endpoint that renders pod manifests for the deploy t
 Feature: Manifest endpoint
 
   Scenario: Pod manifest has metadata
-    Given the API base URL is "https://api.example.com"
-    When I send a GET request to "/k8s/pods/payment-api"
+    Given the YAML response content from the file "fixtures/pod.yaml"
     Then the response should be in YAML format
-    And the YAML element "metadata" should exist
+    And the YAML element "/metadata" should exist
 ```
 
-`should be in YAML format` parses the body first and fails with the parser's error -- line and column -- if the response isn't valid YAML at all. That's your fail-fast layer: a tab character or a stray template artifact gets reported as "invalid YAML at line 12", not as a confusing path-not-found further down. After parsing, the document is a plain object tree, and `should exist` resolves the YAMLPath against it: dotted keys for maps, brackets for array indices, so `spec.containers[0].image` reads "the image of the first container under spec". Exists means the path resolves to *something* -- including `null` or an empty map -- so pair it with value or type assertions (Recipes 403-404) when "present" isn't enough.
+Like the XML family, the YAML family reads content you load, not the answer of an API step: have CI save the endpoint's manifest under `tests/assets/fixtures/` and point the file step at it. `should be in YAML format` parses the body first and fails with the parser's error -- line and column -- if the response isn't valid YAML at all. That's your fail-fast layer: a tab character or a stray template artifact gets reported as "invalid YAML at line 12", not as a confusing path-not-found further down. After parsing, the document is a plain object tree, and `should exist` resolves the path against it: slash-separated keys for maps, numeric segments for array indices, so `/spec/containers/0/image` reads "the image of the first container under spec". Exists means the path resolves to *something* -- including `null` or an empty map -- so pair it with value or type assertions (Recipes 403-404) when "present" isn't enough.
 
 **At scale:** the same assertions don't have to wait for a live endpoint. Render your Helm charts or kustomize overlays in CI, point the file-based YAML steps at the output, and every one of your twenty services gets manifest checks *before* anything reaches a cluster. The QA suite and the platform team end up sharing one vocabulary for "the manifest is well-formed" -- and that conversation otherwise tends to happen in an incident channel.
 
@@ -23692,10 +23662,10 @@ The payment service was bootstrapped the way every service is bootstrapped: copy
 ```gherkin
   Scenario: Pod name is payment-api
     Given the YAML response content from the file "fixtures/pod.yaml"
-    Then the YAML element "metadata.name" should be equal to "payment-api"
+    Then the YAML element "/metadata/name" should be equal to "payment-api"
 ```
 
-Same shape as XML, different path language. `the YAML response content from the file` parses the fixture once into a plain object tree; the assertion then walks the YAMLPath one dotted segment at a time -- map key `metadata`, then map key `name` -- and compares the scalar it lands on against the expected string. Where XPath queries a document and can return many matches, YAMLPath walks exactly one route to exactly one value, which makes failures unambiguous: either the path didn't resolve, or the value didn't match, and the message tells you which. Both families share the same comparison set -- `should be equal to`, `should not be equal to`, `should contain`, `should not contain` -- so the muscle memory transfers.
+Same shape as XML, different path language. `the YAML response content from the file` parses the fixture once into a plain object tree; the assertion then walks the path one slash-separated segment at a time -- map key `metadata`, then map key `name` -- and compares the scalar it lands on against the expected string. Where XPath queries a document and can return many matches, the YAML path walks exactly one route to exactly one value, which makes failures unambiguous: either the path didn't resolve, or the value didn't match, and the message tells you which. Both families share the same comparison set -- `should be equal to`, `should not be equal to`, `should contain`, `should not contain` -- so the muscle memory transfers.
 
 **At scale:** copy-paste bootstrapping is exactly how a twenty-service portfolio gets born, which means copy-paste residue is a portfolio-wide failure class, not a one-off. Keep a tiny "identity check" scenario -- name, namespace, team label -- in every service's suite, generated from the same template with one value changed. It is the cheapest test you will ever write, and it is aimed at the single most common manifest mistake in multi-project teams.
 
@@ -23711,12 +23681,12 @@ A templating change wraps a value in quotes -- `replicas: "3"` instead of `repli
 ```gherkin
   Scenario: Replicas is a number
     Given the YAML response content from the file "fixtures/deployment.yaml"
-    Then the YAML value at "spec.replicas" should be of type "number"
+    Then the YAML value at "/spec/replicas" should be of type "number"
 ```
 
-Here is what's really being tested: YAML's own typing rules decided what landed in the parsed tree. An unquoted `3` parses as a number; a quoted `"3"` parses as a string; `true`, `false`, `null`, and `~` parse as their own types. The step resolves the path and applies JavaScript's `typeof` semantics to whatever the parser produced, with `Array.isArray` distinguishing arrays from objects. Supported types: `string`, `number`, `boolean`, `array`, `object`, `null`. So a failure here isn't pedantry -- it means the document's quoting changed, which usually means a template changed, which is precisely the regression you wanted flagged before the cluster saw it.
+Here is what's really being tested: YAML's own typing rules decided what landed in the parsed tree. An unquoted `3` parses as a number; a quoted `"3"` parses as a string; `true`, `false`, `null`, and `~` parse as their own types. The step resolves the path and applies JavaScript's `typeof` semantics to whatever the parser produced, with `Array.isArray` distinguishing arrays from objects. Supported types: `string`, `integer`, `number` (which also accepts integers), `boolean`, `array`, `object`, `null`. So a failure here isn't pedantry -- it means the document's quoting changed, which usually means a template changed, which is precisely the regression you wanted flagged before the cluster saw it.
 
-**Pro Tip:** the most famous version of this bug is the Norway problem -- in YAML 1.1-style parsers, an unquoted `country: NO` parses as boolean `false`. Put a `should be of type "string"` assertion on any field whose values come from a country, locale, or version list (`version: 1.20` parses as the number `1.2`). One line of Gherkin, and an entire category of "works for every country except Norway" bugs is gone.
+**Pro Tip:** the most famous version of this bug is the country-code problem -- in YAML 1.1-style parsers, an unquoted `country: NO` parses as boolean `false`. Put a `should be of type "string"` assertion on any field whose values come from a country, locale, or version list (`version: 1.20` parses as the number `1.2`). One line of Gherkin, and an entire category of "works for every country code but one" bugs is gone.
 
 ---
 
@@ -23730,8 +23700,8 @@ Someone load-tested on a Friday and left `replicas: 40` in the values file. Noth
 ```gherkin
   Scenario: Replicas in safe range
     Given the YAML response content from the file "fixtures/deployment.yaml"
-    Then the YAML value at "spec.replicas" should be greater than or equal to 1
-    And the YAML value at "spec.replicas" should be less than or equal to 10
+    Then the YAML value at "/spec/replicas" should be greater than or equal to 1
+    And the YAML value at "/spec/replicas" should be less than or equal to 10
 ```
 
 The step resolves the path, requires the resolved value to be numeric, then applies the comparison. Stacking two assertions, as here, gives you a closed range with two readable failure messages -- or use the single `between X and Y` form when one line reads better. The full family: `greater than`, `greater than or equal to`, `less than`, `less than or equal to`, `between X and Y`. Floats are accepted. One useful side effect: if the value is the *string* `"3"`, the numeric assertion fails -- which is correct behaviour, because it just surfaced the quoting bug from Recipe 404 for free.
@@ -23743,17 +23713,17 @@ The step resolves the path, requires the resolved value to be numeric, then appl
 ## Recipe 406: Asserting YAML Array Contents
 
 ### Problem
-Arrays are where path-based assertions get brittle. The `app` container you care about sits at a different index in every service -- index 0 here, index 1 where a proxy sidecar comes first -- so `spec.containers[0].name` is a guess dressed up as a contract, and it breaks the day someone reorders the list for readability. Worse is the inverse case: during an incident, someone attached a debug sidecar to the pod spec and forgot to remove it. Both problems need assertions about *membership*, not position.
+Arrays are where path-based assertions get brittle. The `app` container you care about sits at a different index in every service -- index 0 here, index 1 where a proxy sidecar comes first -- so `/spec/containers/0/name` is a guess dressed up as a contract, and it breaks the day someone reorders the list for readability. Worse is the inverse case: during an incident, someone attached a debug sidecar to the pod spec and forgot to remove it. Both problems need assertions about *membership*, not position.
 
 ### Solution
 
 ```gherkin
   Scenario: Containers list has the app container
     Given the YAML response content from the file "fixtures/pod.yaml"
-    Then the YAML array at "spec.containers" should contain an item where "name" is "app"
+    Then the YAML array at "/spec/containers" should contain an item where "name" is "app"
 ```
 
-The predicate iterates every entry in the array, reads the named subfield (`name`) on each, and passes on the first match -- order-independent by design, because the order of `spec.containers` is an implementation detail nobody promised you. That is the whole argument against index paths: `containers[0]` encodes an ordering, this step encodes an identity. The negation, `should contain no item where "name" is "debug-shell"`, walks the *entire* array and fails on any match -- that's your forbidden-config guard, the YAML cousin of the ZIP secrets check from Recipe 393. Stack both in one scenario when the contract is "app must be there, debug must not."
+The predicate iterates every entry in the array, reads the named subfield (`name`) on each, and passes on the first match -- order-independent by design, because the order of `spec.containers` is an implementation detail nobody promised you. That is the whole argument against index paths: `containers/0` encodes an ordering, this step encodes an identity. The negation, `should contain no item where "name" is "debug-shell"`, walks the *entire* array and fails on any match -- that's your forbidden-config guard, the YAML cousin of the ZIP secrets check from Recipe 393. Stack both in one scenario when the contract is "app must be there, debug must not."
 
 ---
 
@@ -23770,7 +23740,7 @@ Extra keys are how config rot starts. A field gets renamed -- `replicaCount` bec
     Then the YAML keys at "" should be exactly "apiVersion,kind,metadata,spec"
 ```
 
-The path `""` refers to the document root; any other YAMLPath works too, so you can pin the keys of `metadata` or `spec` just as tightly. The step collects the keys of the map at that path and compares them as a set against the comma-separated list -- it fails on a missing key *and* on an extra one, naming the difference in the message, which turns triage into a one-glance job. Choose your strictness deliberately: `should be exactly` for formats you own, where every new key should be a conscious, reviewed decision; `should have keys` for "must contain at least these" semantics, when a tool you don't control is allowed to add fields around yours. Exact-keys assertions are the lint rule that makes cleanup permanent -- once the dead key is removed, it can never quietly come back.
+The path `""` refers to the document root; any other path works too, so you can pin the keys of `metadata` or `spec` just as tightly. The step collects the keys of the map at that path and compares them as a set against the comma-separated list -- it fails on a missing key *and* on an extra one, naming the difference in the message, which turns triage into a one-glance job. Choose your strictness deliberately: `should be exactly` for formats you own, where every new key should be a conscious, reviewed decision; `should have keys` for "must contain at least these" semantics, when a tool you don't control is allowed to add fields around yours. Exact-keys assertions are the lint rule that makes cleanup permanent -- once the dead key is removed, it can never quietly come back.
 
 ---
 
@@ -23784,7 +23754,7 @@ Your stack file holds three documents -- a Service, a Deployment, an HPA -- sepa
 ```gherkin
   Scenario: Multi-document manifest is well-formed
     Given the YAML response content from the file "fixtures/stack.yaml"
-    Then the YAML response should have 3 document(s)
+    Then the YAML response should have 3 documents
     And the YAML should have no duplicate keys
 ```
 
@@ -23807,7 +23777,7 @@ Path-by-path assertions scale to a point. By the time the manifest contract cove
     Then the YAML should match JSON Schema "fixtures/schemas/pod.schema.json"
 ```
 
-The schema is loaded from disk and the parsed YAML is validated against it -- and yes, JSON Schema validates YAML just fine, because by the time the validator runs, the YAML is already an object tree and the schema never knows what text format it came from. One step asserts the whole shape: required fields, types, enums, nesting, and (if the schema sets `additionalProperties: false`) the "nothing extra" guarantee that would otherwise take a stack of exact-keys assertions. Failures report path and message -- "spec.replicas must be number", not "schema mismatch" -- so a red run points at the field, not at the concept of schemas. Keep the targeted steps from Recipes 402-408 for the two or three values your team actually argues about; let the schema carry the other forty.
+The schema is loaded from disk and the parsed YAML is validated against it -- and yes, JSON Schema validates YAML just fine, because by the time the validator runs, the YAML is already an object tree and the schema never knows what text format it came from. One step asserts the whole shape: required fields, types, enums, nesting, and (if the schema sets `additionalProperties: false`) the "nothing extra" guarantee that would otherwise take a stack of exact-keys assertions. Failures report path and message -- "/spec/replicas must be number", not "schema mismatch" -- so a red run points at the field, not at the concept of schemas. Keep the targeted steps from Recipes 402-408 for the two or three values your team actually argues about; let the schema carry the other forty.
 
 **At scale:** the schema is the contract -- so have exactly one. When twelve services emit the same manifest format, publish the schema once (an internal package, or a plain shared fixtures repo) and point every suite's step at that single file. A format change then becomes one reviewed pull request that every consuming team can see and veto, instead of twelve slowly diverging copies of the same assertions. This is also the artifact to hand the PMO when they ask what "config is valid" means: a versioned schema beats a wiki page every time.
 
@@ -23918,7 +23888,7 @@ Power users read search results the same way everywhere: middle-click five of th
     Then a GET request to "**/articles/playwright-101" should have been made
 ```
 
-Middle-click is browser convention for "open in new tab/window." The step fires the native auxiliary-button event; webship-js doesn't switch tabs automatically -- if you need to interact with the new tab, see the tab-switching family in Chapter 12. That's why this scenario asserts on the *network* instead of the new tab: `I start recording network requests` arms the request log before anything loads, and the final step checks that the middle-click actually produced a navigation request for the article. The `**/` glob matches the full URL whatever host it ran against, so the same scenario passes on local, staging, and production via `LAUNCH_URL`. The ordering matters -- recording starts first, for the same reason the download steps in Chapter 40 arm their listener before clicking: assert-after-the-fact only works if someone was listening when the fact happened.
+Middle-click is browser convention for "open in new tab/window." The step fires the native auxiliary-button event; webship-js has no tab-switching steps -- if you need to interact with the new tab, write a custom step (Chapter 17) over Playwright's `context.waitForEvent('page')`. That's why this scenario asserts on the *network* instead of the new tab: `I start recording network requests` arms the request log before anything loads, and the final step checks that the middle-click actually produced a navigation request for the article. The `**/` glob matches the full URL whatever host it ran against, so the same scenario passes on local, staging, and production via `LAUNCH_URL`. The ordering matters -- recording starts first, for the same reason the download steps in Chapter 40 arm their listener before clicking: assert-after-the-fact only works if someone was listening when the fact happened.
 
 ---
 
@@ -23934,11 +23904,11 @@ The help text for the trickiest field on the form lives in exactly one place: a 
     Given I am on "/profile"
     Then "#help-tooltip" should be hidden
     When I hover over "#help-icon"
-    Then "#help-tooltip" should be visible within 500 milliseconds
+    Then "#help-tooltip" should be visible within 1 second
     And "#help-tooltip" should contain text "Your username must be unique"
 ```
 
-`hover over` moves the pointer to the element's centre and leaves it there -- CSS `:hover` rules and JavaScript `mouseenter`/`mouseover` handlers both fire, exactly as they would for a real pointer. Notice the scenario asserts `hidden` *first*: that proves the hover caused the reveal, rather than the tooltip having been visible (or stuck open) all along. The tightened `within 500 milliseconds` budget is deliberate. The web-first assertion polls every 100ms, and a tooltip behind a 300ms CSS transition fits comfortably -- but the default 5 seconds would also pass a tooltip that takes four seconds to appear, which is its own UX bug. Timeout budgets encode expectations; spend them like money. The final `contain text` line is the content regression test -- remember, this tooltip is the only home that sentence has.
+`hover over` moves the pointer to the element's centre and leaves it there -- CSS `:hover` rules and JavaScript `mouseenter`/`mouseover` handlers both fire, exactly as they would for a real pointer. Notice the scenario asserts `hidden` *first*: that proves the hover caused the reveal, rather than the tooltip having been visible (or stuck open) all along. The tightened `within 1 second` budget is deliberate. The web-first assertion polls every 100ms, and a tooltip behind a 300ms CSS transition fits comfortably -- but the default 5 seconds would also pass a tooltip that takes four seconds to appear, which is its own UX bug. Timeout budgets encode expectations; spend them like money. The final `contain text` line is the content regression test -- remember, this tooltip is the only home that sentence has.
 
 **At scale:** tooltips almost always come from one design-system component shared across every product in the portfolio. Test the component's *mechanics* -- reveal, hide, positioning -- deeply in one suite, the design system's own; in the other nineteen suites, assert only the content each product puts inside it. When the design system upgrades and the interaction breaks, one suite goes red with a precise answer instead of twenty suites going red with the same noise.
 
@@ -23952,6 +23922,7 @@ On the mobile build, the dismiss control listens for `touchstart` -- not `click`
 ### Solution
 
 ```gherkin
+  @touch
   Scenario: Notification dismisses on tap
     Given I am viewing the site on a "mobile" device
     And I am on "/"
@@ -23960,7 +23931,7 @@ On the mobile build, the dismiss control listens for `touchstart` -- not `click`
     Then ".notification" should be hidden within 1 second
 ```
 
-`tap` fires `touchstart` and `touchend` -- the genuine touch sequence -- rather than a synthesised mouse click, which is exactly what a UI listening to touch events directly needs to hear. The device step before it matters just as much: it gives the page a phone-sized viewport with touch support, the context in which a tap makes sense at all. The assertion pair tells the dismissal story -- visible before, hidden within a 1-second budget after, enough headroom for a slide-out animation without tolerating a hang.
+`tap` fires `touchstart` and `touchend` -- the genuine touch sequence -- rather than a synthesised mouse click, which is exactly what a UI listening to touch events directly needs to hear. The `@touch` tag matters just as much: it opens the scenario's browser context with touch support -- without it the browser cannot tap, and the step falls back to a click and says so. The device step gives the page a phone-sized viewport, the context in which a tap makes sense at all. The assertion pair tells the dismissal story -- visible before, hidden within a 1-second budget after, enough headroom for a slide-out animation without tolerating a hang.
 
 **At scale:** give touch-dependent scenarios their own CI lane. Tag them `@mobile` in every project and run them in a dedicated job where the device emulation is configured once, centrally -- one place to decide which device profile the whole portfolio tests against. Without that convention, mobile coverage decays into whatever each project's author happened to emulate the week they wrote the test, and "works on mobile" means something different in every repo.
 
@@ -23981,7 +23952,7 @@ The kanban board *is* the product: drag a card to "Done" and the API records the
     And "[data-column='todo'] [data-card='TASK-42']" should not be attached
 ```
 
-The drag-and-drop step is HTML5-DnD aware: it fires `dragstart`, `dragenter`, `dragover`, `dragleave`, `drop`, and `dragend` in the sequence a real drag produces. For libraries that never touch native DnD and listen to pointer events instead (dnd-kit and friends), the step still works -- it dispatches pointer events as a fallback, which is exactly the both-implementations insurance the library-swap problem calls for. The assertions are the both-sides pattern: the Done column *gained* the card and the To-do column *lost* it -- `not be attached` checks actual DOM removal, a stronger claim than `hidden`. The 2-second budget absorbs the drop handler's animation and save call; and since the drag is a state-changing step, the AfterStep `smartSettle` drains the save's XHR (watching `window.__webshipAjaxCount` fall to zero) before the first assertion even starts polling.
+The drag-and-drop step is Playwright's `dragTo`: it moves a real mouse from the source to the target, and the browser turns that into the native HTML5 sequence -- `dragstart`, `dragenter`, `dragover`, `dragleave`, `drop`, and `dragend` -- for pages that use native DnD. Libraries that never touch native DnD and listen to pointer events instead (dnd-kit and friends) hear the pointer events themselves, which is exactly the both-implementations insurance the library-swap problem calls for. The assertions are the both-sides pattern: the Done column *gained* the card and the To-do column *lost* it -- `not be attached` checks actual DOM removal, a stronger claim than `hidden`. The 2-second budget absorbs the drop handler's animation and save call; and since the drag is a state-changing step, the AfterStep `smartSettle` drains the save's XHR (watching `window.__webshipAjaxCount` fall to zero) before the first assertion even starts polling.
 
 **At scale:** the selectors here are the real portfolio decision. Agree once -- across every project -- that draggables carry `data-card`-style identity attributes and targets carry `data-column`, then put the names in each project's shared selectors JSON under `tests/selectors/` so feature files reference names while the raw selectors live in one file. When the next board library changes the DOM, you update one JSON file per project, not forty feature files, and the convention survives team turnover because it is written down where the tests load it.
 
@@ -23997,7 +23968,7 @@ Shift-click range selection is muscle memory from every file manager since the n
 ```gherkin
   Scenario: Shift-click extends selection
     Given I am on "/library"
-    When I click on "li[data-book='1']"
+    When I click on the element "li[data-book='1']"
     And I click on "li[data-book='3']" while holding "Shift"
     Then ".selected-book" should have a count of 3 within 1 second
 ```
@@ -24009,7 +23980,7 @@ The `while holding` clause presses the modifier down, performs the click, and re
 ## Recipe 416: Pressing a Single Key
 
 ### Problem
-Your docs site copied the `/` shortcut from GitHub: press slash anywhere, land in the search box. Then a navbar refactor re-scopes the global keydown listener, the shortcut dies, and no dashboard ever notices -- shortcut users don't file bugs, they grumble, reach for the mouse, and quietly stop being your fastest users. Keyboard shortcuts are features with no pixels of their own, which makes them the easiest features to break without knowing.
+Your docs site has the familiar `/` shortcut: press slash anywhere, land in the search box. Then a navbar refactor re-scopes the global keydown listener, the shortcut dies, and no dashboard ever notices -- shortcut users don't file bugs, they grumble, reach for the mouse, and quietly stop being your fastest users. Keyboard shortcuts are features with no pixels of their own, which makes them the easiest features to break without knowing.
 
 ### Solution
 
@@ -24059,13 +24030,13 @@ Ctrl+B must bold text only when the editor owns focus -- the same chord at docum
 ```gherkin
   Scenario: Bold shortcut bolds selected text
     Given I am on "/articles/new"
-    When I fill in the WYSIWYG field "content" with the "Hello world"
-    And I select "Hello" text in "content" field
+    When I fill in the WYSIWYG field "content" with the "Hello"
+    And I press the keys "Control+A" on the element ".ProseMirror"
     And I press the keys "Control+B" on the element ".ProseMirror"
     Then ".ProseMirror strong" should have text "Hello" within 1 second
 ```
 
-The `on the element` variant delivers the key events to that specific node, so the keydown originates *inside* the editor and bubbles up through it -- which is what editor keymaps (ProseMirror plugins, TinyMCE shortcuts) actually listen for. Without the scope, the keystroke originates at the document, never passes through the editor's handler, and the test would fail even though the feature works -- or worse, pass for the wrong reason. The preceding select-text step (its mechanics live in Chapter 43) sets up the selection the chord operates on; the final assertion checks the *semantic result* -- a `strong` element containing exactly "Hello" -- rather than a toolbar button's active state. Markup is the contract a bold command makes; the glowing button is just its reflection.
+The `on the element` variant delivers the key events to that specific node, so the keydown originates *inside* the editor and bubbles up through it -- which is what editor keymaps (ProseMirror plugins, TinyMCE shortcuts) actually listen for. Without the scope, the keystroke originates at the document, never passes through the editor's handler, and the test would fail even though the feature works -- or worse, pass for the wrong reason. The `Control+A` on the same element sets up the selection the chord operates on -- the select-text steps of Chapter 43 work on inputs and textareas, not inside an editor's contenteditable region; the final assertion checks the *semantic result* -- a `strong` element containing exactly "Hello" -- rather than a toolbar button's active state. Markup is the contract a bold command makes; the glowing button is just its reflection.
 
 ---
 
@@ -24091,13 +24062,13 @@ The bad version targets positions; the good version targets identity.
 
 ## Common Gotchas
 
-**Hover and CSS transitions:** A `:hover` style with a 300ms transition needs `within 500 ms` on the assertion, not the default 5 seconds.
+**Hover and CSS transitions:** A `:hover` style with a 300ms transition needs only `within 1 second` on the assertion, not the default 5 seconds.
 
-**Tap vs click on mobile:** If you test the mobile site with `mobile` viewport but still use `click`, you'll fire mouse events instead of touch events. Pages that listen specifically for `touchstart` won't respond. Use `tap` for mobile-only flows.
+**Tap vs click on mobile:** If you test the mobile site with `mobile` viewport but still use `click`, you'll fire mouse events instead of touch events. Pages that listen specifically for `touchstart` won't respond. Use `tap`, in a scenario tagged `@touch`, for mobile-only flows.
 
 **Modifier keys on Mac vs Linux:** `Control+S` saves on Linux/Windows, `Meta+S` saves on macOS. If your tests run cross-platform, branch on `process.platform`.
 
-**Drag-and-drop in iframes:** The drag must start and end in the same frame. To drag from the parent into an iframe (or vice versa), simulate the gesture with separate pointer-down, pointer-move, and pointer-up steps -- a single `drag X to Y` won't cross frame boundaries.
+**Drag-and-drop in iframes:** The drag must start and end in the same frame. To drag from the parent into an iframe (or vice versa), simulate the gesture in a custom step with Playwright's `page.mouse` (down, move, up) -- a single `drag X to Y` won't cross frame boundaries.
 
 Pointer and keyboard actions are where a test suite goes from "covers the happy path" to "covers what users actually do." Pick the step that matches the user's gesture, not the one that's closest to "click."
 
@@ -24108,7 +24079,7 @@ Pointer and keyboard actions are where a test suite goes from "covers the happy 
 
 ---
 
-A text input is easy. `fill in "X" with "Y"` covers it. The interesting fields are the ones that don't behave like text. A color picker has a hex value and a paint swatch. A datetime field has two halves. A multi-value field accepts a list of strings, one chip per value. A WYSIWYG editor is an entire embedded document with its own keystrokes. Picking these up correctly is the difference between a test suite that covers real forms and one that pretends every input is a `<input type="text">`.
+A text input is easy. `fill in "X" with "Y"` covers it. The interesting fields are the ones that don't behave like text. A color picker has a hex value and a paint swatch. A datetime field has two halves. A multi-value field accepts a list of strings, one input per value. A WYSIWYG editor is an entire embedded document with its own keystrokes. Picking these up correctly is the difference between a test suite that covers real forms and one that pretends every input is a `<input type="text">`.
 
 Webship-js ~2.0 adds dedicated steps for each of these field types. This chapter walks them.
 
@@ -24119,11 +24090,11 @@ Webship-js ~2.0 adds dedicated steps for each of these field types. This chapter
 | Field type | HTML | webship-js step |
 |------------|------|-----------------|
 | Color | `<input type="color">` | `fill in the color field "X" with the value "Y"` |
-| Datetime | `<input type="datetime-local">` | `fill in the datetime field "X" with date "Y" and time "Z"` |
+| Datetime | `<input type="date">` + `<input type="time">` | `fill in the datetime field "X" with date "Y" and time "Z"` |
 | Datetime range | start + end pair | `fill in the start datetime field ...` + `fill in the end datetime field ...` |
-| Multi-value (chips) | tag-style input | `fill in the multi-value field "X" with the following values:` |
-| WYSIWYG | Trix, TinyMCE, ProseMirror, etc. | `fill in the WYSIWYG field "X" with the "Y"` |
-| Text selection | any text field | `select "X" text in "Y" field` |
+| Multi-value | one input per value (`tags[]`) | `fill in the multi-value field "X" with the following values:` |
+| WYSIWYG | CKEditor, ProseMirror, any contenteditable | `fill in the WYSIWYG field "X" with the "Y"` |
+| Text selection | input or textarea | `select "X" text in "Y" field` |
 
 ---
 
@@ -24139,7 +24110,7 @@ Feature: Brand settings
 
   Scenario: Save brand color
     Given I am on "/settings/brand"
-    When I fill in the color field "Primary color" with the value "#358FC8"
+    When I fill in the color field "Primary color" with the value "#358fc8"
     And I press "Save"
     Then ".color-saved-toast" should be visible within 2 seconds
 
@@ -24148,7 +24119,7 @@ Feature: Brand settings
     Then the color field "Primary color" should have the value "#358FC8"
 ```
 
-The step never opens that OS color dialog -- it couldn't, reliably: the picker UI is platform-native, different on every OS, and absent in headless runs. Instead it writes the value straight into the `<input type="color">` and fires the input events a framework binding listens for. Hex values in three- and six-digit forms both work (`#fff`, `#358FC8`); browsers normalise the input's value to lowercase six-digit internally, so the assertion compares the normalised form and the matcher is case-insensitive -- `#358FC8` and `#358fc8` are the same color and the same pass. The two-scenario split is the real design here: every scenario gets a fresh browser context, so when the second scenario reads the value back, nothing could have survived from the first except through the server. A green second scenario *is* the persistence proof.
+The step never opens that OS color dialog -- it couldn't, reliably: the picker UI is platform-native, different on every OS, and absent in headless runs. Instead it writes the value straight into the `<input type="color">` and fires the input events a framework binding listens for. Give the value in the six-digit lowercase form the browser stores (`#358fc8`): the step hands it to Playwright's `fill`, which rejects as malformed any value the input would rewrite, such as `#358FC8` or the three-digit `#fff`. The read-back assertion is case-insensitive -- `#358FC8` and `#358fc8` are the same color and the same pass there. The two-scenario split is the real design here: every scenario gets a fresh browser context, so when the second scenario reads the value back, nothing could have survived from the first except through the server. A green second scenario *is* the persistence proof.
 
 **At scale:** in a multi-tenant portfolio, brand settings are per-client configuration and this same set-save-reload triple applies to every tenant theme. Tag it `@branding`, drive the target site per pipeline through `LAUNCH_URL`, and keep the expected hex values in per-environment data rather than hardcoded in twenty copies of the feature. The run that catches a broken brand save the week before a client's launch pays for itself in one phone call you never receive.
 
@@ -24157,7 +24128,7 @@ The step never opens that OS color dialog -- it couldn't, reliably: the picker U
 ## Recipe 420: Filling a Single Datetime Field
 
 ### Problem
-The first attempt at this test was a plain fill-in with `"06/15/2026 2:30 PM"` -- and the field ended up empty, the form complained about a missing start time, and someone lost an hour to it. That's the datetime-local trap: the input *displays* dates in the user's locale, but it only *accepts* the ISO wire format, and a plain text fill speaks to the display. The booking flow can't be tested at all until this one field cooperates, so it blocks every scenario behind it.
+The first attempt at this test was a plain fill-in with `"06/15/2026 2:30 PM"` -- and the field ended up empty, the form complained about a missing start time, and someone lost an hour to it. That's the native date-input trap: the input *displays* dates in the user's locale, but it only *accepts* the ISO wire format, and a plain text fill speaks to the display. The booking flow can't be tested at all until this one field cooperates, so it blocks every scenario behind it.
 
 ### Solution
 
@@ -24169,7 +24140,7 @@ The first attempt at this test was a plain fill-in with `"06/15/2026 2:30 PM"` -
     Then ".chosen-start" should have text "Jun 15, 2026 2:30 PM" within 2 seconds
 ```
 
-The step composes the two parts into the ISO wire value (`2026-06-15T14:30`) and sets it on the native input in one call -- date in ISO (`YYYY-MM-DD`), time in 24-hour (`HH:MM`). Your test speaks the wire format; the browser renders whatever the user's locale dictates; the two never collide. The field itself is found label-first -- "Start" matches the label, then falls back through id, name, and placeholder -- the same resolution order as every webship-js fill step. Note what the assertion checks: not the input's raw value but the *rendered* confirmation, "Jun 15, 2026 2:30 PM". That closes the whole round trip -- ISO in, application formatting out -- in one line.
+The step fills the field's two native inputs -- `<input type="date">` with `2026-06-15`, `<input type="time">` with `14:30` -- and finds both before filling either, so a failure leaves the form as it was: date in ISO (`YYYY-MM-DD`), time in 24-hour (`HH:MM`). Your test speaks the wire format; the browser renders whatever the user's locale dictates; the two never collide. The field itself is found label-first -- "Start" matches the label and the inputs it owns, then the legend of a fieldset, then an input whose name or aria-label contains the text. Note what the assertion checks: not the input's raw value but the *rendered* confirmation, "Jun 15, 2026 2:30 PM". That closes the whole round trip -- ISO in, application formatting out -- in one line.
 
 **At scale:** locale is a classic source of "passes on my machine, fails in CI" for date tests, because a developer's laptop renders `15/06/2026` while the CI image renders `06/15/2026`. This step makes the *input* side locale-proof -- ISO is ISO everywhere. For the assertion side, either pin the CI image's locale and document it in the shared pipeline config, or assert on values you control (the input's ISO value) instead of locale-formatted display strings. Decide once for the portfolio; per-project workarounds for locale are how forty suites end up with forty date formats.
 
@@ -24186,19 +24157,20 @@ Business rule: every booking ends at 18:00, so the form pre-fills the time and u
   Scenario: Set only the date
     Given I am on "/booking/new"
     When I fill in the date part of the datetime field "Start" with "2026-06-15"
-    Then "input[name='start']" should have value "2026-06-15T18:00"
+    Then "input[name='start_date']" should have value "2026-06-15"
+    And "input[name='start_time']" should have value "18:00"
 ```
 
-The "date part" variant updates only the date component of the input's value and leaves the time component exactly as it found it; a "time part" variant covers the inverse case. That makes the assertion quietly powerful: `2026-06-15T18:00` -- the ISO serialisation of a datetime-local value -- verifies *two* facts in one string. The date half is what your step set; the `18:00` half is what the business rule was supposed to pre-fill, untouched by the test. If the prefill breaks, this scenario fails on the time half even though every step in it succeeded. One assertion, your action and their rule, checked together.
+The "date part" variant fills only the date input of the pair and leaves the time input exactly as it found it; a "time part" variant covers the inverse case. That makes the assertion pair quietly powerful: it verifies *two* facts. The date is what your step set; the `18:00` is what the business rule was supposed to pre-fill, untouched by the test. If the prefill breaks, this scenario fails on the time line even though every step in it succeeded. Your action and their rule, checked together.
 
-**Pro Tip:** when a form mixes user-entered and rule-driven values, write the assertion against the combined result like this rather than asserting the halves separately -- the combined string also catches the subtle bug where setting one half *clears* the other.
+**Pro Tip:** when a form mixes user-entered and rule-driven values, assert both halves after touching one, like this -- the assertion on the untouched half also catches the subtle bug where setting one half *clears* the other.
 
 ---
 
 ## Recipe 422: Datetime Ranges
 
 ### Problem
-Check-in and check-out are one logical field wearing two inputs, grouped under a single "Reservation" label. Naive label resolution finds two candidates and picks one -- and which one it picks is an accident of DOM order, which means the test fills check-in twice and the booking spans negative three nights. The duration between the two fields is also the number the guest pays by, so this isn't a corner to leave untested until a date-math refactor gets it wrong.
+Check-in and check-out are one logical field wearing two pairs of inputs, grouped under a single "Reservation" label. Naive label resolution finds two candidates and picks one -- and which one it picks is an accident of DOM order, which means the test fills check-in twice and the booking spans negative three nights. The duration between the two fields is also the number the guest pays by, so this isn't a corner to leave untested until a date-math refactor gets it wrong.
 
 ### Solution
 
@@ -24211,7 +24183,7 @@ Check-in and check-out are one logical field wearing two inputs, grouped under a
     Then ".duration" should have text "3 nights" within 1 second
 ```
 
-The start/end variants encode the convention that two datetime inputs grouped under a shared label form a range: both steps locate the pair through the "Reservation" label, then "start" addresses the first input of the pair and "end" the second. The ambiguity that breaks the plain step is resolved by saying which half you mean, in words a product owner can read aloud. The assertion is deliberately not about the inputs -- it's about `.duration`, the *derived* value. June 15 to June 18 is three nights only if the application's date math is right, so "3 nights" tests the computation, which is the part of a range field that actually carries money. Each fill is a state-changing step, so the AfterStep `smartSettle` lets any recalculation finish before Continue fires.
+The start/end variants encode the convention that two datetime inputs grouped under a shared label form a range: both steps locate the inputs through the "Reservation" label (or fieldset legend), then "start" fills the date and time inputs whose name, id or aria-label contains `start`, and "end" those that contain `end`. The ambiguity that breaks the plain step is resolved by saying which half you mean, in words a product owner can read aloud. The assertion is deliberately not about the inputs -- it's about `.duration`, the *derived* value. June 15 to June 18 is three nights only if the application's date math is right, so "3 nights" tests the computation, which is the part of a range field that actually carries money. Each fill is a state-changing step, so the AfterStep `smartSettle` lets any recalculation finish before Continue fires.
 
 **Pro Tip:** add one more scenario with end before start and assert the form refuses it. Range fields have two contracts -- compute the span, and reject the impossible span -- and the second one is the one that reaches production untested.
 
@@ -24220,7 +24192,7 @@ The start/end variants encode the convention that two datetime inputs grouped un
 ## Recipe 423: Multi-Value Chip Fields
 
 ### Problem
-Every project picks a different tag-input library, and every library commits a chip differently: one on Enter, one on comma, one on blur. The naive approach -- fill the text box with `"testing playwright cucumber-js"` -- produces zero chips, or one giant chip, depending on the library's mood, and the article saves with broken taxonomy that nobody notices until the tag archive pages come up empty. The new hire writing their first content test hits this wall on day one.
+Many CMS forms give a multi-value field one input per value -- `tags[0]`, `tags[1]`, `tags[2]` -- behind an "Add another item" button. The naive approach -- fill the first text box with `"testing playwright cucumber-js"` -- produces one value where there should be three, and the article saves with broken taxonomy that nobody notices until the tag archive pages come up empty. The new hire writing their first content test hits this wall on day one.
 
 ### Solution
 
@@ -24231,20 +24203,20 @@ Every project picks a different tag-input library, and every library commits a c
       | testing      |
       | playwright   |
       | cucumber-js  |
-    Then ".tag" should have a count of 3 within 1 second
-    And ".tag" should contain text "playwright"
+    Then "input[name='tags[0]']" should have value "testing"
+    And "input[name='tags[2]']" should have value "cucumber-js"
 ```
 
-The step works the field like a user does, one value at a time: type the value, commit it (Enter first, falling back to comma for libraries that separate on commas), then *wait for the chip to render before starting the next value*. That wait is the part you'd get wrong by hand -- chip libraries re-render the input after each commit, and typing into an element mid-re-render is how characters silently vanish. The table rows are an ordered list, entered top to bottom. The assertions then split the proof: the web-first `count of 3` says the right *number* of chips materialised (catching the all-one-chip failure), and `contain text` spot-checks that a value survived intact rather than being split mid-word.
+The step finds the field by its label ("Tags"), by the legend of its fieldset, or by the name of its inputs (`tags` for `tags[]` or `tags[0]`), then fills one value per input, in the order of the page. The table rows are an ordered list, entered top to bottom. A field with fewer inputs than values fails before anything is filled -- press "Add another item" first when the form starts with one input. The assertions then read the first and the last input back, which catches both a shifted list and a value split mid-word.
 
-**At scale:** chip widgets vary more across a portfolio than any other field type -- one product on Select2, one on a homegrown React chip box, one on whatever the CMS ships. One step phrasing over all of them keeps feature files identical from project to project, so a QA engineer moving between suites never relearns "how do we add tags here." When a project's library is too exotic for the Enter/comma convention, wrap the difference in a project-local custom step *with the same wording* -- the vocabulary is the asset worth protecting.
+**At scale:** multi-value widgets vary more across a portfolio than any other field type -- one product on Select2, one on a homegrown React chip box, one on whatever the CMS ships. One step phrasing over all of them keeps feature files identical from project to project, so a QA engineer moving between suites never relearns "how do we add tags here." When a project uses a chip widget instead of one input per value, wrap the difference in a project-local custom step *with the same wording* -- the vocabulary is the asset worth protecting.
 
 ---
 
 ## Recipe 424: Filling a WYSIWYG Editor
 
 ### Problem
-The body field isn't an input. It's an entire embedded editor with its own document model, and depending on the project it's Trix, TinyMCE, or ProseMirror -- each hiding the real text somewhere different. A plain fill-in finds either nothing or a hidden textarea the editor ignores, and here's why that hurts more than one broken test: every content scenario in the suite needs body text before it can test anything else. This one step gates dozens of tests, so when it's flaky, the whole suite has a reputation problem.
+The body field isn't an input. It's an entire embedded editor with its own document model, and depending on the project it's CKEditor, ProseMirror, or another contenteditable editor -- each hiding the real text somewhere different. A plain fill-in finds either nothing or a hidden textarea the editor ignores, and here's why that hurts more than one broken test: every content scenario in the suite needs body text before it can test anything else. This one step gates dozens of tests, so when it's flaky, the whole suite has a reputation problem.
 
 ### Solution
 
@@ -24257,7 +24229,7 @@ The body field isn't an input. It's an entire embedded editor with its own docum
     Then ".article-body" should contain text "first paragraph" within 3 seconds
 ```
 
-The step detects which editor it's talking to by inspecting the DOM around the labelled field, then speaks that editor's dialect: for ProseMirror it sets the editable region's text, for Trix it dispatches the events Trix listens for, and for TinyMCE it writes inside the editor's iframe -- because TinyMCE is literally a page within your page. That detection is what lets one phrasing serve every project. The assertion deliberately checks the *rendered article* after Save, not the editor's internal state: content has to survive the editor's serialisation, the save request, and the re-render to count as written. A 3-second budget covers the round trip; the AfterStep `smartSettle` has already drained the save's AJAX before the assertion starts polling.
+The step finds the editor that belongs to the named field -- by the name or id of its form control, the text of its label, or the accessible name of its editable area -- then speaks that editor's dialect: CKEditor 5 through its own `setData`, CKEditor 4 (which edits inside an iframe, a page within your page) through its instance registry, and any other contenteditable region, ProseMirror included, by setting its HTML and firing `input`. The form control behind the editor gets the value too. That detection is what lets one phrasing serve every project. The assertion deliberately checks the *rendered article* after Save, not the editor's internal state: content has to survive the editor's serialisation, the save request, and the re-render to count as written. A 3-second budget covers the round trip; the AfterStep `smartSettle` has already drained the save's AJAX before the assertion starts polling.
 
 **At scale:** this is the pattern that carried testing for a large distribution -- dozens of Drupal sites, every body field a rich-text editor, one step phrasing in every suite. When the editor upgraded across the distribution, the suites reported exactly which sites' content forms broke, and nobody maintained a per-project editor step to find out. If your portfolio mixes editor libraries, the single phrasing is what keeps a QA engineer's knowledge portable between projects -- the editor is an implementation detail, and the feature files stop caring about it.
 
@@ -24273,13 +24245,13 @@ To test bold, you first need a selection -- and a selection is invisible state w
 ```gherkin
   Scenario: Bold a single word
     Given I am on "/articles/new"
-    When I fill in the WYSIWYG field "Body" with the "Hello world"
+    When I fill in "Body" with "Hello world"
     And I select "Hello" text in "Body" field
-    And I press the keys "Control+B" on the element ".ProseMirror"
-    Then ".ProseMirror strong" should have text "Hello" within 1 second
+    And I press the keys "Control+B" on the element "textarea[name='body']"
+    Then "textarea[name='body']" should have value "**Hello** world" within 1 second
 ```
 
-`select X text in Y field` finds the first occurrence of the substring within the field's value and sets the selection range to it -- by text, not by coordinates, so layout, fonts, and viewport size never enter the picture. That selection becomes the target for whatever keyboard shortcut comes next; the chord is scoped onto the editor element (Recipe 418's trick) so it bubbles from inside the editor's keymap. The assertion closes on the markup: a `strong` element containing exactly "Hello" -- not "Hello world", which would mean the selection grabbed too much. Selection, chord, markup: three steps that together pin down a behaviour most suites silently leave untested.
+`select X text in Y field` finds the first occurrence of the substring within the field's value and sets the selection range to it -- by text, not by coordinates, so layout, fonts, and viewport size never enter the picture. It works on inputs and textareas, the fields that have a value and a selection range -- here a Markdown body field; a rich-text editor's contenteditable region has neither, so select there with `Control+A` on the editor element (Recipe 418) or a custom step. That selection becomes the target for whatever keyboard shortcut comes next; the chord is scoped onto the editor element (Recipe 418's trick) so it bubbles from inside the editor's keymap. The assertion closes on the markup: `**Hello** world` -- not `**Hello world**`, which would mean the selection grabbed too much. Selection, chord, markup: three steps that together pin down a behaviour most suites silently leave untested.
 
 **Pro Tip:** "first occurrence" is load-bearing. If the body says "Hello, Hello, goodbye", the step selects the first "Hello" -- when you need a later one, make the search string longer and unambiguous ("Hello, goodbye") rather than hoping.
 
@@ -24301,7 +24273,7 @@ Sometimes the test is about position, not words: a copy-paste flow, a masked inp
     Then the clipboard should contain "a develop"
 ```
 
-The range form uses zero-indexed character positions, half-open: `from 5 to 14` selects indices 5 through 13 -- here, "a develop". Half-open intervals look pedantic until you notice they match how JavaScript slices strings: `value.substring(5, 14)` returns exactly the selected text, so you can compute your expected value in a console with the same numbers the step uses, no off-by-one negotiation. The chord then copies the selection and the clipboard assertion verifies what actually landed there -- which tests the full path users rely on, selection through clipboard, not just that a highlight appeared.
+The range form uses zero-indexed character positions, half-open: `from 5 to 14` selects indices 5 through 13 -- here, "a develop". Half-open intervals look pedantic until you notice they match how JavaScript slices strings: `value.substring(5, 14)` returns exactly the selected text, so you can compute your expected value in a console with the same numbers the step uses, no off-by-one negotiation. The chord then copies the selection, and the last line -- a custom step of your own (Chapter 17), since webship-js ships no clipboard step -- reads `navigator.clipboard.readText()` to verify what actually landed there -- which tests the full path users rely on, selection through clipboard, not just that a highlight appeared.
 
 **Pro Tip:** pin the field's value inside the scenario, as this one does with its fill step, instead of relying on fixture data. Index-based selections are only as stable as the string under them -- a fixture edit that shifts one character turns "a develop" into nonsense and the failure into a puzzle.
 
@@ -24342,10 +24314,10 @@ Modern signup forms enable the Submit button off field validity -- which makes "
     And the field "email" should be empty
     When I fill in "email" with "user@example.com"
     Then the field "email" should not be empty
-    And the field "email" should have "valid" state
+    And "button[type=submit]" should be enabled within 1 second
 ```
 
-The state predicates wrap HTML5 constraint validation -- the browser's own verdict on the field, the same machinery that decides whether a form submits. `required` reads the field's constraint; `empty`/`not empty` read its value; `valid`/`invalid` ask the element's validity state, which accounts for every constraint at once (type, pattern, required, length). The remaining states -- `pristine`, `dirty`, `touched`, `untouched` -- describe interaction history: whether the value has changed and whether the user has visited the field, the signals form libraries use to decide *when* to show an error. The scenario's shape is before-and-after on purpose: required and empty before typing, non-empty and valid after, so a failure tells you which transition broke rather than just "validation is off."
+`required` reads the field's `required` (or `aria-required="true"`) attribute; `empty`/`not empty` read its value. Webship-js has no validity step -- `should have "..." state` checks `enabled`, `disabled`, `editable` and `read-only` only -- so the scenario proves validity through its consequence: the web-first assertion that Submit enables, which the browser's constraint validation drives. The scenario's shape is before-and-after on purpose: required and empty before typing, non-empty and Submit enabled after, so a failure tells you which transition broke rather than just "validation is off."
 
 **At scale:** make field-state scenarios a portfolio convention -- every project's signup and checkout forms get one -- so reviewers stop guessing whether client-side validation has coverage. There's a bonus audience: these assertions read like acceptance criteria verbatim. "Email is required and must be valid before submit enables" is a sentence a product owner wrote in the ticket and a line a QA engineer can point to in the green run -- the rare case where the criteria and the test literally match, which is exactly the sign-off conversation you want.
 
@@ -24355,9 +24327,9 @@ The state predicates wrap HTML5 constraint validation -- the browser's own verdi
 
 **Native vs custom date pickers:** A custom calendar component is not an `<input type="date">`. It's usually a button that opens a popover with day cells. For those, use `click "15"` in the popover -- the datetime steps in this chapter target the native HTML5 inputs only.
 
-**Multi-value field separators:** Some chip libraries treat space as a separator; others wait for Enter. The webship-js step tries Enter first, falls back to comma. For exotic libraries, dispatch the key event manually.
+**Multi-value fields vs chip widgets:** The webship-js step fills one input per value; it does not type into chip widgets, which commit on Enter, comma, or space depending on the library. For those, write a custom step that types each value and presses the library's commit key.
 
-**WYSIWYG content escaping:** When the editor body contains HTML, the `fill in the WYSIWYG field` step sets the plain text -- HTML tags are typed literally, not parsed. To set HTML content, use a custom step that calls the editor's API.
+**WYSIWYG content escaping:** The `fill in the WYSIWYG field` step wraps the value in a `<p>` and sets it as HTML, so tags in the value are parsed, not typed. To set a whole document, or to go through the editor's own commands, use a custom step that calls the editor's API.
 
 **Color picker on Safari/Linux:** The native color picker UI varies by platform. webship-js bypasses the UI and writes the value directly to the input -- consistent across browsers.
 
@@ -24415,9 +24387,9 @@ Feature: Console health on landing page
     Then there should be no JavaScript errors
 ```
 
-Run this at the end of every smoke scenario. The step is a hard assertion over the per-scenario error list that the `page.on('pageerror')` listener has been filling since the page was created. If any uncaught exception fired at any point during the scenario -- not just on the final page -- the step fails and the full error text lands in the report as a numbered list, so the person reading the failure sees the actual `TypeError`, not a vague "console check failed."
+Run this at the end of every smoke scenario. The step is a hard assertion over the per-scenario error list that the `page.on('pageerror')` and `page.on('console')` listeners have been filling since the page was created -- uncaught exceptions and `console.error` both count. If any uncaught exception fired at any point during the scenario -- not just on the final page -- the step fails and the full error text lands in the report as a numbered list, so the person reading the failure sees the actual `TypeError`, not a vague "console check failed."
 
-Two internals worth knowing. First, this step is a hard check: it fails on captured errors even when the suite runs in the default `warn` mode. Second, it marks the list as asserted, so the automatic end-of-scenario check skips -- one error is never reported twice, once by your step and once by the framework.
+Two internals worth knowing. First, this step is a hard check: it fails on captured errors even when the suite runs in the default `warn` mode. Second, it marks the errors as handled, so the automatic end-of-scenario check leaves them out -- one error is never reported twice, once by your step and once by the framework.
 
 Note what you get even without this step: the default capture mode is `WEBSHIP_JS_ERROR_MODE=warn`, so captured errors already show up in the report as warnings. The explicit step turns that passive signal into a gate for the scenarios where console health is part of the contract.
 
@@ -24456,7 +24428,7 @@ The third project you onboard arrives with a tag manager, two ad networks, and a
 ```gherkin
   Scenario: No errors from our own code
     Given I am on "/"
-    Then JavaScript errors should not match "myapp\\.|MyApp"
+    Then JavaScript errors should not match "myapp\.|MyApp"
 ```
 
 The pattern is a JavaScript regex tested against the text of every recorded error. The step fails if any of them matches -- so here, third-party noise is invisible to the assertion while anything mentioning `myapp.` or `MyApp` trips it.
@@ -24482,7 +24454,7 @@ There is a test that fails roughly once a week, always with the same unhelpful t
     And print JavaScript errors
 ```
 
-`print JavaScript errors` writes the captured list to the test output, and from there into the JSON report (`tests/reports/cucumber_report.json`), where it survives as long as your CI keeps the artefact. Each entry carries the error text plus source location, so when the weekly flake finally fires again you can diff this run's console against last week's instead of guessing.
+`print JavaScript errors` writes the captured list to the test output, where it survives as long as your CI keeps the job log. Each entry carries its capture type and the error text, plus the address it came from for a console message, so when the weekly flake finally fires again you can diff this run's console against last week's instead of guessing.
 
 The step is deliberately a no-op assertion -- it never fails. That makes it safe to leave in place on suspect scenarios while you collect evidence across runs. Once you have identified the culprit error, replace the print with a real assertion (`JavaScript errors should not match "..."`) and the diagnosis becomes a regression guard.
 
@@ -24498,8 +24470,8 @@ The contact form works -- for now. The success banner appears, the test goes gre
 ```gherkin
   Scenario: Submit succeeds AND console is clean
     Given I am on "/contact"
-    When I fill in "name" with "Maria"
-    And I fill in "email" with "maria@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     And I press "Send"
     Then ".success-banner" should be visible within 10 seconds
     And there should be no JavaScript errors
@@ -24528,19 +24500,15 @@ For an engineer, that's enough. For a tester, a product manager, or a junior tea
 Webship-js ~2.0 ships a **`friendly()` and `humanize()` pipeline** that wraps every step's error in a structured, human-readable form. The same failure now reads:
 
 ```
-Step failed: When I press "Save"
-
-Could not find a button or link labelled "Save" within 30 seconds.
-
-Hints:
-  - The label may have changed. Try "Save changes" or "Submit".
-  - The element may not be visible. Did you wait for the form to load?
-  - The element may be inside an iframe. Did you switch to it first?
-
-Original error: locator.click: Timeout 30000ms exceeded.
+Failed to press button "Save".
+  locator.click: Timeout 30000ms exceeded.
+  Hints:
+    - Check the visible text matches exactly (case-sensitive).
+    - Use the "by attr" variant if the element has no readable text.
+    - Use "wait for ... to appear" if the element renders late.
 ```
 
-The tester sees the actionable summary. The original error stays at the bottom for engineers.
+The tester sees what failed and what to try next. The original error line stays in for engineers.
 
 ---
 
@@ -24573,7 +24541,7 @@ The message you write matters more than the mechanism. "Could not find a confirm
 ## Recipe 435: Humanizing Selector Errors
 
 ### Problem
-A custom step throws with a raw CSS selector in the message: `Could not find #cta-primary--btn`. The tester reading the report has never seen that selector -- it lives three layers down in a step-definition file they have no reason to open. So the failure that should have taken thirty seconds to triage ("oh, the CTA button moved") instead becomes a Slack thread, a screen share, and an engineer's afternoon.
+A custom step throws with a raw CSS selector in the message: `Could not find #cta-primary--btn`. The tester reading the report has never seen that selector -- it lives three layers down in a step-definition file they have no reason to open. So the failure that should have taken thirty seconds to triage ("oh, the CTA button moved") instead becomes a chat thread, a screen share, and an engineer's afternoon.
 
 ### Solution
 Two moves: name the element in human terms yourself, and let `humanize()` translate the low-level cause:
@@ -24685,14 +24653,14 @@ This is the same triage rule compilers taught us decades ago: fix the first erro
 ## Recipe 439: Asserting Specific Errors Are Allowed
 
 ### Problem
-Your CI runners have no outbound internet, so every run logs `Failed to load Sentry beacon` -- an error that will never happen for a real user and that you cannot fix from the test side. The lazy move is to stop checking the console entirely, and that is how a real `TypeError` shipped unnoticed the last time someone made that call. You want a precise allowlist: that one error is fine, everything else still fails.
+Your CI runners have no outbound internet, so every run logs `Failed to load error-tracking beacon` -- an error that will never happen for a real user and that you cannot fix from the test side. The lazy move is to stop checking the console entirely, and that is how a real `TypeError` shipped unnoticed the last time someone made that call. You want a precise allowlist: that one error is fine, everything else still fails.
 
 ### Solution
 
 ```gherkin
-  Scenario: Page errors except Sentry beacon
+  Scenario: Page errors except the error-tracking beacon
     Given I am on "/"
-    Then JavaScript errors should not match "^(?!Failed to load Sentry beacon).*"
+    Then JavaScript errors should not match "^(?!Failed to load error-tracking beacon).*"
 ```
 
 The pattern uses a negative lookahead anchored at `^`: any error that does **not** begin with the allowed text matches the pattern, and the step fails on a match. The anchor matters -- without `^`, the regex engine would retry the lookahead from position 1 onwards and end up matching even allowed errors.
@@ -24700,12 +24668,12 @@ The pattern uses a negative lookahead anchored at `^`: any error that does **not
 For multiple allowed errors, list them with alternation:
 
 ```gherkin
-Then JavaScript errors should not match "^(?!(Failed to load Sentry beacon|Cannot load Google Tag Manager)).*"
+Then JavaScript errors should not match "^(?!(Failed to load error-tracking beacon|Cannot load tag manager)).*"
 ```
 
 If an error should be allowed everywhere, not just in one scenario, promote it out of the feature file and into `WEBSHIP_JS_ERROR_IGNORE` -- the suite-wide regex filter. Matching entries are dropped before `there should be no JavaScript errors` and the automatic mode check evaluate the list, so the noise stops failing scenarios everywhere at once. (The raw list still keeps them, which is why `print JavaScript errors` continues to show them -- diagnostics stay unfiltered on purpose.) Scenario-level lookaheads are for local exceptions; the env var is for suite policy.
 
-**At scale:** treat the ignore list like a dependency: versioned, commented, reviewed. One shared `WEBSHIP_JS_ERROR_IGNORE` value in the CI farm config, with each fragment annotated by ticket ("Sentry beacon -- runners are offline, INFRA-204"), means a new project inherits years of accumulated judgment on day one instead of rediscovering each noise source the hard way.
+**At scale:** treat the ignore list like a dependency: versioned, commented, reviewed. One shared `WEBSHIP_JS_ERROR_IGNORE` value in the CI farm config, with each fragment annotated by ticket ("error-tracking beacon -- runners are offline, INFRA-204"), means a new project inherits years of accumulated judgment on day one instead of rediscovering each noise source the hard way.
 
 ---
 
@@ -24894,7 +24862,7 @@ Then('the first JavaScript error should match {string}', function(pattern) {
 
 The listeners push entries the instant events fire, so `this._jsErrors[0]` is chronologically first across both channels -- uncaught exceptions and console output interleave in true order. Keep the `print` step in the scenario while the page is still under investigation; swap it for the custom assertion once you know which root-cause pattern to pin.
 
-One subtlety worth knowing: the built-in assertion steps set a flag (`this._jsErrorsAsserted = true`) that tells the automatic end-of-scenario check "already handled, stand down." A custom step does not set it -- so under `WEBSHIP_JS_ERROR_MODE=fail`, a scenario that deliberately triggers an error would pass your assertion and then fail the automatic check anyway. If the recorded errors are expected, set the flag inside your step.
+One subtlety worth knowing: the built-in assertion steps tell the automatic end-of-scenario check "already handled, stand down" -- the pattern step sets `this._jsErrorsAsserted = true`, and the two `no JavaScript ...` steps mark the kind of entry they read as handled. A custom step does neither -- so under `WEBSHIP_JS_ERROR_MODE=fail`, a scenario that deliberately triggers an error would pass your assertion and then fail the automatic check anyway. If the recorded errors are expected, set the flag inside your step.
 
 ---
 
@@ -24966,7 +24934,7 @@ Most teams settle on a four-line health block at the end of every scenario:
   And the page should have no critical accessibility violations
 ```
 
-Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations).
+Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations). Three of the lines are built in; `there should be no broken images` is a short custom step of your own (Chapter 17) that fails when any loaded `img` on the page has a `naturalWidth` of 0.
 
 Add the block to a `Background:` if you want it on every scenario in a file. Add it to a global `After` hook if you want it everywhere. The cost is small. The value is enormous on the day a deploy breaks something subtle.
 
@@ -24981,7 +24949,7 @@ The JavaScript-errors family and the friendly-error pipeline are the two feature
 
 ---
 
-A test suite that doesn't run on every commit is a museum piece. The whole point of automated testing is to run automatically, in the background, on a machine that is always paying attention even when humans are not. Webship-js 2.0 ships ready-to-use CI configuration for **thirteen** providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, and Bamboo. This chapter covers all thirteen, plus six more environments teams keep asking about (TeamCity, Woodpecker, Forgejo, Harness, Octopus, Codeship) where the same pattern ports in minutes.
+A test suite that doesn't run on every commit is a museum piece. The whole point of automated testing is to run automatically, in the background, on a machine that is always paying attention even when humans are not. Webship-js 2.0 ships ready-to-use CI configuration for **fifteen** providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, Bamboo, TeamCity, and Harness. This chapter covers all fifteen, plus four more environments teams keep asking about (Woodpecker, Forgejo, Octopus, Codeship) where the same pattern ports in minutes.
 
 This chapter is a recipe per provider. Each recipe shows: the moment you reach for it, the config file, the badge, the smallest possible setup, how the pieces fit, and the gotchas. Pick the one you actually use; skim the rest anyway -- the day your company migrates providers, the skim pays for itself.
 
@@ -24993,7 +24961,7 @@ This chapter is a recipe per provider. Each recipe shows: the moment you reach f
 
 Every shipped config follows the same shape:
 
-1. Install Node 20 (webship-js requires Node >= 20)
+1. Install Node 24 (webship-js requires Node >= 24)
 2. Install Playwright + Chromium with system deps
 3. Background the app under test (the shipped examples run a fixture server on port 8080 -- the default `launchUrl` of `http://localhost:8080`)
 4. Run `npm test`
@@ -25018,17 +24986,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm start &
       - run: sleep 3 && npm test
         env:
           FORCE_COLOR: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cucumber-report
@@ -25040,9 +25008,9 @@ jobs:
 [![Tests](https://github.com/USER/REPO/actions/workflows/github-actions.yml/badge.svg)](https://github.com/USER/REPO/actions)
 ```
 
-**How It Works:** Each `- run:` line gets its own shell, but background processes survive between steps inside the same job -- that is why `npm start &` in one step is still alive when `sleep 3 && npm test` runs in the next. `actions/setup-node@v4` pins Node 20 regardless of what the runner image happens to ship. `FORCE_COLOR: 1` makes cucumber-js emit ANSI colours into the log so failures are scannable. The artifact step uses `if: always()` because the report matters most when the job fails -- artifacts are kept 90 days by default, tunable per step with `retention-days`.
+**How It Works:** Each `- run:` line gets its own shell, but background processes survive between steps inside the same job -- that is why `npm start &` in one step is still alive when `sleep 3 && npm test` runs in the next. `actions/setup-node@v7` pins Node 24 regardless of what the runner image happens to ship. `FORCE_COLOR: 1` makes cucumber-js emit ANSI colours into the log so failures are scannable. The artifact step uses `if: always()` because the report matters most when the job fails -- artifacts are kept 90 days by default, tunable per step with `retention-days`.
 
-**Gotcha:** Earlier `@v3` action versions emit Node-20 deprecation warnings. Bump to `@v4` to silence them. And remember `ubuntu-latest` is a moving target -- it re-points to a newer OS image every couple of years, and the system libraries move with it. `--with-deps` is what carries Playwright through those migrations without you noticing.
+**Gotcha:** Older action majors run on a Node runtime GitHub has deprecated and emit deprecation warnings. Keep them on the current major -- `@v7` in the shipped workflow. And remember `ubuntu-latest` is a moving target -- it re-points to a newer OS image every couple of years, and the system libraries move with it. `--with-deps` is what carries Playwright through those migrations without you noticing.
 
 **At scale:** Push every difference into `env:`, not into the YAML. A matrix over `BROWSER: [chromium, firefox, webkit]` triples coverage without a second workflow file, and `LAUNCH_URL` per environment lets the same workflow test staging on PRs and run production smoke checks after deploy. When you own dozens of repos, promote this file to an org-level reusable workflow (`workflow_call`) -- one fix to the template updates forty pipelines, instead of forty near-identical PRs.
 
@@ -25055,7 +25023,7 @@ jobs:
 **File:** `.gitlab-ci.yml`. 400 compute-minutes/month on shared runners; unlimited on self-hosted. Strong for organisations already on GitLab.
 
 ```yaml
-image: node:20
+image: node:24
 stages: [test]
 test:
   stage: test
@@ -25078,11 +25046,11 @@ test:
 [![pipeline](https://gitlab.com/USER/REPO/badges/main/pipeline.svg)](https://gitlab.com/USER/REPO/-/pipelines)
 ```
 
-**How It Works:** `image: node:20` runs the entire job inside a Node container, so `before_script` installs dependencies and the Chromium binary into that container fresh on every run. The `script` block shares one shell, which is why a plain `npm start &` survives until `npm test` finishes. `artifacts: when: always` uploads `tests/reports/` on success and failure alike -- and on gitlab.com, artifacts expire after 30 days by default, so set `expire_in` explicitly when your audit window is longer than your CI's memory.
+**How It Works:** `image: node:24` runs the entire job inside a Node container, so `before_script` installs dependencies and the Chromium binary into that container fresh on every run. The `script` block shares one shell, which is why a plain `npm start &` survives until `npm test` finishes. `artifacts: when: always` uploads `tests/reports/` on success and failure alike -- and on gitlab.com, artifacts expire after 30 days by default, so set `expire_in` explicitly when your audit window is longer than your CI's memory.
 
 **Gotcha:** Shared runners on GitLab.com are slower than GitHub's. For heavy suites, register a runner on your own hardware.
 
-**At scale:** `node:20` is a floating tag -- a routine image rebuild can move one project to a new Node minor overnight while its sibling projects stay behind, and suddenly "identical" suites disagree. Pin the image (`node:20.20` or a digest) and let `package-lock.json` pin Playwright, so every project tests on the same browser build. Then move this whole job into a CI template repository and `include:` it from each project's `.gitlab-ci.yml`: the env vars carry the per-project differences, and a fleet-wide change is one commit in one repo.
+**At scale:** `node:24` is a floating tag -- a routine image rebuild can move one project to a new Node minor overnight while its sibling projects stay behind, and suddenly "identical" suites disagree. Pin the image (an exact `node:24.x.y` tag or a digest) and let `package-lock.json` pin Playwright, so every project tests on the same browser build. Then move this whole job into a CI template repository and `include:` it from each project's `.gitlab-ci.yml`: the env vars carry the per-project differences, and a fleet-wide change is one commit in one repo.
 
 ---
 
@@ -25093,7 +25061,7 @@ test:
 **File:** `bitbucket-pipelines.yml`. Free for small teams; 50 build-minutes/month on the free tier. Strong for Atlassian shops.
 
 ```yaml
-image: node:20
+image: node:24
 pipelines:
   default:
     - step:
@@ -25124,14 +25092,14 @@ pipelines:
 
 **Problem:** Your suite takes long enough on slow shared runners that the team has stopped waiting for it -- they merge first and check the result later, which quietly defeats the entire point of CI. CircleCI's fast container start and generous free tier are the draw; a config that doesn't fight its execution model is the price of admission.
 
-**File:** `.circleci/config.yml`. 6,000 build-minutes/month free. The shipped config uses `cimg/node:20.20` -- the lightweight image dropped `apt upgrade` and unused tools for faster start.
+**File:** `.circleci/config.yml`. 6,000 build-minutes/month free. The shipped config uses `cimg/node:24` -- the lightweight image dropped `apt upgrade` and unused tools for faster start.
 
 ```yaml
 version: 2.1
 jobs:
   test:
     docker:
-      - image: cimg/node:20.20
+      - image: cimg/node:24
     steps:
       - checkout
       - run: npm install
@@ -25152,11 +25120,11 @@ workflows:
 [![CircleCI](https://circleci.com/gh/USER/REPO.svg?style=shield)](https://circleci.com/gh/USER/REPO)
 ```
 
-**How It Works:** CircleCI runs every `run` step in its own shell and does not let stray processes drift across steps -- that is why the fixture server uses CircleCI's native `background: true` instead of a bare `&`, which would die with its step's shell. The `cimg/node:20.20` image is pinned to an exact Node minor, which is the quiet hero of this config: the runtime cannot drift under you between Tuesday and Thursday. `store_artifacts` exposes `tests/reports` in the job UI, retained for 30 days.
+**How It Works:** CircleCI runs every `run` step in its own shell and does not let stray processes drift across steps -- that is why the fixture server uses CircleCI's native `background: true` instead of a bare `&`, which would die with its step's shell. The `cimg/node:24` image is pinned to one Node major, which is the quiet hero of this config: the runtime cannot jump to a new major under you between Tuesday and Thursday. `store_artifacts` exposes `tests/reports` in the job UI, retained for 30 days.
 
 **Gotcha:** The `cimg/node` image includes browsers system deps -- no `--with-deps` needed. The shipped config still passes the flag for safety on custom images.
 
-**At scale:** That pinned image tag is the policy worth copying to every provider you run: pin the image, pin Playwright (1.58 in webship-js 2.0), and upgrade both deliberately, on your schedule, across all projects in one coordinated wave. Unpinned images are how "nothing changed but three suites started flaking" arrives at 2 a.m. -- a fresh browser build alters a focus or scroll behaviour, and the diff you are hunting for does not exist in any of your repos.
+**At scale:** That pinned image tag is the policy worth copying to every provider you run: pin the image, pin Playwright (webship-js 2.0 asks for `^1.58.2`), and upgrade both deliberately, on your schedule, across all projects in one coordinated wave. Unpinned images are how "nothing changed but three suites started flaking" arrives at 2 a.m. -- a fresh browser build alters a focus or scroll behaviour, and the diff you are hunting for does not exist in any of your repos.
 
 ---
 
@@ -25168,7 +25136,7 @@ workflows:
 
 ```yaml
 language: node_js
-node_js: [20]
+node_js: [24]
 addons:
   chrome: stable
 script:
@@ -25183,7 +25151,7 @@ script:
 [![Build Status](https://app.travis-ci.com/USER/REPO.svg?branch=main)](https://app.travis-ci.com/USER/REPO)
 ```
 
-**How It Works:** `language: node_js` provisions the Node 20 toolchain before your scripts run. The `addons: chrome: stable` line predates Playwright bundling its own browsers and is harmless but redundant -- `npx playwright install --with-deps chromium` is what actually provides the browser the tests drive. All `script` lines share one shell, so the standard background-server pattern works unchanged.
+**How It Works:** `language: node_js` provisions the Node 24 toolchain before your scripts run. The `addons: chrome: stable` line predates Playwright bundling its own browsers and is harmless but redundant -- `npx playwright install --with-deps chromium` is what actually provides the browser the tests drive. All `script` lines share one shell, so the standard background-server pattern works unchanged.
 
 **Gotcha:** Travis's free tier was discontinued for open source in 2021. Most projects migrate off. The shipped config exists for legacy reasons; new projects should pick GitHub Actions. If you maintain a portfolio, treat every `.travis.yml` you find as a migration ticket waiting to be filed, not a system to extend.
 
@@ -25198,7 +25166,7 @@ script:
 ```groovy
 pipeline {
   agent any
-  tools { nodejs '20' }
+  tools { nodejs '24' }
   stages {
     stage('Install') { steps { sh 'npm install' } }
     stage('Browsers') { steps { sh 'npx playwright install --with-deps chromium' } }
@@ -25219,9 +25187,9 @@ pipeline {
 
 **Badge:** Jenkins doesn't expose a public badge by default. Install the Jenkins Build Status plugin and point a shields.io endpoint at it.
 
-**How It Works:** Each `sh` step runs in its own shell on the agent. The declarative `post { always { archiveArtifacts ... } }` block is Jenkins' answer to `if: always()` -- the report is attached to the build page whether the suite passed or not, and retention follows the job's build-discarder policy, which (unlike SaaS providers) you control completely. `tools { nodejs '20' }` resolves Node from a Global Tool Configuration entry at runtime, so agents don't need Node baked into their images.
+**How It Works:** Each `sh` step runs in its own shell on the agent. The declarative `post { always { archiveArtifacts ... } }` block is Jenkins' answer to `if: always()` -- the report is attached to the build page whether the suite passed or not, and retention follows the job's build-discarder policy, which (unlike SaaS providers) you control completely. `tools { nodejs '24' }` resolves Node from a Global Tool Configuration entry at runtime, so agents don't need Node baked into their images.
 
-**Gotcha:** Jenkins agents need Node 20 installed (via NodeJS plugin). The `tools { nodejs '20' }` block references a Global Tool configuration -- set it up in `Manage Jenkins → Global Tool Configuration`. One more Jenkins-specific trap: a bare `sh 'npm start &'` can leave the step waiting on the open log pipe, or get the server reaped by Jenkins' process cleanup. If the Test stage hangs or hits connection-refused, launch the server with `nohup`, redirect its output, and set `JENKINS_NODE_COOKIE=dontKillMe` on it.
+**Gotcha:** Jenkins agents need Node 24 installed (via NodeJS plugin). The `tools { nodejs '24' }` block references a Global Tool configuration -- set it up in `Manage Jenkins → Global Tool Configuration`. One more Jenkins-specific trap: a bare `sh 'npm start &'` can leave the step waiting on the open log pipe, or get the server reaped by Jenkins' process cleanup. If the Test stage hangs or hits connection-refused, launch the server with `nohup`, redirect its output, and set `JENKINS_NODE_COOKIE=dontKillMe` on it.
 
 **At scale:** Forty projects means forty Jenkinsfiles drifting apart unless you stop it early. Put this pipeline in a Jenkins Shared Library, reduce each repo to a one-line `webshipPipeline()` call, and pass the per-project differences -- `LAUNCH_URL`, the tag expression to run -- as parameters. Agent hygiene is the other half: label the agents that have browser system libraries and pin webship jobs to that label, or `--with-deps` will fail on the one agent in the pool that's missing a package, and it will always be the 3 a.m. run that lands there.
 
@@ -25239,7 +25207,7 @@ pool:
   vmImage: 'ubuntu-latest'
 steps:
 - task: NodeTool@0
-  inputs: { versionSpec: '20.x' }
+  inputs: { versionSpec: '24.x' }
 - script: npm install
 - script: npx playwright install --with-deps chromium
 - script: npm start &
@@ -25257,7 +25225,7 @@ steps:
 [![Build](https://dev.azure.com/ORG/PROJECT/_apis/build/status/REPO)](https://dev.azure.com/ORG/PROJECT/_build)
 ```
 
-**How It Works:** `NodeTool@0` resolves Node 20.x at runtime, so the suite is not hostage to whatever the `ubuntu-latest` image happens to carry this quarter. Each `- script:` step gets its own shell, but they all run on the same hosted agent, so the backgrounded fixture server from one step is still listening when the next step runs the tests -- the same model as GitHub Actions. `PublishPipelineArtifact@1` with `condition: always()` is the piece teams forget: without it, a red run uploads nothing, and a red run is precisely when you need `tests/reports/` the most.
+**How It Works:** `NodeTool@0` resolves Node 24.x at runtime, so the suite is not hostage to whatever the `ubuntu-latest` image happens to carry this quarter. Each `- script:` step gets its own shell, but they all run on the same hosted agent, so the backgrounded fixture server from one step is still listening when the next step runs the tests -- the same model as GitHub Actions. `PublishPipelineArtifact@1` with `condition: always()` is the piece teams forget: without it, a red run uploads nothing, and a red run is precisely when you need `tests/reports/` the most.
 
 **Gotcha:** First-time setup requires creating an Azure DevOps organisation. The free parallel job request takes 2-3 business days to be approved by Microsoft.
 
@@ -25275,7 +25243,7 @@ steps:
 version: 0.2
 phases:
   install:
-    runtime-versions: { nodejs: 20 }
+    runtime-versions: { nodejs: 24 }
     commands:
       - npm install
       - npx playwright install --with-deps chromium
@@ -25289,7 +25257,7 @@ artifacts:
 
 **Badge:** AWS CodeBuild does not ship native badges. Wire a CloudWatch alarm to an SNS topic and surface via a shields.io endpoint or a custom dashboard.
 
-**How It Works:** `runtime-versions: nodejs: 20` in the install phase selects the managed Node runtime -- no setup task, no curl-pipe-bash. Each command in a buildspec gets a fresh shell, but every command shares the same build container, so the backgrounded `npm start` keeps serving while `sleep 3 && npm test` runs as the next command. The `artifacts` block hands `tests/reports/**/*` to the S3 bucket configured on the CodeBuild project -- which means report retention is not a CI setting here at all, it is whatever lifecycle policy you put on that bucket. For VPC-internal staging, attach the project to the VPC and point `LAUNCH_URL` at the internal hostname; the suite neither knows nor cares that no public route exists.
+**How It Works:** `runtime-versions: nodejs: 24` in the install phase selects the managed Node runtime -- no setup task, no curl-pipe-bash. Each command in a buildspec gets a fresh shell, but every command shares the same build container, so the backgrounded `npm start` keeps serving while `sleep 3 && npm test` runs as the next command. The `artifacts` block hands `tests/reports/**/*` to the S3 bucket configured on the CodeBuild project -- which means report retention is not a CI setting here at all, it is whatever lifecycle policy you put on that bucket. For VPC-internal staging, attach the project to the VPC and point `LAUNCH_URL` at the internal hostname; the suite neither knows nor cares that no public route exists.
 
 **Gotcha:** CodeBuild has no built-in scheduler. Trigger from EventBridge (cron) or from a webhook on your source provider (CodeCommit, GitHub, Bitbucket).
 
@@ -25305,7 +25273,7 @@ artifacts:
 
 ```yaml
 steps:
-- name: 'node:20'
+- name: 'node:24'
   entrypoint: 'bash'
   args:
     - '-c'
@@ -25323,7 +25291,7 @@ artifacts:
 
 **Badge:** Not native. Use a shields.io endpoint that queries Cloud Build's REST API.
 
-**How It Works:** The whole job is one step running the `node:20` container with a `bash` entrypoint, and the `|` block hands bash a single multi-line script -- one shell, so `npm start &` survives until `npm test` exits, no provider-specific background mechanism needed. The `artifacts.objects` block copies `tests/reports/**` straight into a GCS bucket, which (like CodeBuild's S3 pattern) moves retention out of the CI tool and into a bucket lifecycle rule you control. Pin the image to a digest rather than the floating `node:20` tag when you need build-to-build reproducibility.
+**How It Works:** The whole job is one step running the `node:24` container with a `bash` entrypoint, and the `|` block hands bash a single multi-line script -- one shell, so `npm start &` survives until `npm test` exits, no provider-specific background mechanism needed. The `artifacts.objects` block copies `tests/reports/**` straight into a GCS bucket, which (like CodeBuild's S3 pattern) moves retention out of the CI tool and into a bucket lifecycle rule you control. Pin the image to a digest rather than the floating `node:24` tag when you need build-to-build reproducibility.
 
 **Gotcha:** Cloud Build's default machine type is small. For Playwright-heavy suites, set `options.machineType: 'E2_HIGHCPU_8'`.
 
@@ -25364,7 +25332,7 @@ project {
 
 **Badge:** TeamCity exposes a status URL but no SVG. Wrap via shields.io endpoint.
 
-**How It Works:** The Kotlin DSL is configuration-as-code in the literal sense -- the build definition lives in the repo, so a change to how tests run is a reviewable diff instead of a click someone made in the admin UI last spring. `scriptContent` is one script in one shell, which is why the plain `npm start &` background pattern works unmodified. `artifactRules = "tests/reports => cucumber-report"` publishes the report directory under a stable artifact name; retention follows the server's clean-up rules, which on-prem means *your* rules. The build agent must have Node 20 available -- TeamCity will not provision it for you the way `setup-node` does.
+**How It Works:** The Kotlin DSL is configuration-as-code in the literal sense -- the build definition lives in the repo, so a change to how tests run is a reviewable diff instead of a click someone made in the admin UI last spring. `scriptContent` is one script in one shell, which is why the plain `npm start &` background pattern works unmodified. `artifactRules = "tests/reports => cucumber-report"` publishes the report directory under a stable artifact name; retention follows the server's clean-up rules, which on-prem means *your* rules. The build agent must have Node 24 available -- TeamCity will not provision it for you the way `setup-node` does.
 
 **Gotcha:** The Kotlin DSL needs the TeamCity server to be on a recent version (2019.2+). Older on-prem instances may need the XML format instead.
 
@@ -25424,7 +25392,7 @@ type: docker
 name: webship-js
 steps:
 - name: test
-  image: node:20
+  image: node:24
   commands:
   - npm install
   - npx playwright install --with-deps chromium
@@ -25434,11 +25402,11 @@ steps:
 
 **Badge:** Use a shields.io endpoint pointed at the Drone server's status API.
 
-**How It Works:** `type: docker` means every step is a container; the `test` step pulls `node:20`, runs all four commands in one shell inside it, and throws the container away. That is the cleanest isolation model in this chapter -- nothing persists between runs except what you cache deliberately -- and it is also why the background-server pattern works: server and tests share one container, one shell, one lifetime.
+**How It Works:** `type: docker` means every step is a container; the `test` step pulls `node:24`, runs all four commands in one shell inside it, and throws the container away. That is the cleanest isolation model in this chapter -- nothing persists between runs except what you cache deliberately -- and it is also why the background-server pattern works: server and tests share one container, one shell, one lifetime.
 
 **Gotcha:** Drone has been quiet on releases since the Harness acquisition. Many users have moved to Woodpecker (a Drone fork; see next recipe). The same `.drone.yml` works in both.
 
-**At scale:** self-hosting puts you on the other side of the image-supply problem. Forty repos each pulling `node:20` from Docker Hub on every run will meet the rate limiter at the worst possible hour -- mirror the image in an internal registry and pin it by digest, so every project tests on the byte-identical runtime and the 2 a.m. run cannot be broken by an upstream rebuild. The portability is the other payoff: the same `.drone.yml` runs under Woodpecker verbatim, so the migration path off a stagnating server is a DNS change, not a rewrite.
+**At scale:** self-hosting puts you on the other side of the image-supply problem. Forty repos each pulling `node:24` from Docker Hub on every run will meet the rate limiter at the worst possible hour -- mirror the image in an internal registry and pin it by digest, so every project tests on the byte-identical runtime and the 2 a.m. run cannot be broken by an upstream rebuild. The portability is the other payoff: the same `.drone.yml` runs under Woodpecker verbatim, so the migration path off a stagnating server is a DNS change, not a rewrite.
 
 ---
 
@@ -25454,7 +25422,7 @@ when:
   branch: [main]
 steps:
   test:
-    image: node:20
+    image: node:24
     commands:
       - npm install
       - npx playwright install --with-deps chromium
@@ -25487,7 +25455,7 @@ jobs:
   test:
     runs-on: docker
     container:
-      image: node:20
+      image: node:24
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
       - run: npm install && npx playwright install --with-deps chromium
@@ -25500,7 +25468,7 @@ jobs:
 [![status](https://FORGEJO_HOST/USER/REPO/actions/workflows/main.yml/badge.svg)](https://FORGEJO_HOST/USER/REPO/actions)
 ```
 
-**How It Works:** The Forgejo runner speaks the GitHub Actions protocol, so the workflow syntax -- jobs, steps, `uses:`, `run:` -- carries over unmodified. Two deliberate differences in the file above: `runs-on: docker` with an explicit `container.image: node:20` replaces GitHub's hosted `ubuntu-latest` (you own the runner, so you own the image), and the checkout action is pinned to its full `code.forgejo.org` URL so the runner never silently reaches out to a registry you did not choose. Everything below the YAML -- the install, the backgrounded server, `npm test`, the report -- is byte-for-byte the GitHub Actions recipe.
+**How It Works:** The Forgejo runner speaks the GitHub Actions protocol, so the workflow syntax -- jobs, steps, `uses:`, `run:` -- carries over unmodified. Two deliberate differences in the file above: `runs-on: docker` with an explicit `container.image: node:24` replaces GitHub's hosted `ubuntu-latest` (you own the runner, so you own the image), and the checkout action is pinned to its full `code.forgejo.org` URL so the runner never silently reaches out to a registry you did not choose. Everything below the YAML -- the install, the backgrounded server, `npm test`, the report -- is byte-for-byte the GitHub Actions recipe.
 
 **Gotcha:** Forgejo's action runner uses the same protocol as GitHub but pulls action images from `code.forgejo.org` by default. Pin actions explicitly if you mix runners.
 
@@ -25528,7 +25496,7 @@ pipeline:
               name: Test
               spec:
                 connectorRef: docker-hub
-                image: node:20
+                image: node:24
                 command: |-
                   npm install
                   npx playwright install --with-deps chromium
@@ -25538,7 +25506,7 @@ pipeline:
 
 **Badge:** Harness offers status badges via its API; configure a public dashboard or embed via shields.io.
 
-**How It Works:** The nesting is deep -- pipeline, stage, execution, step -- but the working core is one `Run` step: pull `node:20` through the `connectorRef` (Harness's named credential for Docker Hub), run the familiar four commands in one shell. The `command: |-` block is the same single-shell pattern as Cloud Build, so the backgrounded server needs no special handling. The execution itself happens on a *delegate* -- an agent you run in your own cluster or VM -- which is why the suite can reach internal staging URLs the SaaS control plane never sees.
+**How It Works:** The nesting is deep -- pipeline, stage, execution, step -- but the working core is one `Run` step: pull `node:24` through the `connectorRef` (Harness's named credential for Docker Hub), run the familiar four commands in one shell. The `command: |-` block is the same single-shell pattern as Cloud Build, so the backgrounded server needs no special handling. The execution itself happens on a *delegate* -- an agent you run in your own cluster or VM -- which is why the suite can reach internal staging URLs the SaaS control plane never sees.
 
 **Gotcha:** Harness pipelines bind tightly to its delegate model -- you'll need a delegate running in the cluster or VM that executes the build.
 
@@ -25576,7 +25544,7 @@ stages:
 
 **Badge:** Bamboo exposes a JSON status endpoint -- wire to shields.io.
 
-**How It Works:** Bamboo Specs is Bamboo's configuration-as-code: the YAML maps to a project (`WS`), a plan (`TEST`), and a script task whose multi-line block runs in one shell -- background-server pattern intact. The `artifacts` entry publishes `tests/reports` with pattern `'**'` so the whole report directory (HTML, JSON, screenshots) attaches to each build result; retention follows the plan's expiry settings, which on Data Center are yours to set as generously as the audit window demands. As with TeamCity and Jenkins, the agent must already have Node 20 -- provision it in the agent image, not in the plan.
+**How It Works:** Bamboo Specs is Bamboo's configuration-as-code: the YAML maps to a project (`WS`), a plan (`TEST`), and a script task whose multi-line block runs in one shell -- background-server pattern intact. The `artifacts` entry publishes `tests/reports` with pattern `'**'` so the whole report directory (HTML, JSON, screenshots) attaches to each build result; retention follows the plan's expiry settings, which on Data Center are yours to set as generously as the audit window demands. As with TeamCity and Jenkins, the agent must already have Node 24 -- provision it in the agent image, not in the plan.
 
 **Gotcha:** Atlassian deprecated Bamboo Cloud years ago. Only the Data Center / Server editions remain. Any new project should consider Bitbucket Pipelines instead, which is the modern Atlassian CI offering.
 
@@ -25594,14 +25562,14 @@ stages: [prepare, test]
 steps:
   install:
     title: Install dependencies
-    image: node:20
+    image: node:24
     stage: prepare
     commands:
       - npm install
       - npx playwright install --with-deps chromium
   test:
     title: Run tests
-    image: node:20
+    image: node:24
     stage: test
     commands:
       - npm start &
@@ -25610,7 +25578,7 @@ steps:
 
 **Badge:** Native badge support via project settings.
 
-**How It Works:** Every step is a container, but -- unlike Drone, where each step's container is disposable and isolated -- Codefresh mounts one shared volume across all steps in the pipeline. That is the trick that makes this two-step layout work: the `install` step's `node_modules` and browser download are still on disk when the `test` step starts in a fresh `node:20` container. Within the `test` step, both commands share a shell, so the backgrounded fixture server lives exactly as long as the tests need it.
+**How It Works:** Every step is a container, but -- unlike Drone, where each step's container is disposable and isolated -- Codefresh mounts one shared volume across all steps in the pipeline. That is the trick that makes this two-step layout work: the `install` step's `node_modules` and browser download are still on disk when the `test` step starts in a fresh `node:24` container. Within the `test` step, both commands share a shell, so the backgrounded fixture server lives exactly as long as the tests need it.
 
 **Gotcha:** Codefresh's free tier removed unlimited builds in 2023 -- check current pricing for non-OSS use.
 
@@ -25691,10 +25659,10 @@ The shipped configs already handle all six. If you adapt them for a provider not
 Every provider config above uploads `tests/reports/` as a build artefact. Inside that directory you'll find:
 
 - `cucumber_report.html` -- human-readable report with embedded screenshots
-- `cucumber_report.pdf` -- print-friendly version
+- `cucumber_report.pdf` -- print-friendly version (when the report is generated with `--format pdf` or `all`)
 - `cucumber_report.json` -- machine-readable (parse for dashboards)
-- `screenshots/` -- failure screenshots
-- `videos/` -- (if recording enabled)
+
+Failure screenshots and videos land beside it, not inside it: `./screenshots` and `./videos` at the project root by default (`WEBSHIP_SCREENSHOT_DIR`, `WEBSHIP_VIDEO_DIR`), so add both to the artefact paths.
 
 Point your post-CI tools at the JSON file. Push the HTML to S3, GCS, or a static-hosting service for browser-friendly access. The report is the most valuable artefact your suite produces -- preserve it.
 
@@ -25702,7 +25670,7 @@ One more habit that pays off across a portfolio: stamp the report with run metad
 
 ---
 
-CI/CD is the bridge between writing tests and trusting them. With thirteen ready-to-use configs shipped in the repo and six more environments mapped in this chapter, the bridge is already built. Pick the one that matches the runners you have, push, and watch the green.
+CI/CD is the bridge between writing tests and trusting them. With fifteen ready-to-use configs shipped in the repo and four more environments mapped in this chapter, the bridge is already built. Pick the one that matches the runners you have, push, and watch the green.
 
 
 ---
@@ -25727,17 +25695,17 @@ Webship-js wraps this with an environment-variable control surface and a handful
 
 - `WEBSHIP_VIDEO` -- `off` (the default), `on` (record every scenario), `on-failure` (record everything, then keep only the runs that failed), or `tag` (record only `@video`-tagged scenarios). One variable, four shapes, set per environment instead of edited per project.
 - `WEBSHIP_VIDEO_DIR` -- where files land; defaults to `./videos`. The directory is created if it does not exist.
-- Recording size defaults to 1280x720. Files are named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- timestamp, source feature, scenario name, and pass/fail status, all readable from a directory listing without opening a single file. That status token in the filename is the difference between scanning a folder and watching twenty videos to find the one failure.
+- Recording size defaults to 1280x720 (`WEBSHIP_VIDEO_SIZE`, such as `800x600`, changes it). Files are named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- timestamp, source feature, scenario name, and pass/fail status, all readable from a directory listing without opening a single file. That status token in the filename is the difference between scanning a folder and watching twenty videos to find the one failure.
 
 Two tags override the global mode per scenario, no code required: `@video` forces recording on even when the mode is `off`, and `@no-video` suppresses it even when the mode is `on`. And the steps you will use most:
 
 - `Given I start video recording` -- creates a recording-enabled context if one isn't already active
 - `When I stop video recording` -- finalises the current recording and flushes the `.webm` to disk
-- `When I save the current video as "name"` -- moves the finished recording to a chosen filename
+- `When I save the current video as "name"` -- reserves a chosen filename for the recording in progress
 
 A fresh context is created per scenario by default, so videos are naturally per-scenario -- one scenario, one file, no bleed between tests.
 
-Now the warning, because it bites everyone exactly once and then they remember it forever. Since recording is fixed at context creation, the mid-scenario `start`/`stop` steps cannot flip a switch on a live context. They tear the current context down and build a new one. **Page state is lost the moment you call them**: your logged-in session, the cookies in `context.cookies()`, localStorage, the current URL, the DOM you just settled. If you `start video recording` after logging in, the new context is logged out and sitting on a blank page. The rule that follows from this is simple -- make `Given I start video recording` the *first* step of the scenario, before any navigation or authentication, or set `WEBSHIP_VIDEO=on` and let the per-scenario context record from birth so you never call the mid-scenario steps at all. Everything that happened before the start step is gone, and no error will tell you so; you will just see a video that begins from a clean slate.
+Now the warning, because it bites everyone exactly once and then they remember it forever. Since recording is fixed at context creation, the mid-scenario `start`/`stop` steps cannot flip a switch on a live context. They tear the current context down and build a new one. The cookies, the localStorage and the viewport carry over to the new context, but **the page is lost the moment you call them**: the current URL, the DOM you just settled. If you `start video recording` after logging in, the new context keeps the session but sits on a blank page. The rule that follows from this is simple -- make `Given I start video recording` the *first* step of the scenario, before any navigation or authentication, or set `WEBSHIP_VIDEO=on` and let the per-scenario context record from birth so you never call the mid-scenario steps at all. The page you were on before the start step is gone, and no error will tell you so; you will just see a video that begins from a blank page.
 
 ---
 
@@ -25755,7 +25723,7 @@ Feature: Documentation reel
     Given I start video recording
     And I am on "/"
     When I click "Book now"
-    And I fill in "name" with "Sara"
+    And I fill in "name" with "Jane Doe"
     And I fill in "dates" with "2026-06-01 to 2026-06-05"
     And I press "Search"
     And I click "Reserve" in the "Sunset Suite" row
@@ -25766,7 +25734,7 @@ Feature: Documentation reel
 
 ### How It Works
 
-`Given I start video recording` is the first step on purpose. It builds a recording-enabled context, and because it is first, there is no page state to lose -- nothing has logged in, nothing has navigated yet. From there the scenario runs as any other: `And I am on "/"` settles the page, the form fills resolve labels first, and `Then ".confirmation-number" should be visible within 10 seconds` polls every 100ms up to the deadline rather than sleeping. `And I stop video recording` finalises the recording and flushes the `.webm` to disk. The file lands in `./videos` named by the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern, so a passing run produces something like `2026-06-12T14-30-00.documentation-reel.Booking-happy-path.passed.webm` -- you can read what it is, when it ran, and that it passed, all from the listing.
+`Given I start video recording` is the first step on purpose. It builds a recording-enabled context, and because it is first, there is no page to lose -- nothing has navigated yet. From there the scenario runs as any other: `And I am on "/"` settles the page, the form fills resolve labels first, and `Then ".confirmation-number" should be visible within 10 seconds` polls every 100ms up to the deadline rather than sleeping. `And I stop video recording` finalises the recording and flushes the `.webm` to disk. The file lands in `./videos` named by the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern, with the word `manual` where the status goes, because the scenario has not ended when the step stops the recording: something like `2026-06-12T14-30-00-000Z.documentation-reel.Booking_happy_path.manual.webm`. Leave the stop step out and the end of the scenario saves it with its result instead (`...passed.webm`) -- you can read what it is, when it ran, and that it passed, all from the listing.
 
 Here is the thing worth internalising: the recording follows the same waits the test follows. Because webship-js never inserts static sleeps -- every state-changing step ends with `smartSettle`, which waits for `window.__webshipAjaxCount` to hit zero and the DOM to go quiet for 250ms -- the video shows the app at rest at each step, not a stuttering blur of half-loaded pages. The reel is watchable precisely because the test is honest about waiting.
 
@@ -25779,7 +25747,7 @@ Here is the thing worth internalising: the recording follows the same waits the 
 ## Recipe 512: Recording With a Custom Name
 
 ### Problem
-A customer reports a checkout bug, you reproduce it, and you want to hand the engineer a video they can watch -- not a wall of text. The default `{datetime}...{scenario}.{status}` filename is great for a directory you scan, but when you are attaching one file to one Jira ticket, you want the ticket ID right there in the name so it never gets lost in a `videos/` folder full of timestamped runs.
+A customer reports a checkout bug, you reproduce it, and you want to hand the engineer a video they can watch -- not a wall of text. The default `{datetime}...{scenario}.{status}` filename is great for a directory you scan, but when you are attaching one file to one ticket, you want the ticket ID right there in the name so it never gets lost in a `videos/` folder full of timestamped runs.
 
 ### Solution
 
@@ -25787,17 +25755,18 @@ A customer reports a checkout bug, you reproduce it, and you want to hand the en
   Scenario: Repro for ticket BUG-1284
     Given I start video recording
     And I am on "/checkout"
-    When I click "Apply" without entering a coupon
+    # The coupon field stays empty on purpose.
+    When I click "Apply"
     And I save the current video as "BUG-1284-empty-coupon.webm"
 ```
 
 ### How It Works
 
-`When I save the current video as "name"` waits for the active recording to finalise, then moves the finished `.webm` to the filename you chose. It overrides the automatic `{datetime}.{feature_file}.{scenario}.{status}` pattern for this one file only -- every other recording in the directory keeps its default name and is left untouched. Drop the result into the bug-tracker ticket and the engineer has a perfect repro to work from.
+`When I save the current video as "name"` reserves the filename you chose for the active recording; the `.webm` is written under it when the scenario ends (or when `stop video recording` runs). It overrides the automatic `{datetime}.{feature_file}.{scenario}.{status}` pattern for this one file only -- every other recording in the directory keeps its default name and is left untouched. Drop the result into the bug-tracker ticket and the engineer has a perfect repro to work from.
 
-Mind the ordering, and remember the warning from the chapter opener: `Given I start video recording` is the first step here because it rebuilds the context. If you had logged in or navigated before it, that state would be discarded and the recording would start from a blank page. Start first, then navigate. The save step is the natural last step -- once you call it, the recording is closed and finalised.
+Mind the ordering, and remember the warning from the chapter opener: `Given I start video recording` is the first step here because it rebuilds the context. If you had navigated before it, that page would be discarded and the recording would start from a blank page. Start first, then navigate. The save step can come anywhere after the start; the recording goes on to the end of the scenario and is written under the reserved name then.
 
-**Pro Tip:** Parameterise the name. If your runner injects the ticket ID as an env var or a scenario tag, an After hook can build `${ticketId}-${status}.webm` automatically (the mechanics are in Recipe 518). Then anyone reproducing a bug just tags the scenario and the evidence files itself under the right ID.
+**Pro Tip:** Parameterise the name. If your runner injects the ticket ID as an env var, the video `filenamePattern` in `cucumber.js` can put it in every name automatically (the mechanics are in Recipe 518). Then anyone reproducing a bug just sets the variable and the evidence files itself under the right ID.
 
 ---
 
@@ -25807,31 +25776,19 @@ Mind the ordering, and remember the warning from the chapter opener: `Given I st
 Your nightly run has 500 scenarios. Recording every one produces 5GB of `.webm` per run, most of it footage of tests passing -- which nobody ever watches. But the one scenario that fails intermittently on the CI runner, the one you cannot reproduce on your laptop, is exactly the footage you would give a week of your life for. You want video for failures and nothing else.
 
 ### Solution
-The simplest path is the built-in mode -- set `WEBSHIP_VIDEO=on-failure` and webship-js records every scenario but keeps only the ones that fail, deleting the passing recordings for you. When you want control over the kept filename, do it explicitly with hooks:
+The simplest path is the built-in mode -- set `WEBSHIP_VIDEO=on-failure` and webship-js records every scenario but keeps only the ones that fail, deleting the passing recordings for you. When you want control over the kept filename, set the pattern in `worldParameters.video` of `cucumber.js`:
 
 ```js
-const { Before, After } = require('@cucumber/cucumber');
-const fs = require('fs');
-
-Before(async function(scenario) {
-  this.videoEnabled = true;
-  await this.startVideoRecording();
-});
-
-After(async function(scenario) {
-  const videoPath = await this.stopVideoRecording();
-  if (scenario.result.status === 'PASSED') {
-    fs.unlinkSync(videoPath);   // discard on success
-  } else {
-    const safe = scenario.pickle.name.replace(/[^a-z0-9]/gi, '_');
-    fs.renameSync(videoPath, `videos/FAIL_${safe}.webm`);
-  }
-});
+// cucumber.js -> worldParameters
+video: {
+  mode: 'on-failure',
+  filenamePattern: 'FAIL_{scenario}.{ext}',
+},
 ```
 
 ### How It Works
 
-`WEBSHIP_VIDEO=on-failure` is the mode to reach for first -- it records into the per-scenario context from birth (so no page state is ever lost) and, in its After hook, inspects `scenario.result.status` and unlinks the file on `PASSED`. The hook version above does the same dance manually, which is what you want when you need a custom name like `FAIL_<scenario>.webm` rather than the default pattern. Note the trade-off the env mode hides: recording everything and discarding the passes still pays the 5-10% wall-time cost on *every* scenario, because Playwright must record before it knows the outcome. You cannot record only failures without recording everything first -- there is no retroactive capture, as the chapter opener warned. The saving is in storage and signal, not in runtime.
+`WEBSHIP_VIDEO=on-failure` is the mode to reach for first -- it records into the per-scenario context from birth (so no page state is ever lost) and, in its After hook, inspects `scenario.result.status` and unlinks the file on `PASSED`. The `filenamePattern` above keeps the same mode and changes only the name -- `FAIL_<scenario>.webm` rather than the default pattern; the tokens are `{datetime}`, `{feature_file}`, `{feature}`, `{scenario}`, `{status}` and `{ext}`. Note the trade-off the env mode hides: recording everything and discarding the passes still pays the 5-10% wall-time cost on *every* scenario, because Playwright must record before it knows the outcome. You cannot record only failures without recording everything first -- there is no retroactive capture, as the chapter opener warned. The saving is in storage and signal, not in runtime.
 
 **At scale:** This is the single most valuable video setting for a team running many suites, so make it the default and stop thinking about it. Bake `WEBSHIP_VIDEO=on-failure` into the CI environment for the whole portfolio -- one variable in the platform config, not a code change in forty repos. Every project's nightly run then yields a `videos/` folder that contains only failures, which collapses triage from "watch everything" to "watch the three that broke." Wire that folder into the artefact upload with `if: always()` and a QA lead can open last night's failures for any project without re-running a thing. The cross-project win is uniformity: when every suite keeps failure videos under the same convention, your PMO dashboard can link straight to the evidence for a red build, and "is release X safe?" stops being a question of trust and becomes a folder someone can open.
 
@@ -25854,28 +25811,19 @@ The built-in way needs no code at all -- set `WEBSHIP_VIDEO=tag` and tag the sce
     ...
 ```
 
-If you want a different tag name or extra logic, write your own hook pair:
-
-```js
-Before({ tags: '@record' }, async function() {
-  await this.startVideoRecording();
-});
-
-After({ tags: '@record' }, async function() {
-  await this.stopVideoRecording();
-});
-```
+If you want a different tag name, the start step does the work: make it the first step of the scenario (or of the `Background:` of a feature whose scenarios all need it):
 
 ```gherkin
   @record
   Scenario: Reproduce ticket 1284
-    Given I am on "/checkout"
+    Given I start video recording
+    And I am on "/checkout"
     ...
 ```
 
 ### How It Works
 
-`WEBSHIP_VIDEO=tag` tells webship-js to build a recording-enabled context only for scenarios carrying `@video`, and to leave everything else on a plain context -- so untagged scenarios skip the overhead entirely. Because the decision is made when the context is created, the tagged scenario records from its first step with no page state lost; you do not call the mid-scenario start step, so the warning from the opener does not apply here. The custom `@record` hook above is the same idea wired by hand: Cucumber runs the `Before` only for scenarios matching the tag expression, so `startVideoRecording` fires before any of your steps. Two notes on the built-in tags worth keeping straight -- `@video` forces recording *on* even when the mode is `off`, and `@no-video` forces it *off* even when the mode is `on`. So `WEBSHIP_VIDEO=on` plus `@no-video` on three sensitive scenarios is the inverse pattern: record everything except the ones you opt out of.
+`WEBSHIP_VIDEO=tag` tells webship-js to build a recording-enabled context only for scenarios carrying `@video`, and to leave everything else on a plain context -- so untagged scenarios skip the overhead entirely. Because the decision is made when the context is created, the tagged scenario records from its first step with no page state lost; you do not call the mid-scenario start step, so the warning from the opener does not apply here. The `@record` variant above is the same idea wired by hand: the start step runs before any navigation, so nothing is lost; the tag is only a label for your own runs and reports. Two notes on the built-in tags worth keeping straight -- `@video` forces recording *on* even when the mode is `off`, and `@no-video` forces it *off* even when the mode is `on`. So `WEBSHIP_VIDEO=on` plus `@no-video` on three sensitive scenarios is the inverse pattern: record everything except the ones you opt out of.
 
 **At scale:** Tag conventions are how a multi-project team keeps video sane without per-project config. Agree on one vocabulary -- `@video` for "always record this", `@no-video` for "never record this, it is sensitive" -- and apply it identically across every suite. New hires learn it once and it reads the same in every repo. A product owner who cannot edit a hook file *can* add `@video` to the acceptance scenario they care about, which means the people writing the criteria control the evidence without filing a ticket to engineering. Run with `WEBSHIP_VIDEO=tag` as the portfolio default and your storage bill tracks the handful of tagged scenarios, not the thousands that pass quietly every night.
 
@@ -25889,23 +25837,22 @@ After({ tags: '@record' }, async function() {
 Your CI artefact bucket has a quota, and the platform team just sent the "your storage is at 90%" email. The 1280x720 default is crisp, but you are keeping failure videos across forty nightly suites and the maths does not work. Drop to 800x600 and you roughly halve the bytes per recording -- still legible enough to watch a flake, small enough that the bucket stops filling.
 
 ### Solution
-Set the context options in your World:
+Set the size per run, or once in `cucumber.js`:
+
+```bash
+WEBSHIP_VIDEO_SIZE=800x600 npm test
+```
 
 ```js
-// PlaywrightWorld.js
-this.context = await browser.newContext({
-  recordVideo: {
-    dir: 'videos/',
-    size: { width: 800, height: 600 },
-  },
-});
+// cucumber.js -> worldParameters
+video: { size: { width: 800, height: 600 } },
 ```
 
 ### How It Works
 
 `recordVideo.size` is independent of the browser viewport. Playwright records the page at the actual viewport, then scales each frame down to the size you asked for before encoding -- so the layout is unchanged, only the resolution of the saved `.webm` drops. The file-size table later in this chapter puts numbers on it: 1280x720 runs 1-3 MB per minute, 800x600 runs 0.4-1 MB, and 640x480 runs 0.2-0.5 MB. Halving each dimension does not exactly halve the file -- video compression is non-linear -- but the saving is real and consistent. Below 640x480 the trade tips the wrong way: error toasts and form labels turn to mush and the recording stops being useful for the one job it has.
 
-**At scale:** Resolution is a fleet-wide knob, so set it once and centrally. Rather than editing `recordVideo.size` in forty `PlaywrightWorld.js` files, prefer the env-var surface (`WEBSHIP_VIDEO_DIR` and the `WEBSHIP_VIDEO` mode) and treat size as a deliberate, documented override in projects that need it. A practical pattern for a portfolio: record CI failures at 800x600 to keep the nightly storage bill flat, and reserve 1280x720 for the `@demo` scenarios a PO or designer will actually present. Multiply 0.5 MB saved per minute across 200 failure videos a night across many projects and the platform team's quota email stops arriving.
+**At scale:** Resolution is a fleet-wide knob, so set it once and centrally. Rather than editing `worldParameters.video.size` in forty `cucumber.js` files, set `WEBSHIP_VIDEO_SIZE` in the shared CI environment and treat a project-level size as a deliberate, documented override in projects that need it. A practical pattern for a portfolio: record CI failures at 800x600 to keep the nightly storage bill flat, and reserve 1280x720 for the `@demo` scenarios a PO or designer will actually present. Multiply 0.5 MB saved per minute across 200 failure videos a night across many projects and the platform team's quota email stops arriving.
 
 **Pro Tip:** Decide resolution by audience, not by habit. Forensic failure footage only needs to be legible to an engineer scrubbing for the broken step -- 800x600 is plenty. Footage going in front of a client or a sprint review earns the full 1280x720. Tag-gate the two cases so each scenario gets the size its viewers need.
 
@@ -25914,21 +25861,18 @@ this.context = await browser.newContext({
 ## Recipe 516: Recording at the Viewport Size
 
 ### Problem
-A bug only shows up on mobile -- the menu overlaps the logo at the small breakpoint -- but your videos all record at a fixed 1280x720, so the recording shows a desktop layout that looks fine. The footage and the bug disagree, and the engineer watching it cannot see what the user saw. You want the video to match the exact viewport the test ran at, so a mobile test produces mobile-shaped footage.
+A bug only shows up on mobile -- the menu overlaps the logo at the small breakpoint -- but your videos all record at a fixed 1280x720, so the phone-shaped page is squeezed into a wide desktop frame and the overlap is hard to see. The footage and the bug disagree, and the engineer watching it cannot see what the user saw. You want the video to match the exact viewport the test ran at, so a mobile test produces mobile-shaped footage.
 
 ### Solution
-Omit `size` and Playwright records at the page's viewport size:
+Give the recording the size of the viewport the run uses:
 
-```js
-this.context = await browser.newContext({
-  viewport: { width: 1366, height: 768 },
-  recordVideo: { dir: 'videos/' },   // size omitted -> uses viewport
-});
+```bash
+WEBSHIP_VIDEO_SIZE=375x667 npm test -- --tags @mobile
 ```
 
 ### How It Works
 
-When `recordVideo.size` is absent, Playwright falls back to the context's viewport for the recording dimensions -- so the `.webm` is shaped exactly like the page under test. Pair this with webship-js's breakpoint registry and you get per-breakpoint recordings without thinking about it. The registry ships seven named widths -- `xs` 375x667, `sm` 576x800, `md` 768x1024, `lg` 992x768, `xl` 1200x900 (the default), `xxl` 1400x900, and `xxxl` 1920x1080 -- so a scenario that runs at `xs` records a 375-wide vertical video that looks like a phone, while the same scenario at `xl` records a wide desktop frame. The footage matches the failure because it matches the viewport that produced it. (Override the registry per environment with the `WEBSHIP_SELECTORS_BREAKPOINTS` JSON if your design system uses different widths.)
+Plain Playwright, given no `recordVideo.size`, records at the viewport scaled down to fit 800x800; webship-js always passes a size -- 1280x720 unless `WEBSHIP_VIDEO_SIZE` or `worldParameters.video.size` says otherwise -- so give it the size of the breakpoint the run uses, and the `.webm` is shaped exactly like the page under test. Pair this with webship-js's breakpoint registry and you get per-breakpoint recordings without thinking about it. The registry ships seven named widths -- `xs` 375x667, `sm` 576x800, `md` 768x1024, `lg` 992x768, `xl` 1200x900 (the default), `xxl` 1400x900, and `xxxl` 1920x1080 -- so a run at `xs` with `WEBSHIP_VIDEO_SIZE=375x667` records a 375-wide vertical video that looks like a phone, while the same scenario at `xl` with `1200x900` records a wide desktop frame. The footage matches the failure because it matches the viewport that produced it. (Override the registry per environment with the `WEBSHIP_SELECTORS_BREAKPOINTS` JSON if your design system uses different widths.)
 
 **At scale:** Responsive coverage is where this earns its keep across a portfolio. If your suites run the same flows at multiple breakpoints -- and for a multi-site team they should -- viewport-sized recordings give you a visual record at every width, so a mobile-only regression on project C is obvious in its own footage instead of hidden behind a desktop frame. Standardise the breakpoint names across projects (the same `xs`/`sm`/`md` vocabulary everywhere) and a reviewer can pull "the mobile video for the checkout failure" on any site and know exactly what they are getting. One caveat for the storage-conscious: viewport recordings vary in size, and a 1920x1080 `xxxl` run is heavier than a fixed 800x600 -- so reserve full-viewport recording for the breakpoints where layout actually matters rather than every width on every project.
 
@@ -25940,22 +25884,21 @@ When `recordVideo.size` is absent, Playwright falls back to the context's viewpo
 Your CI job uploads `tests/reports/` as the build artefact, and a reviewer downloads it expecting everything they need. But the videos land in a top-level `videos/` folder that the upload step never touches -- so the report is there, the failure videos are not, and someone has to go re-run the job locally to watch the flake. You want the videos to live inside the evidence tree that already ships, so one archive holds the report, the screenshots, and the recordings together.
 
 ### Solution
-Point the directory at your evidence tree -- via the env var when you can, in the World options when you cannot:
+Point the directory at your evidence tree -- via the env var when you can, in `cucumber.js` when you cannot:
 
 ```bash
 WEBSHIP_VIDEO_DIR=tests/evidence/videos npm test
 ```
 
 ```js
-this.context = await browser.newContext({
-  recordVideo: { dir: 'tests/evidence/videos/' },
-});
+// cucumber.js -> worldParameters
+video: { dir: 'tests/evidence/videos' },
 ```
 
 Then wire that one tree into the artefact upload alongside `tests/reports/`:
 
 ```yaml
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   if: always()
   with:
     name: test-evidence
@@ -25966,7 +25909,7 @@ Then wire that one tree into the artefact upload alongside `tests/reports/`:
 
 `WEBSHIP_VIDEO_DIR` is the supported way to relocate recordings -- it defaults to `./videos`, and webship-js creates the directory if it does not exist, so you do not need a `mkdir` step. Setting it to a path under `tests/evidence/` means recording, report, and screenshots share one root. The `if: always()` on the upload is the load-bearing detail: without it, a failed test step aborts the job before the upload runs, and the failure footage -- the only footage you actually wanted -- never leaves the runner. With it, the archive uploads on pass or fail, so red builds keep their evidence. One download, and the reviewer has the cucumber HTML report, the failure PNGs, and the `.webm` recordings in a single tree.
 
-**At scale:** A single evidence root per project is what makes cross-project triage bearable. When every suite in the portfolio writes report, screenshots, and video under the same `tests/evidence/` layout, the artefact-collection step in your CI templates is identical everywhere -- copy one `upload-artifact` block into forty pipelines and never special-case a project. Set `WEBSHIP_VIDEO_DIR` in the shared CI environment rather than hardcoding the path in each `PlaywrightWorld.js`, and the layout stays uniform even as projects come and go. A PMO that knows "the evidence bundle is always the `test-evidence` artefact, same shape on every job" can point a release-readiness dashboard at it without learning each project's quirks.
+**At scale:** A single evidence root per project is what makes cross-project triage bearable. When every suite in the portfolio writes report, screenshots, and video under the same `tests/evidence/` layout, the artefact-collection step in your CI templates is identical everywhere -- copy one `upload-artifact` block into forty pipelines and never special-case a project. Set `WEBSHIP_VIDEO_DIR` in the shared CI environment rather than hardcoding the path in each `cucumber.js`, and the layout stays uniform even as projects come and go. A PMO that knows "the evidence bundle is always the `test-evidence` artefact, same shape on every job" can point a release-readiness dashboard at it without learning each project's quirks.
 
 **Pro Tip:** Keep the evidence root *outside* your source tree's committed paths and in `.gitignore`. Recordings are build outputs, not source -- they belong in CI artefacts and object storage (Recipe 523), never in the repo where they bloat clones and leak whatever was on screen.
 
@@ -25978,28 +25921,24 @@ Then wire that one tree into the artefact upload alongside `tests/reports/`:
 Three months from now, someone opens your video bucket looking for "the smoke-test login failure from mid-May" and finds two thousand files. The default `{datetime}.{feature_file}.{scenario}.{status}` pattern is good, but your team has its own convention -- tag first so smoke and regression sort apart, then status so failures group, then date, then scenario. You want every recording to follow that shape so the bucket is searchable by the names your team actually thinks in.
 
 ### Solution
-Write an After hook with the full naming logic:
+Set the naming pattern once in `cucumber.js`:
 
 ```js
-After(async function(scenario) {
-  const stat = scenario.result.status.toLowerCase();
-  const date = new Date().toISOString().slice(0, 10);
-  const name = scenario.pickle.name.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-  const tags = scenario.pickle.tags.map(t => t.name.replace(/^@/, '')).join('_');
-  const safe = `${tags}_${stat}_${date}_${name}.webm`;
-  await this.saveVideoAs(safe);
-});
+// cucumber.js -> worldParameters
+video: {
+  filenamePattern: '{feature_file}_{status}_{datetime}_{scenario}.{ext}',
+},
 ```
 
 ### How It Works
 
-Cucumber hands the After hook a rich scenario object, and this recipe mines four parts of it. `scenario.result.status` is the outcome (`PASSED`, `FAILED`, `SKIPPED`) -- lowercased here so failures sort predictably. `scenario.pickle.name` is the human scenario title, slugged to filename-safe characters. `scenario.pickle.tags` is the full tag list, with the leading `@` stripped and joined so `@smoke @auth` becomes `smoke_auth`. Stitched together you get `smoke_auth_failed_2026-05-14_user-login.webm` -- self-describing from the listing alone. `saveVideoAs` then finalises the active recording under that name, the same step Recipe 512 used inline, just driven from a hook so it applies to every scenario without touching the feature files.
+The pattern takes six tokens: `{feature_file}` (the feature file's name), `{feature}` (its title), `{scenario}` (the scenario title, made filename-safe), `{status}` (the result in lower case: `passed`, `failed`, ...), `{datetime}` (when the recording started) and `{ext}`. Stitched together as above you get `smoke-login_failed_2026-05-14T09-12-00-000Z_User_login.webm` -- self-describing from the listing alone. There is no tag token: keep smoke and regression scenarios in separate feature files and the `{feature_file}` prefix sorts them apart. It applies to every scenario without touching the feature files; a name reserved with the step from Recipe 512 still wins for its one scenario.
 
-This is the manual version of the built-in `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Reach for the hook only when your team's sort order differs from the default -- if the shipped pattern already sorts the way you think, use it and write no code.
+This only reorders the built-in `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Change it only when your team's sort order differs from the default -- if the shipped pattern already sorts the way you think, use it and configure nothing.
 
-**At scale:** A naming convention is worthless if it lives in forty different hook files that drift apart over time. Put this After hook in a shared step-definition package that every project depends on, so the recording names are byte-for-byte identical across the portfolio. Then a cross-project script -- or a PMO dashboard -- can parse any project's filenames the same way: split on `_`, read tag/status/date/scenario, and build a quality view that spans every suite. Uniform names are what let "show me every failed smoke-test video from last week, all projects" be a `grep`, not an archaeology dig. The moment each team invents its own scheme, that query dies.
+**At scale:** A naming convention is worthless if it lives in forty different config files that drift apart over time. Put this pattern in the shared `cucumber.js` every project starts from, so the recording names are byte-for-byte identical across the portfolio. Then a cross-project script -- or a PMO dashboard -- can parse any project's filenames the same way: split on `_`, read tag/status/date/scenario, and build a quality view that spans every suite. Uniform names are what let "show me every failed smoke-test video from last week, all projects" be a `grep`, not an archaeology dig. The moment each team invents its own scheme, that query dies.
 
-**Pro Tip:** Append the CI run ID to the name in CI (`process.env.GITHUB_RUN_ID` or your provider's equivalent). When the same scenario fails on three consecutive nightly runs, run-ID-stamped filenames keep the three recordings distinct instead of overwriting each other -- and you can watch the flake's history rather than just its latest instance.
+**Pro Tip:** Append the CI run ID to the pattern in CI (`cucumber.js` is JavaScript, so `process.env.GITHUB_RUN_ID` or your provider's equivalent can go straight into the string). When the same scenario fails on three consecutive nightly runs, run-ID-stamped filenames keep the three recordings distinct instead of overwriting each other -- and you can watch the flake's history rather than just its latest instance.
 
 ---
 
@@ -26020,7 +25959,7 @@ You are debugging on your laptop, the scenario just ran, and you want to watch t
 
 ### How It Works
 
-`Then print video path` is a debug step in the same family as `Then print current URL` and `Then print API response` -- it writes to the test stdout and changes nothing about the run. It resolves the active recording's destination and logs the absolute path, so you can copy it straight into a player (or `Cmd`/`Ctrl`-click it in a terminal that linkifies paths). It is a local-debugging convenience; in CI you would rely on the filename pattern and the artefact upload instead of reading stdout.
+`Then print video path` is a debug step in the same family as `Then print current URL` and `Then print API response` -- it writes to the test stdout and changes nothing about the run. It resolves the active recording's destination and logs its path, so you can copy it straight into a player (or `Cmd`/`Ctrl`-click it in a terminal that linkifies paths). It is a local-debugging convenience; in CI you would rely on the filename pattern and the artefact upload instead of reading stdout.
 
 One catch tied to the chapter's recurring warning: `Given I start video recording` here rebuilds the context as its first step, so it must come before `And I am on "/"`. Print steps are safe anywhere -- they only read -- but the start step is not, so keep it first.
 
@@ -26049,7 +25988,7 @@ A scenario fails at "Place Order" and you have the video, so you can watch the w
 
 ### How It Works
 
-Two evidence systems run side by side and do not interfere. The video recorder streams the entire context at the context level; the screenshot steps capture single frames at the page level, written under `WEBSHIP_SCREENSHOT_DIR` (default `./screenshots`) by their own `{datetime}.{feature_file}.feature_{step_line}.{ext}` pattern. `And I save screenshot with name "before-submit"` drops a still right after the card field is filled and settled, and the matching `after-submit` shot captures the confirmed state. Because every state-changing step ends with `smartSettle`, both screenshots land on a quiet page rather than mid-transition -- the still is sharp, not a blur of a half-rendered modal. The result is a layered trail: stills are the bookmarks, the video is the tape between them.
+Two evidence systems run side by side and do not interfere. The video recorder streams the entire context at the context level; the screenshot steps capture single frames at the page level, written under `WEBSHIP_SCREENSHOT_DIR` (default `./screenshots`) -- the named step under the name you give it, the automatic ones by their own `{datetime}.{feature_file}.feature_{step_line}.{ext}` pattern. `And I save screenshot with name "before-submit"` drops a still right after the card field is filled and settled, and the matching `after-submit` shot captures the confirmed state. Because every state-changing step ends with `smartSettle`, both screenshots land on a quiet page rather than mid-transition -- the still is sharp, not a blur of a half-rendered modal. The result is a layered trail: stills are the bookmarks, the video is the tape between them.
 
 **At scale:** Two channels of evidence make a failure legible to two audiences at once. An engineer scrubs the video to find the broken step; a PMO or PO who will never open a `.webm` reads the before/after PNGs in the HTML report and understands the failure in one glance. Standardise both across the portfolio -- `WEBSHIP_SCREENSHOT_ON_FAILED=true` (the default) for the automatic final-state still plus `WEBSHIP_VIDEO=on-failure` for the reel -- and every red build in every project arrives with the same dual evidence, no per-scenario authoring required. The named-screenshot steps above are for the handful of flows where you want bookmarks at specific moments, not the default failure capture.
 
@@ -26077,7 +26016,7 @@ Produces the same `.webm` file. The difference: in headed mode, the human can al
 
 ### How It Works
 
-Video recording is a context property, decided when the context is built -- it has nothing to do with whether the browser draws to a screen. So `HEADLESS=false` (the supported switch; `playwright.config.ts` reads `process.env.HEADLESS !== 'false'`, and `npm run test:headed` sets it for you) changes only whether *you* see the window, not whether Playwright records it. There is one quiet difference baked into `playwright.config.ts` that affects the recording's pacing, though: `SLOW_MO` defaults to 300ms in headed mode versus 0 in CI. A headed run therefore moves a touch slower and its video plays a touch slower, which is usually a feature when you are watching to debug. The frames are the same; only the cadence shifts.
+Video recording is a context property, decided when the context is built -- it has nothing to do with whether the browser draws to a screen. So `HEADLESS=false` (the supported switch; `playwright.config.ts` reads `process.env.HEADLESS !== 'false'`, and `npm run test:headed` sets it for you) changes only whether *you* see the window, not whether Playwright records it. There is one quiet difference baked into `playwright.config.ts` that affects the recording's pacing, though: `SLOW_MO` defaults to 800ms in headed mode versus 300ms headless. A headed run therefore moves a touch slower and its video plays a touch slower, which is usually a feature when you are watching to debug. The frames are the same; only the cadence shifts.
 
 **Pro Tip:** When CI reports a failure you cannot see in the artefact video clearly, re-run that one scenario locally with `HEADLESS=false SLOW_MO=800` -- the canonical webship-js debugging incantation. You then watch it live *and* keep a slow-motion `.webm` of the same run, doubling your odds of catching the moment it breaks.
 
@@ -26106,11 +26045,11 @@ this.browser = await chromium.launch({
 
 ### How It Works
 
-`slowMo` inserts a fixed delay before each Playwright action -- click, fill, press -- so every interaction is spaced out and the recorder captures a watchable cadence instead of instant jumps. It is a pacing layer on top of the waits, not a replacement for them: `smartSettle` still does the real synchronisation (ajax to zero, DOM quiet), and `slowMo` just adds breathing room a human eye can track. Worth knowing about the defaults baked into `playwright.config.ts`: `SLOW_MO` is 0 in CI, 300ms in headed mode, and 800ms when both `HEADLESS=false` and no explicit value are set -- so a plain headed run is already gentler than CI. For documentation, 250-500ms is the sweet spot: fast enough to hold attention, slow enough to follow each click.
+`slowMo` inserts a fixed delay before each Playwright action -- click, fill, press -- so every interaction is spaced out and the recorder captures a watchable cadence instead of instant jumps. It is a pacing layer on top of the waits, not a replacement for them: `smartSettle` still does the real synchronisation (ajax to zero, DOM quiet), and `slowMo` just adds breathing room a human eye can track. Worth knowing about the defaults baked into `playwright.config.ts`: `SLOW_MO` is 300ms by default, 800ms with `HEADLESS=false`, and an explicit value always wins -- `SLOW_MO=0` (`npm run test:fast`) for full speed -- so a plain headed run is already gentler than a headless one. For documentation, 250-500ms is the sweet spot: fast enough to hold attention, slow enough to follow each click.
 
-For CI, never set `SLOW_MO` above 0 -- it adds wall time to *every* action of *every* scenario, and across a nightly portfolio that compounds into real runner cost for zero testing benefit. Slow motion is a documentation tool, full stop.
+For CI, set `SLOW_MO=0` -- the 300ms default adds wall time to *every* action of *every* scenario, and across a nightly portfolio that compounds into real runner cost for zero testing benefit. Slow motion is a documentation tool, full stop.
 
-**At scale:** Keep the slow, headed, recorded runs in their own lane -- a separate `@demo` profile or a manually triggered pipeline -- and never let `SLOW_MO` leak into the env your regression suites read. The failure mode at scale is a stray `SLOW_MO=300` in a shared CI variable silently taxing forty nightly suites; one engineer added it to debug, forgot to remove it, and now every run is 30% slower. Treat documentation pacing as an opt-in override per run, set on the command line, never persisted into the shared environment.
+**At scale:** Keep the slow, headed, recorded runs in their own lane -- a separate `@demo` profile or a manually triggered pipeline -- and never let `SLOW_MO` leak into the env your regression suites read. The failure mode at scale is a shared CI environment that never sets `SLOW_MO=0` -- or a stray `SLOW_MO=800` one engineer added to debug and forgot to remove -- silently taxing forty nightly suites, every run 30% slower. Treat documentation pacing as an opt-in override per run, set on the command line, never persisted into the shared environment.
 
 **Pro Tip:** Pair `SLOW_MO=400` with viewport-sized recording (Recipe 516) and a `@demo` tag for review reels. You get slow, correctly-sized, self-updating footage of every documented flow -- and because it is tag-gated, it never touches the speed of the suite that actually guards your releases.
 
@@ -26250,7 +26189,7 @@ A few rules of thumb from real projects:
 | Storage per CI run (50 scenarios) | 50-200 MB |
 | Storage per month (10 runs/day) | 15-60 GB |
 
-Pick a retention window. Pick a resolution. Tag-gate recordings if you don't need them on every run. The defaults are tuned for "record everything in CI, keep for 30 days" -- adjust if your shape is different.
+Pick a retention window. Pick a resolution. Tag-gate recordings if you don't need them on every run. The defaults record nothing but `@video` scenarios (`WEBSHIP_VIDEO=off`) -- turn recording up per environment if your shape is different.
 
 ---
 
@@ -26284,13 +26223,13 @@ A lot of webship-js's design did not come from a whiteboard. It came from years 
 
 Below are the lessons distilled into recipes.
 
-### Three Principles From the Practice
+### Two Principles From the Practice
 
 Much of how the distribution's suite is written traces back to a couple of rules of thumb Mohammed Razem pressed on the team early, and which the suite then proved out release after release:
 
 > **Test the scenario, not the configuration.** Assert what a user can do, not what a settings form contains, and do not walk the configuration checkbox by checkbox. Configuration drifts and gets refactored; the behaviour it is supposed to produce is the contract worth pinning. A scenario that logs in and creates an article survives a dozen config refactors that a "the checkbox is checked" assertion would break on.
 
-> **One basic scenario exercises the whole stack.** A single plain path, log in, create, save, see it published, runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. The distribution was built on exactly this, which is why its suite stays fast enough to run on every release.
+> **One basic scenario exercises the whole stack.** A single plain path -- log in, create, save, see it published -- runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. The distribution was built on exactly this, which is why its suite stays fast enough to run on every release.
 
 These two show up throughout the recipes below.
 
@@ -26322,7 +26261,7 @@ The early suite shipped five numbered groups. A fresh install of the current rel
 
 Every scenario carries environment tags: `@local @development @staging @production`. The tag set determines where the scenario runs. The smoke tests run everywhere; the destructive admin tests run only on `@local` and `@development`.
 
-The matrix grew because the product did, AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five, but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on that distribution. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one such suite can navigate all fifteen groups without a map.
+The matrix grew because the product did -- AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five -- but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on that distribution. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one such suite can navigate all fifteen groups without a map.
 
 ---
 
@@ -26495,7 +26434,7 @@ Scenario: Article workflow end-to-end
   And I select "Unpublished" from "Status"
   And I press "Save"
   Then I should see "has been updated"
-  And the path should be "/node/X/edit"
+  And the url should match "/node/[0-9]+$"
 ```
 
 The scenario is long, but it covers a real lifecycle: create → edit → unpublish.
@@ -26533,7 +26472,7 @@ Feature: Admin content management
     Then I should see articles authored by "webmaster"
 ```
 
-`Background:` runs before every scenario in the file. Two scenarios, one shared setup, no repetition.
+`Background:` runs before every scenario in the file. Two scenarios, one shared setup, no repetition. (`I should see at least one published article` and `I should see articles authored by "webmaster"` are the distribution's own custom steps, like the login step.)
 
 ### Recipe
 
@@ -26609,9 +26548,9 @@ Everything else is project-specific.
 
 ### Recipe
 
-Don't over-architect. Three top-level config files, one step-definitions directory, one features directory organised by area. That's it. Any extra directory layer past the second adds friction for new contributors.
+Don't over-architect. Two top-level config files and one `tests/` directory: one step-definitions directory, one features directory organised by area. That's it. Any extra directory layer past the second adds friction for new contributors.
 
-This layout is not just convention -- it is what webship-js's defaults already expect. The stock `cucumber.js` profile loads steps from `tests/step-definitions/**/*.js`, features from `tests/features/**/*.feature`, and writes the JSON report to `tests/reports/cucumber_report.json`, with a 45-second step timeout. The stock `playwright.config.ts` reads `BROWSER`, `HEADLESS`, and `SLOW_MO` from the environment. Keep the standard shape and your per-project configuration shrinks to a handful of env vars; fight the shape and every project grows a bespoke config somebody has to maintain forever.
+This layout is not just convention -- it is what webship-js's defaults already expect. The stock `cucumber.js` profile loads steps from `tests/step-definitions/**/*.js` (add `tests/hooks/**/*.js` to its `require` list if you keep hooks apart, as above), features from `tests/features/**/*.feature`, and writes the JSON report to `tests/reports/cucumber_report.json`, with a 45-second step timeout. The stock `playwright.config.ts` reads `BROWSER`, `HEADLESS`, and `SLOW_MO` from the environment. Keep the standard shape and your per-project configuration shrinks to a handful of env vars; fight the shape and every project grows a bespoke config somebody has to maintain forever.
 
 **At scale:** identical layout is an onboarding feature. Across our projects, anyone who has touched one suite can open any other repo and know where the features, steps, and reports live before the clone finishes. Project differences are expressed in env vars -- `LAUNCH_URL`, `BROWSER`, credentials -- never in moved directories. When something genuinely must differ structurally, write down why, because that difference will tax every engineer who visits the repo after you.
 
@@ -26657,7 +26596,7 @@ A deploy goes out with a broken template on the search page. Every test passes -
 Scenario Outline: Page <path> renders without errors
   Given I am on "<path>"
   Then there should be no JavaScript errors
-  And I should not see "Drupal\\Core\\Database\\DatabaseExceptionWrapper"
+  And I should not see "Drupal\Core\Database\DatabaseExceptionWrapper"
   And I should not see "Fatal error"
   And I should not see "PHP Fatal Error"
 
@@ -26737,7 +26676,7 @@ Scenario: Failed admin login is recorded
   When I am a logged in user with the "Webmaster" user
   And I am on "/admin/reports/audit-trail"
   Then I should see "Authentication failure"
-  And I should see "webmaster" in the most recent audit row
+  And I should see "webmaster" in the "Authentication failure" row
 ```
 
 The first half creates an audit event; the second half asserts the event was recorded.
@@ -26765,14 +26704,14 @@ Scenario: JSON-API exposes articles
   Then the API response code should be 200
   And the JSON response should have property "data"
   And the JSON response should have property "links.self"
-  And the JSON response should not contain "errors"
+  And the API response should not contain "errors"
 ```
 
 ### Recipe
 
 For every JSON-API resource, write a contract test that asserts: response code, the presence of `data`, the presence of canonical `links`, and the absence of `errors`. If the contract drifts, the test fails. Stakeholders who depend on the API get a heads-up before they file a bug.
 
-The block above shows the Behat-era phrasing from the distribution suite; webship-js 2.0 runs API scenarios through axios with no browser involved, which makes them the fastest tests you own. The modern shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
+The block above keeps the phrasing of the distribution suite, which webship-js 2.0 still accepts; it runs API scenarios through Playwright's request client with no browser page involved, which makes them the fastest tests you own. The other shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
 
 **At scale:** contract tests are the cheapest cross-team insurance you can buy. Tag them `@api`, run them on every backend deploy -- no browser, so they cost seconds -- and publish the report where the consuming teams can see it. In our projects, the JSON-API contract checks are what let a distribution update roll out to client sites without a round of "did this break your integration?" emails.
 
@@ -26799,13 +26738,13 @@ Scenario: Admin tour runs end-to-end
   ...
 ```
 
-Note `click next button in tour` is a custom step -- it knows the tour-library's selector pattern.
+Note `click next button in tour` and `I should see "..." in the tour` are custom steps -- they know the tour library's selector pattern.
 
 ### Recipe
 
 If your product ships a tour, add a tour test. The cost is low; the value spikes the day a designer reorders the page and the tour starts pointing at the wrong element.
 
-The custom step is the load-bearing decision here. `click next button in tour` hides the tour library's selector pattern inside exactly one step definition -- so when you swap tour libraries, or the library renames its CSS classes, you fix one line in one file and every tour scenario keeps reading the same. And write the assertions against the tooltip *text* the user reads, not the library's DOM structure: the text is the part your product team actually owns.
+The custom steps are the load-bearing decision here. `click next button in tour` hides the tour library's selector pattern inside exactly one step definition -- so when you swap tour libraries, or the library renames its CSS classes, you fix one line in one file and every tour scenario keeps reading the same. And write the assertions against the tooltip *text* the user reads, not the library's DOM structure: the text is the part your product team actually owns.
 
 ---
 
@@ -26827,7 +26766,8 @@ Scenario: Persistent login survives session expiry
   Then I should see "Welcome"
   When the cookie "session" is removed
   And I reload the page
-  Then I should still see "Welcome"   # persistent cookie holds the session
+  # The persistent cookie holds the session.
+  Then I should see "Welcome"
 ```
 
 ### Recipe
@@ -26882,17 +26822,17 @@ Scenario: Editor preserves content across save and edit
   Given I am a logged in user with the "Content editor" user
   And I am on "/node/add/article"
   When I fill in the field "Title" with "My Article"
-  And I fill in the WYSIWYG field "Body" with the "Paragraph one.\n\nParagraph two."
+  And I fill in the WYSIWYG field "Body" with the "Paragraph one.</p><p>Paragraph two."
   And I press "Save and publish"
   Then I should see "My Article"
   And I should see "Paragraph one."
   And I should see "Paragraph two."
   When I click "Edit"
-  Then the WYSIWYG field "Body" should contain "Paragraph one."
-  And the WYSIWYG field "Body" should contain "Paragraph two."
+  Then the ".ck-editor__editable" element should contain "Paragraph one."
+  And the ".ck-editor__editable" element should contain "Paragraph two."
 ```
 
-The second half is the kicker: the editor must round-trip content through save and re-edit. Many editors lose newlines or convert paragraph tags on save.
+The WYSIWYG step wraps the value in `<p>`, so the closing and opening tags in the middle make two paragraphs. The second half is the kicker: the editor must round-trip content through save and re-edit. Many editors lose newlines or convert paragraph tags on save.
 
 ### Recipe
 
@@ -26916,7 +26856,7 @@ Scenario: Image upload generates derivatives
   And I fill in "Name" with "Test Image"
   And I press "Save"
   Then I should see "Test Image"
-  And the path should match "/media/[0-9]+"
+  And the url should match "/media/[0-9]+"
   When I am on "/admin/content/media"
   Then I should see "Test Image"
   And I should see "test-image.jpg"
@@ -27030,7 +26970,7 @@ Scenario: Update from 10.0 to 10.1 preserves content
   And I should not see "There was an error executing the update"
 ```
 
-The first two `Given` steps are custom -- they shell out to install a known version, then load fixture content.
+The version and article-count steps are custom -- they shell out to install a known version, load fixture content, run the update, and count the published articles.
 
 ### Recipe
 
@@ -27500,7 +27440,7 @@ A tracking cookie stores a JSON blob: `{"opt_in":true,"id":"abc"}`. The `id` cha
 
 Substring matching on the value -- great for JSON payloads where the test only cares about a slice.
 
-The matcher finds the cookie by exact name, then runs `value.indexOf(partial) !== -1` against the raw stored value. Note the `\"` in the Gherkin -- Cucumber's `{string}` parameter supports backslash-escaped quotes, so the actual substring searched for is `opt_in":true`, exactly as it sits inside the JSON. The recipe survives new keys, reordered fields, and rotating ids, because none of those touch the five characters you pinned.
+The matcher finds the cookie by exact name, then runs `value.indexOf(partial) !== -1` against the raw stored value. Note the `\"` in the Gherkin -- Cucumber's `{string}` parameter supports backslash-escaped quotes, so the actual substring searched for is `opt_in":true`, exactly as it sits inside the JSON. The recipe survives new keys, reordered fields, and rotating ids, because none of those touch the twelve characters you pinned.
 
 **Pro Tip:** `context.cookies()` returns the value exactly as stored -- and many frameworks URL-encode cookie values, so your JSON may actually live in the jar as `%7B%22opt_in%22%3Atrue...%7D`. If the substring assertion fails against a cookie you can see in DevTools, encoding is the first suspect. Check the raw value once (a temporary custom step that prints `await this.context.cookies()` does the job), then match a fragment that survives the encoding your app uses.
 
@@ -27528,7 +27468,7 @@ Use the most specific form your test can stand. Looser matches hide more bugs: `
 ## Recipe 574: LocalStorage Setting and Removal
 
 ### Problem
-Your site shows a "Continue reading" link pointing at whatever the visitor last read -- the app keeps a `last_page` key in localStorage. Testing it through the UI means three navigations: open the article, leave, come back. And the first person who copies the cookie recipe from earlier in this chapter -- seed the value, *then* navigate -- gets a failure that says `Access is denied for this document` and loses an hour to it. Storage is not cookies. It needs a page first.
+Your site shows a "Continue reading" link pointing at whatever the visitor last read -- the app keeps a `last_page` key in localStorage. Testing it through the UI means three navigations: open the article, leave, come back. And the first person who copies the cookie recipe from earlier in this chapter -- seed the value, *then* navigate -- gets a failure that says the page has no site yet and loses an hour to it. Storage is not cookies. It needs a page first.
 
 ### Solution
 
@@ -27583,14 +27523,15 @@ Your checkout wizard keeps its progress in sessionStorage under `wizard_step`, s
 
 ```gherkin
   Scenario: Wizard resumes at step 3
-    Given the session storage "wizard_step" is set to "3"
-    When I am on "/wizard"
+    Given I am on "/wizard"
+    And the session storage "wizard_step" is set to "3"
+    When I reload the page
     Then ".wizard-step-3" should be visible within 2 seconds
 ```
 
 Session storage is per-tab -- it clears on tab close. Use it for ephemeral state that shouldn't survive a restart.
 
-The set step is a `page.evaluate()` running `sessionStorage.setItem(key, value)` -- the sessionStorage twin of Recipe 574's `localStorage.setItem`, and it lives under the same origin rules. The example reads as if it sets the key *before* navigating, but read the order again: the `Given` runs against whatever page is open, and at scenario start that is `about:blank`, which has no origin and throws on any storage access. In practice you navigate first, seed the key, then trigger the read -- the same navigate-seed-reload dance Recipe 574 spells out. The removal form is `Given the session storage "wizard_step" is removed`, and like its localStorage sibling it deletes one key and leaves the rest of the tab's storage alone. The values are strings; JSON-encode anything richer yourself.
+The set step is a `page.evaluate()` running `sessionStorage.setItem(key, value)` -- the sessionStorage twin of Recipe 574's `localStorage.setItem`, and it lives under the same origin rules. Read the order: the set step runs against whatever page is open, and at scenario start that is `about:blank`, which has no origin and throws on any storage access. So you navigate first, seed the key, then reload -- the same navigate-seed-reload dance Recipe 574 spells out. The removal form is `Given the session storage "wizard_step" is removed`, and like its localStorage sibling it deletes one key and leaves the rest of the tab's storage alone. The values are strings; JSON-encode anything richer yourself.
 
 **At scale:** sessionStorage and localStorage look interchangeable until you run them across a fleet, and then the difference bites. sessionStorage dies with the tab, so a scenario that seeds it survives a `reload` but not a `start/stop video recording` step -- that rebuilds the browser context and takes the tab (and its session storage) with it (see the video chapter). When you template wizard tests across 20 product suites, write a one-line comment in the feature noting which storage the app actually uses; the new hire who copies your scenario into a localStorage-backed wizard otherwise spends an afternoon wondering why a seeded value vanished on the next tab.
 
@@ -27617,7 +27558,7 @@ Before(async function() {
 
 Drop into your global hooks file. Every scenario starts truly clean.
 
-Here is the thing worth knowing before you add this: webship-js already opens a **fresh browser context for every scenario** in its own `Before` hook, and a fresh context has an empty cookie jar and empty storage everywhere. So `clearCookies()` here is belt-and-braces. The `localStorage.clear()` and `sessionStorage.clear()` calls run inside the page via `page.evaluate()`, and they are per-origin -- they wipe storage for the origin the page is currently sitting on, nothing more. At the very top of a scenario the page is still on `about:blank`, which has no origin storage and throws when you touch `localStorage`; this hook survives only because it runs after the framework's own setup has navigated somewhere with an origin. If you ever see it blow up with `Access is denied for this document`, that is the `about:blank` problem -- Recipe 591 wraps each clear in a `try/catch` precisely so a no-origin page degrades quietly instead of failing the run.
+Here is the thing worth knowing before you add this: webship-js already opens a **fresh browser context for every scenario** in its own `Before` hook, and a fresh context has an empty cookie jar and empty storage everywhere. So `clearCookies()` here is belt-and-braces. The `localStorage.clear()` and `sessionStorage.clear()` calls run inside the page via `page.evaluate()`, and they are per-origin -- they wipe storage for the origin the page is currently sitting on, nothing more. At the very top of a scenario the page is still on `about:blank` -- the framework's own `Before` hook opens the browser but does not navigate -- and `about:blank` has no origin storage and throws when you touch `localStorage`. When this hook blows up with `Access is denied for this document`, that is the `about:blank` problem -- Recipe 591 wraps each clear in a `try/catch` precisely so a no-origin page degrades quietly instead of failing the run.
 
 **At scale:** this hook is the single most copied snippet across a multi-project test estate, which is exactly why it should live in one shared hooks file you publish once, not re-typed into 20 repos that then drift. When every suite isolates state the same way, a red scenario in CI means a real regression, not a leaked cookie -- and that is the difference between a PMO dashboard people trust and one they have learned to ignore. The corollary is a review rule: a scenario that only passes because *another* scenario left state behind is a bug in the test, and this hook is what makes that bug impossible to write by accident.
 
@@ -27634,13 +27575,13 @@ The login button is buried behind `nav.primary a[data-role='auth-cta']:not(.disa
   Scenario: Login uses named selector
     Given I add "login-button" selector for "nav.primary a[data-role='auth-cta']:not(.disabled)" css selector
     When I am on "/"
-    And I click "login-button"
+    And I click login-button
     Then ".user-menu" should be visible within 2 seconds
 ```
 
-`add ... css selector` registers the name in the per-scenario registry. Subsequent steps can refer to `"login-button"` instead of the full CSS.
+`add ... css selector` registers the name in the per-scenario registry. Subsequent bare-name steps can refer to `login-button` instead of the full CSS.
 
-The registry is part of the world's `selectors` config -- a plain object shaped `{css: {}, xpath: {}}` that lives for the life of one scenario. This step writes `"login-button"` into the `css` map. From then on, every step that takes a selector tries the registry first: when `I click "login-button"` runs, the resolver finds the name, swaps in the full CSS, and hands that to Playwright's `getByRole`/locator machinery. A name that *isn't* in the registry falls straight through and is treated as a literal selector, which is why `.user-menu` on the next line just works without being registered. The registration is per-scenario by design -- the next scenario starts with whatever the world bootstraps (the files in `worldParameters.selectors.files`) and none of your inline additions, so one scenario can never pollute another's vocabulary.
+The registry is part of the world's `selectors` config -- a plain object shaped `{css: {}, xpath: {}}` that lives for the life of one scenario. This step writes `"login-button"` into the `css` map. From then on, the bare-name steps -- `I click login-button`, `I see visible login-button`, `I don't see login-button`, and the spatial steps such as `I see logo above main nav` -- read the registry: the resolver finds the name, swaps in the full CSS, and hands that to Playwright's locator. The quoted steps (`I click "..."`, `"..." should be visible`) do not read the registry; they take a text, a label, or a CSS selector, which is why `.user-menu` on the next line is written as plain CSS. Give a quoted step a registered name and its failure message names the bare-name step to use instead. The registration is per-scenario by design -- the next scenario starts with whatever the world bootstraps (the files in `worldParameters.selectors.files`) and none of your inline additions, so one scenario can never pollute another's vocabulary.
 
 **At scale:** inline `add ... selector` is the right tool for a selector that genuinely belongs to *one* scenario. The moment a name shows up in a second scenario, it has earned a home in a shared JSON file (Recipe 580) instead. The pattern that holds up across many projects is a layered vocabulary: a shared cross-project file for the handful of selectors every site has (`main-nav`, `search-box`), a per-project file for that product's quirks, and inline additions only for the genuinely one-off. Review can then ask one question -- "why is this selector inline instead of in the file?" -- and usually the answer reveals either a one-off (fine) or a missed chance to share (fix it).
 
@@ -27662,14 +27603,15 @@ The complex-form scenario needs ten named selectors, and ten separate `add ... s
       | password-field | input[name='password']                            |
       | submit-button  | button[type='submit'].btn-primary                 |
     When I am on "/user/login"
-    And I fill in "name-field" with "user"
-    And I fill in "password-field" with "pass"
-    And I click "submit-button"
+    Then I see visible name-field, password-field
+    When I fill in "username" with "user"
+    And I fill in "password" with "pass"
+    And I click submit-button
 ```
 
 One step, a data table, every selector registered. Use this when a scenario has five or more named selectors.
 
-`I define css selectors:` takes a Cucumber data table -- two columns, `name` and `selector` -- and loops every row into the same per-scenario `css` registry that Recipe 578 writes to one entry at a time. There is no behavioural difference between this and four `add` steps; it is the same map ending up with the same keys. What changes is readability, and that is the whole point: the resolver still tries the registry first for every selector-taking step, so `name-field` resolves through `input[name='username']` to label-first field resolution, and `submit-button` reaches `getByRole` through `button[type='submit'].btn-primary`. The xpath twin is `I define xpath selectors:` (Recipe 582), writing to the separate `xpath` map.
+`I define css selectors:` takes a Cucumber data table -- two columns, `name` and `selector` -- and loops every row into the same per-scenario `css` registry that Recipe 578 writes to one entry at a time. There is no behavioural difference between this and four `add` steps; it is the same map ending up with the same keys. What changes is readability, and that is the whole point: the bare-name steps resolve every name the same way, so `I see visible name-field, password-field` checks `input[name='username']` and `input[name='password']`, and `I click submit-button` clicks `button[type='submit'].btn-primary`. The fill steps take a label, a placeholder, or a name rather than a registered name, so they name the fields directly. The xpath twin is `I define xpath selectors:` (Recipe 582), writing to the separate `xpath` map.
 
 **At scale:** a bulk-define block at the top of a scenario is a sign you are about to share these selectors. Treat the table as a staging area -- the day a second scenario needs the same four names, lift the table into a JSON file (Recipe 580) and let `worldParameters.selectors.files` auto-load it. Across 20 suites the rule of thumb is simple: inline single adds for one-offs, a define-table when a single scenario needs many that are still genuinely local, and a JSON file the instant anything is reused. The table format also diffs cleanly in code review, so a selector change reads as one row changed, not a buried edit inside a long Gherkin line.
 
@@ -27726,7 +27668,7 @@ Your admin-area scenarios need 30 admin-only selectors, but the other 200 scenar
   Scenario: Admin uses admin selectors
     Given I add selectors from "tests/selectors/admin.json" file
     When I am on "/admin"
-    And I click "admin-toolbar-cta"
+    And I click admin-toolbar-cta
 ```
 
 The file is loaded into the scenario's registry. The next scenario starts without it -- registry is per-scenario.
@@ -27751,7 +27693,7 @@ You need to click the Edit link in the row whose cells contain "Article" -- and 
       | article-row | //tr[td[contains(.,'Article')]]                    |
       | edit-link   | //tr[td[contains(.,'Article')]]//a[text()='Edit']  |
     When I am on "/admin/content"
-    And I click "edit-link"
+    And I click edit-link
 ```
 
 XPath and CSS selectors live in separate registries but are searched together at resolve time. The CSS registry wins on name collision -- prefer CSS for new selectors when both would work.
@@ -27797,12 +27739,12 @@ A theme refactor moved the brand colour into a CSS custom property, and three we
   Scenario: Hover changes button background
     Given I am on "/"
     When I hover over "#cta-button"
-    Then "#cta-button" should contain cssproperty "background-color" with value "rgb(53, 143, 200)"
+    Then the "#cta-button" element should contain "background-color: rgb(53, 143, 200)"
 ```
 
-CSS properties are read via `getComputedStyle()`, so the value is the resolved final colour, not the raw declaration. Match against the resolved form (`rgb(...)` not `#358FC8`).
+CSS properties are read via `getComputedStyle()`, so the value is the resolved final colour, not the raw declaration. The step turns a colour in the expected value into its `rgb()` form before comparing, so `#358FC8` works as well as `rgb(53, 143, 200)`.
 
-The assertion reads the property off the element's *computed* style, which is the value the browser actually paints after cascade, custom properties, and media queries have all resolved. That is why you match `rgb(53, 143, 200)` and not `#358FC8` or `var(--brand)` -- by the time `getComputedStyle()` sees it, every layer has collapsed to a concrete `rgb()` (or `rgba()` if there is any alpha). It also means this catches the broken-variable bug from the Problem directly: a mistyped `var(--brnd)` falls back to its default and the computed colour changes, so the assertion fails with the actual vs. expected colour. The `hover over` step moves the real pointer to the element first, so a `:hover`-only colour is genuinely in effect when the property is read.
+The assertion reads the property off the element's *computed* style, which is the value the browser actually paints after cascade, custom properties, and media queries have all resolved. That is why you match a concrete colour and not `var(--brand)` -- by the time `getComputedStyle()` sees it, every layer has collapsed to a concrete `rgb()` (or `rgba()` if there is any alpha). It also means this catches the broken-variable bug from the Problem directly: a mistyped `var(--brnd)` falls back to its default and the computed colour changes, so the assertion fails with the actual vs. expected colour. The `hover over` step moves the real pointer to the element first, so a `:hover`-only colour is genuinely in effect when the property is read.
 
 **At scale:** colour and computed-style assertions are powerful and brittle in equal measure, so spend them where a value is a contract, not everywhere. Across many projects, hard-coded `rgb(...)` literals scattered through features are the assertions that go red en masse the day a design system re-tokenizes its palette -- and then the failure is the test, not the product. The pattern that survives: assert computed style only on the handful of elements where the colour is the point (brand CTA, error state, the disabled affordance from the next recipe), and assert the rest through `should have class` so a token change flows through without touching a single feature. When you do pin a colour, name the expected value once and reference it, so a palette bump is one edit across the estate, not a sweep.
 
@@ -27818,14 +27760,14 @@ A form's Save button is supposed to look obviously dead until the form is valid,
 ```gherkin
   Scenario: Disabled button has different background
     Given I am on "/profile"
-    Then "#save-disabled" should not contain cssproperty "background-color" with value "rgb(53, 143, 200)"
+    Then the "#save-disabled" element should not contain "background-color: rgb(53, 143, 200)"
 ```
 
 Useful for testing CSS state machines (`:hover`, `:focus`, `:disabled`) where the assertion is "this is not the default appearance".
 
 This is the negation of Recipe 584: same `getComputedStyle()` read, but it passes when the computed value is *anything except* the one you named. That framing is the whole value. You are not pinning the disabled button to a specific grey -- which would couple your test to a colour the designers will tweak -- you are asserting it is visibly different from the active state, which is the user-facing contract. The same computed-style resolution applies, so the comparison is against the painted `rgb()` after the disabled styles have cascaded in. Negated property checks shine on CSS state machines generally: a focused input should *not* have the resting border, a `:hover` row should *not* match the default background.
 
-**Pro Tip:** a negated check is looser by nature -- `should not contain cssproperty "background-color" with value "rgb(53, 143, 200)"` would pass even if the disabled button rendered hot pink. That is the right trade for asserting *difference* between states, but it means you should reach for the positive assertion of Recipe 584 for the one or two colours that are genuine brand contracts, and lean on negation everywhere the claim is really "not the default appearance".
+**Pro Tip:** a negated check is looser by nature -- `should not contain "background-color: rgb(53, 143, 200)"` would pass even if the disabled button rendered hot pink. That is the right trade for asserting *difference* between states, but it means you should reach for the positive assertion of Recipe 584 for the one or two colours that are genuine brand contracts, and lean on negation everywhere the claim is really "not the default appearance".
 
 ---
 
@@ -27840,14 +27782,14 @@ A CSS change to the notification container moved success toasts from the top of 
   Scenario: Toast position
     Given I am on "/"
     When I click "Save"
-    Then the element ".toast" should be at the top of the viewport within 2 seconds
+    Then the element ".toast" should be at the top of the viewport
 ```
 
 Other spatial steps include `centered in the viewport`, `displayed within a viewport`, `should appear after the text "X"`. Useful for layout tests where the assertion is "this is in the expected position" rather than "this text exists".
 
-Position steps work off the element's bounding box -- Playwright's `boundingBox()` returns the element's `x`, `y`, `width`, and `height` relative to the viewport, and the step compares those numbers against the region you named. "At the top of the viewport" means the box sits within a band of the viewport's top edge; the registry's `offset` (default 60px, `WEBSHIP_SELECTORS_OFFSET`) is the tolerance that keeps a few pixels of slack from failing the check. The `within 2 seconds` makes it a web-first assertion: it re-reads the bounding box on a poll until the toast has actually animated into place, so a slide-in transition doesn't race the check. Because it reads geometry, it catches exactly the class of bug text assertions miss -- the element is present and correct but laid out wrong.
+Position steps work off the element's bounding box -- Playwright's `boundingBox()` returns the element's `x`, `y`, `width`, and `height` relative to the viewport, and the step compares those numbers against the region you named. "At the top of the viewport" means the top of the box sits between 0 and 100 pixels from the viewport's top edge -- the band is fixed in the step, so a few pixels of slack never fail the check. The step is also auto-retrying: it re-reads the bounding box every 100ms for up to five seconds until the toast has actually animated into place, so a slide-in transition doesn't race the check. Because it reads geometry, it catches exactly the class of bug text assertions miss -- the element is present and correct but laid out wrong.
 
-**At scale:** spatial assertions are sharpest when paired with the viewport sizing from Recipe 590, because "where does this render" has a different answer at every breakpoint. The pattern that pays off across many projects: a small set of layout smoke checks -- toast at top, primary CTA above the fold, sticky header pinned -- run as a `Scenario Outline` over your breakpoints, so a CSS change that only breaks the layout at `md` gets caught by the same handful of steps everywhere. Tune the `WEBSHIP_SELECTORS_OFFSET` tolerance once at the suite level rather than sprinkling pixel fudge factors through features; a single env-var value keeps every project's idea of "at the top" consistent and tweakable from CI without a code change.
+**At scale:** spatial assertions are sharpest when paired with the viewport sizing from Recipe 590, because "where does this render" has a different answer at every breakpoint. The pattern that pays off across many projects: a small set of layout smoke checks -- toast at top, primary CTA above the fold, sticky header pinned -- run as a `Scenario Outline` over your breakpoints, so a CSS change that only breaks the layout at `md` gets caught by the same handful of steps everywhere. Lean on the step's fixed band rather than sprinkling pixel fudge factors through features; one built-in definition keeps every project's idea of "at the top" consistent.
 
 ---
 
@@ -27863,15 +27805,15 @@ A template change reversed the breadcrumb trail -- the current page rendered fir
     Given I am on "/articles/42"
     # NOTE: the line below is intentionally wrong -- it claims Home comes
     # after Articles. Read the direction of "appear after" carefully:
-    #   Then the text "Home" should appear after the text "Articles"
+    #   Then the text "Home" should appear after the text "Articles" in the "nav.breadcrumb" element
     # The correct assertions, top of trail first, are:
-    Then the text "Articles" should appear after the text "Home"
-    And the text "My Article" should appear after the text "Articles"
+    Then the text "Articles" should appear after the text "Home" in the "nav.breadcrumb" element
+    And the text "My Article" should appear after the text "Articles" in the "nav.breadcrumb" element
 ```
 
-Ordering steps work on text node order in the DOM. They catch breadcrumb regressions, list-sort bugs, and table-row ordering issues.
+Ordering steps work on the order of the text in the DOM. They catch breadcrumb regressions, list-sort bugs, and table-row ordering issues.
 
-The direction trips people up, so read it literally: `"Articles" should appear after the text "Home"` passes when "Articles" comes *later* in document order than "Home" -- so the top of the breadcrumb is the text you name *second*. Under the hood the step finds both text nodes and compares their position in the DOM using the document's natural traversal order (the same order `compareDocumentPosition` reports), so it reflects source order, not visual order. That distinction matters: CSS flexbox `order` or `row-reverse` can paint elements in a different sequence than they sit in the DOM, and this assertion follows the DOM. For a breadcrumb that is exactly right -- you want to know the markup is in the correct order so it reads correctly to a screen reader, regardless of styling.
+The direction trips people up, so read it literally: `"Articles" should appear after the text "Home"` passes when "Articles" comes *later* in document order than "Home" -- so the top of the breadcrumb is the text you name *second*. Under the hood the step reads the visible text (`innerText`) of the element you name and compares the first place each text appears, so it reflects source order, not visual order. Without the `in the "..." element` part it reads the whole page, where a main menu that also says "Home" can decide the result -- which is why the example scopes it to the breadcrumb. That distinction matters: CSS flexbox `order` or `row-reverse` can paint elements in a different sequence than they sit in the DOM, and this assertion follows the DOM. For a breadcrumb that is exactly right -- you want to know the markup is in the correct order so it reads correctly to a screen reader, regardless of styling.
 
 **At scale:** ordering assertions are the cheapest guard against a whole family of regressions that text checks miss -- breadcrumbs reversed, a sorted list that quietly stopped sorting, table rows in the wrong sequence after a query change. Across many projects the high-value targets are the same: breadcrumbs, sorted result lists, step indicators, navigation menus. The catch to flag in review is the DOM-versus-visual gap -- if a project uses flexbox reordering for responsive layouts, an ordering assertion can pass while the rendered order is wrong, so reserve these for content where DOM order *is* the contract (accessibility, semantic sequence) and lean on spatial checks (Recipe 586) when the visual position is what matters.
 
@@ -27893,9 +27835,9 @@ The sticky header that holds the search box and cart icon stopped sticking after
 
 The top-offset variant asserts the element's vertical position relative to the viewport top. Use 0 for sticky headers, negative values for off-screen modals.
 
-This builds on the bounding-box read from Recipe 586 but pins one number: the box's `y` relative to the viewport top, after the scroll. `I scroll to bottom` moves the page as far down as it goes, then the assertion re-reads the header's position -- and a genuinely sticky header reports `y` near 0 because it stays glued to the top edge while the document slides under it. A header that lost its stickiness scrolls off and reports a large negative `y` (or vanishes from the box entirely), so the check fails. The registry's `offset` (default 60px, `WEBSHIP_SELECTORS_OFFSET`) is the tolerance band, so "a top offset of 0 pixels" forgives the handful of pixels a real browser rounds to. Negative offsets let you assert the opposite -- an off-screen drawer parked just above the fold. Sticky regressions are a classic shared-component failure that a short-page smoke test never catches, so this one short scenario, run over your breakpoints (Recipe 590), pays for itself many times over -- it catches a bug that otherwise surfaces as scattered "I can't find the cart" tickets.
+This builds on the bounding-box read from Recipe 586 but pins one number: the box's `y` relative to the viewport top, after the scroll. `I scroll to bottom` moves the page as far down as it goes, then the assertion re-reads the header's position -- and a genuinely sticky header reports `y` near 0 because it stays glued to the top edge while the document slides under it. A header that lost its stickiness scrolls off and reports a large negative `y` (or vanishes from the box entirely), so the check fails. The offset in the step is the smallest `y` it accepts: the element passes when its top is at or below that many pixels and its whole box fits inside the viewport, so "a top offset of 0 pixels" means "nothing cut off at the top". Negative offsets let you assert the opposite -- an off-screen drawer parked just above the fold. Sticky regressions are a classic shared-component failure that a short-page smoke test never catches, so this one short scenario, run over your breakpoints (Recipe 590), pays for itself many times over -- it catches a bug that otherwise surfaces as scattered "I can't find the cart" tickets.
 
-**Pro Tip:** keep the tolerance in the shared `WEBSHIP_SELECTORS_OFFSET` env var rather than fudging pixel values per feature. A single value means every project agrees on what "pinned to the top" means, and you can widen it once from CI if a particular browser image rounds positions differently, without editing a single feature file.
+**Pro Tip:** the offset in the step text is the whole contract -- there is no tolerance setting behind it. Keep the same offset in every feature that checks the same header rather than fudging pixel values per feature, so every project agrees on what "pinned to the top" means.
 
 ---
 
@@ -27912,13 +27854,15 @@ Configure breakpoints in `worldParameters`:
 module.exports = {
   default: {
     worldParameters: {
-      breakpoints: {
-        xs: 480,
-        sm: 640,
-        md: 768,
-        lg: 1024,
-        xl: 1280,
-        xxl: 1600,
+      selectors: {
+        breakpoints: {
+          xs:  { width: 480,  height: 800 },
+          sm:  { width: 640,  height: 900 },
+          md:  { width: 768,  height: 1024 },
+          lg:  { width: 1024, height: 768 },
+          xl:  { width: 1280, height: 900, default: true },
+          xxl: { width: 1600, height: 900 },
+        },
       },
     },
   },
@@ -27934,7 +27878,7 @@ Then use them in features:
     Then ".desktop-nav" should be hidden
 ```
 
-Or directly via pixel size:
+Or directly by breakpoint name:
 
 ```gherkin
   When I set the viewport to the "md" breakpoint
@@ -27942,7 +27886,7 @@ Or directly via pixel size:
 
 The named breakpoints make features readable; the pixel sizes make them precise.
 
-`worldParameters.breakpoints` overrides the registry's built-in map -- the shipped defaults are `xs 375x667 / sm 576x800 / md 768x1024 / lg 992x768 / xl 1200x900 (default) / xxl 1400x900 / xxxl 1920x1080`, and your config replaces the widths so a name resolves to *your* design system's pixels. When a step says `set the viewport to the "md" breakpoint`, the resolver looks up `md` in this map and calls Playwright's `page.setViewportSize()` with the matching dimensions; from then on every layout, visibility, and spatial assertion is measured at that width. That is the whole point of naming them: `md` in a feature file reads as intent, and the one number behind it lives in config where a designer can confirm it matches the CSS. The same map can be supplied at runtime via the `WEBSHIP_SELECTORS_BREAKPOINTS` env var as JSON, which matters for the next paragraph.
+`worldParameters.selectors.breakpoints` overrides the registry's built-in map -- the shipped defaults are `xs 375x667 / sm 576x800 / md 768x1024 / lg 992x768 / xl 1200x900 (default) / xxl 1400x900 / xxxl 1920x1080`, plus `mobile`, `tablet`, and `desktop` -- and your config replaces the sizes of the names it gives so a name resolves to *your* design system's pixels. When a step says `set the viewport to the "md" breakpoint`, the resolver looks up `md` in this map and calls Playwright's `page.setViewportSize()` with the matching dimensions; from then on every layout, visibility, and spatial assertion is measured at that width. That is the whole point of naming them: `md` in a feature file reads as intent, and the one number behind it lives in config where a designer can confirm it matches the CSS. The same map can be supplied at runtime via the `WEBSHIP_SELECTORS_BREAKPOINTS` env var as JSON, which matters for the next paragraph.
 
 **At scale:** breakpoints are configuration, not test logic, so they belong in `worldParameters` (or the `WEBSHIP_SELECTORS_BREAKPOINTS` env var), never hard-coded as raw pixel sizes inside features. Set it via the env var and CI can run the *same* feature files against a tablet-first profile one night and a desktop-first profile the next, no feature edits -- exactly what you want when a fleet of products share scenario templates but not a design system. Pin the breakpoint map per project in version control so "lg" means one thing in that suite forever; the alternative -- some features at named breakpoints, some at raw pixels -- is how you end up testing a width your CSS never uses and trusting a green run that proved nothing.
 
@@ -28080,17 +28024,18 @@ A five-step signup wizard saves progress to localStorage so users can leave and 
 
 ```gherkin
   Scenario: Wizard restores from saved state
-    Given the local storage "wizard.step" is set to "3"
-    And the local storage "wizard.data" is set to "{\"name\":\"Sara\",\"email\":\"sara@example.com\"}"
-    When I am on "/wizard"
+    Given I am on "/wizard"
+    And the local storage "wizard.step" is set to "3"
+    And the local storage "wizard.data" is set to "{\"name\":\"Jane Doe\",\"email\":\"user@example.com\"}"
+    When I reload the page
     Then ".wizard-step-3" should be visible within 2 seconds
-    And "input[name=name]" should have value "Sara"
-    And "input[name=email]" should have value "sara@example.com"
+    And "input[name=name]" should have value "Jane Doe"
+    And "input[name=email]" should have value "user@example.com"
 ```
 
 The seeded storage state makes the wizard think the user is mid-flow. Saves you from running steps 1-3 to test step 3.
 
-This is Recipe 574's storage seeding doing real work, and the JSON line is the detail to study. localStorage only stores strings -- the step does `localStorage.setItem('wizard.data', value)` and the value must already be a string -- so the object is hand-serialized in the Gherkin, with `\"` escaping the inner quotes (Cucumber's `{string}` honours backslash-escaped quotes, so the app reads back valid JSON it can `JSON.parse`). Note the step order looks like seed-then-navigate, but the working sequence is the one Recipe 574 spells out: navigate so the origin exists, the keys land, the wizard reads them on load. The three assertions then confirm the restore actually worked end to end -- the right step is showing *and* the fields repopulated -- which is the whole point, because a wizard that jumps to step 3 with empty fields is its own bug.
+This is Recipe 574's storage seeding doing real work, and the JSON line is the detail to study. localStorage only stores strings -- the step does `localStorage.setItem('wizard.data', value)` and the value must already be a string -- so the object is hand-serialized in the Gherkin, with `\"` escaping the inner quotes (Cucumber's `{string}` honours backslash-escaped quotes, so the app reads back valid JSON it can `JSON.parse`). Note the step order is the one Recipe 574 spells out: navigate so the origin exists, seed the keys, reload so the wizard reads them on load. The three assertions then confirm the restore actually worked end to end -- the right step is showing *and* the fields repopulated -- which is the whole point, because a wizard that jumps to step 3 with empty fields is its own bug.
 
 **At scale:** seeding storage to jump to a deep state is the single biggest runtime saving you can template across a fleet of wizard-heavy products. Every multi-step flow -- checkout, onboarding, application forms -- has the same shape, and across 20 suites the difference between "fill three steps to test the fourth" and "seed and land" is minutes per scenario multiplied by every run, every night. The discipline that keeps it honest: keep at least one *full* walk-through scenario that actually clicks through every step (so the seeding can't mask a broken step transition), and use the seeded shortcut for the many variations of "what happens when you return at step N". Store the seed payloads as named fixtures rather than inline JSON repeated across scenarios, so a schema change to `wizard.data` is one fixture edit, not a sweep through every feature that hard-codes the blob.
 
@@ -28102,9 +28047,12 @@ This is Recipe 574's storage seeding doing real work, and the JSON line is the d
 Consent has to be remembered across `www.example.com`, `shop.example.com`, and `help.example.com`, which means the consent cookie must be set on the apex `.example.com` domain. A refactor set it on `www.` instead, so users re-saw the banner on every subdomain and the analytics team flagged a sudden spike in consent prompts. The twelve built-in matchers check name and value, not domain -- so this is the case where you write a small custom step against the cookie object itself.
 
 ### Solution
-Use the world helper:
+Use webship-js's `friendly()` helper:
 
 ```js
+const { Then } = require('@cucumber/cucumber');
+const { friendly } = require('webship-js/tests/step-definitions/webship');
+
 Then(/^the cookie "([^"]*)" should be on domain "([^"]*)"$/, async function(name, domain) {
   const cookies = await this.page.context().cookies();
   const found = cookies.find(c => c.name === name);
@@ -28217,12 +28165,12 @@ Premium subscribers see a different dashboard, and testing it used to mean a rea
     Given the cookie "tier" is set to "premium"
     And I add "premium-banner" selector for "section[data-tier='premium']" css selector
     When I am on "/dashboard"
-    Then "premium-banner" should be visible within 2 seconds
+    Then I see visible premium-banner
 ```
 
 Cookie sets the state, named selector keeps the assertion readable. The combination scales to dozens of tier-aware scenarios.
 
-This is the chapter's two halves working together. The cookie step (Recipe 566) plants `tier=premium` in the context before navigation, so the server renders the premium dashboard on first paint -- no login, because the tier is carried by a cookie the test controls. The named-selector step (Recipe 578) registers `premium-banner` in the scenario's registry, so the assertion reads as the intent (`"premium-banner" should be visible`) rather than the raw `section[data-tier='premium']`. The web-first `within 2 seconds` polls until the banner appears. State and vocabulary are decoupled: the cookie decides *which* UI renders, the selector names *what* you check -- and because both are per-scenario, the free-tier scenario right next to it sets `tier=free` and registers nothing premium, with zero risk of bleed.
+This is the chapter's two halves working together. The cookie step (Recipe 566) plants `tier=premium` in the context before navigation, so the server renders the premium dashboard on first paint -- no login, because the tier is carried by a cookie the test controls. The named-selector step (Recipe 578) registers `premium-banner` in the scenario's registry, so the assertion reads as the intent (`I see visible premium-banner`) rather than the raw `section[data-tier='premium']`. The bare-name step reads the registry and waits up to five seconds for the banner to appear. State and vocabulary are decoupled: the cookie decides *which* UI renders, the selector names *what* you check -- and because both are per-scenario, the free-tier scenario right next to it sets `tier=free` and registers nothing premium, with zero risk of bleed.
 
 **At scale:** tier-, role-, and flag-aware UIs multiply fast across a fleet -- free/premium/enterprise times a dozen products is a lot of variants -- and the cookie-plus-selector pattern is what keeps that combinatorial space testable. Set the tier with a cookie instead of a login, and a tier change is one line, not a fixture account per tier per environment. Pull the tier selectors into a shared JSON file (Recipe 580) so `premium-banner` means the same element everywhere, and tag by tier (`@premium`, `@enterprise`) so CI can run a single tier's scenarios on demand and reports can break quality down by tier. The anti-pattern this replaces -- a logged-in fixture account per tier, duplicated feature files that drift -- is exactly the maintenance load that sinks a multi-project suite over time.
 
@@ -28247,6 +28195,9 @@ Before(async function() {
   await this.page.context().clearCookies();
   await this.page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   
+  // installFixtures, addCssSelector and addXpathSelector are methods of
+  // your own World (Recipe 160), not webship-js built-ins.
+
   // 2. Fixtures (idempotent -- only inserts missing rows)
   await this.installFixtures();
   
@@ -28321,7 +28272,7 @@ Scenario Outline: <endpoint> responds healthy
     | /api/ping       |
 ```
 
-**How It Works:** The API steps run on axios, not on the browser -- no page, no rendering, no settle logic -- so each probe costs milliseconds. The Scenario Outline expands into one independent, named scenario per row: a dead endpoint fails as `/api/version responds healthy` in the report instead of hiding inside a loop. When the API lives on a different host than the site, set it once with `Given the API base URL is "..."` and keep the table paths relative.
+**How It Works:** The API steps run on Playwright's API request client, not in the browser page -- no page, no rendering, no settle logic -- so each probe costs milliseconds. The Scenario Outline expands into one independent, named scenario per row: a dead endpoint fails as `/api/version responds healthy` in the report instead of hiding inside a loop. When the API lives on a different host than the site, set it once with `Given the API base URL is "..."` and keep the table paths relative.
 
 **At scale:** Standardize the endpoint names before you standardize the test -- `/api/health` on every service, not `/healthz` here and `/status` there. Once the convention holds, the cucumber JSON from twenty projects answers "which services are degraded right now?" with one query, which is the first portfolio-level quality signal most delivery managers ever get.
 
@@ -28335,7 +28286,7 @@ Before({ tags: '@with-articles' }, async function() {
 });
 ```
 
-**How It Works:** Cucumber's `Before({ tags })` option takes a tag expression and runs the hook only for matching scenarios -- everything else skips the cost entirely. The hook calls a test-only seeding endpoint through the world's API client before the browser does anything, so the data exists before the first navigation. Because the seed is per-scenario rather than per-suite, ordering does not matter and parallel shards never fight over shared fixtures. Scenarios declare their data needs in their tags, which means the feature file tells the whole truth.
+**How It Works:** Cucumber's `Before({ tags })` option takes a tag expression and runs the hook only for matching scenarios -- everything else skips the cost entirely. The hook calls a test-only seeding endpoint through an API client you attach to your World (`this.api`, see Recipe 159) before the browser does anything, so the data exists before the first navigation. Because the seed is per-scenario rather than per-suite, ordering does not matter and parallel shards never fight over shared fixtures. Scenarios declare their data needs in their tags, which means the feature file tells the whole truth.
 
 **At scale:** Standardize the tag vocabulary and the endpoint shape across projects -- `@with-articles`, `@with-users`, `/api/test/seed/*` -- and guard the seed routes so they only exist outside production. A QA lead who owns twenty suites should be able to read any scenario's tags and know its data requirements without opening a single hook file. That convention is worth more than any individual seed.
 
@@ -28412,7 +28363,7 @@ Tag-driven:
     And I press "Log in"
     And I fill in "code" with "000000"
     And I press "Verify"
-    Then "/dashboard" should be the current path
+    Then the path should be "/dashboard"
 ```
 
 **How It Works:** The mock step registers a `page.route()` handler against the `**/api/mfa/verify` glob -- the `**` matches any scheme and host, so the same pattern works on localhost and on staging. From that moment, any request the verification form sends to that endpoint never leaves the browser: Playwright fulfils it locally with your JSON, the app reads `{ "verified": true }`, and the flow proceeds. Everything else -- the username/password check, the redirect logic, the session cookie -- is the real application. You are not testing MFA itself here (do that in a dedicated lane with a test TOTP seed, or by hand); you are stopping MFA from blocking the two hundred scenarios that live behind it.
@@ -28501,8 +28452,8 @@ Tag-driven:
 
 ```gherkin
   Scenario: System dark mode triggers dark theme
-    Given I am on "/"
-    When I emulate "prefers-color-scheme: dark"
+    Given I emulate "prefers-color-scheme: dark"
+    When I am on "/"
     Then "html" should have attribute "data-theme" with value "dark"
 ```
 
@@ -28554,13 +28505,13 @@ Tag-driven:
     Then the total transfer size should be less than 500000
 ```
 
-**How It Works:** `I start recording network requests` is the built-in step that attaches Playwright response listeners and begins logging every request the page makes. Navigation then loads the homepage under that recorder. `the total transfer size should be less than 500000` is a custom step that sums each recorded response's `transferSize` (bytes over the wire, after compression) and asserts the total stays under your budget. Set the recorder before navigating, or the requests fire before anything is listening and the total reads zero.
+**How It Works:** `I start recording network requests` is the built-in step that attaches Playwright request listeners and begins logging every request the page makes. Navigation then loads the homepage under that recorder. `the total transfer size should be less than 500000` is a custom step that sums each recorded response's `transferSize` (bytes over the wire, after compression) and asserts the total stays under your budget. Set the recorder before navigating, or the requests fire before anything is listening and the total reads zero.
 
 **At scale:** A page-weight budget only bites if it is the same number across the portfolio -- pull the limit from an env var (say `PERF_BUDGET_BYTES`) so a heavier marketing site and a lean app each get a sane ceiling without editing the scenario. Feed the recorded totals into your report metadata and you get a weight-over-time trend per project, which is the chart that finally wins the "do we really need a fourth analytics script?" conversation.
 
 ### Recipe 616: The Third-Party-Free Smoke
 
-**Problem:** Legal signed a contract: no tracking fires before the visitor consents. Then a marketing manager adds a tag through Google Tag Manager without telling engineering, and now the analytics beacon fires on page one for every EU visitor -- a regulatory breach that lives in a third-party config nobody on your team can see in the codebase. The fine is real; the change that caused it never touched your repo.
+**Problem:** Legal signed a contract: no tracking fires before the visitor consents. Then a marketing manager adds a tag through Google Tag Manager without telling engineering, and now the analytics beacon fires on page one for every visitor -- a regulatory breach that lives in a third-party config nobody on your team can see in the codebase. The fine is real; the change that caused it never touched your repo.
 
 ```gherkin
   Scenario: Critical pageload is third-party-free
@@ -28587,7 +28538,7 @@ Tag-driven:
     Then the elapsed time should be under 3000 milliseconds
 ```
 
-**How It Works:** These three working steps are custom -- a timer-start, an interactivity wait, and an elapsed-time assertion -- because webship-js's philosophy is to wait for events, not clock time, so it ships no stopwatch of its own. The timer records a start mark; `wait until the page is interactive` resolves when the main thread is free enough to handle input (long tasks have drained); the final step asserts the delta stayed under budget. Note this is deliberately the one place you measure wall-clock time on purpose -- everywhere else, a fixed sleep is a smell. Here the elapsed number *is* the thing under test.
+**How It Works:** Two of these steps are custom -- a timer-start and an elapsed-time assertion -- because webship-js's philosophy is to wait for events, not clock time, so it ships no stopwatch of its own. The timer records a start mark; `wait until the page is interactive` is the built-in wait that resolves once the `body` is attached and `DOMContentLoaded` has fired; the final step asserts the delta stayed under budget. For a stricter definition of interactive (long tasks drained), replace the built-in wait with a custom one. Note this is deliberately the one place you measure wall-clock time on purpose -- everywhere else, a fixed sleep is a smell. Here the elapsed number *is* the thing under test.
 
 **At scale:** Performance gates are noisy on shared CI runners, where a busy host inflates timings and turns a real budget into a flaky one. Run these on a dedicated, consistently-sized runner, keep the budget in an env var per project, and treat a single breach as a warning, not an instant red -- track the trend across runs instead. A performance number is only a portfolio signal when every project measures it on comparable hardware.
 
@@ -28605,7 +28556,7 @@ Tag-driven:
     Then the response should match JSON Schema "fixtures/user.schema.json"
 ```
 
-**How It Works:** The GET runs on axios -- no browser, milliseconds per call. `the response should match JSON Schema "..."` is a custom step that loads a JSON Schema file and validates the response body against it, failing with the exact path that drifted (`/full_name` missing, `/age` is a string not a number). A schema is stricter and more honest than asserting a handful of fields by hand: it pins types, required keys, and structure in one artefact the API team can treat as the contract. Keep the schema in version control next to the test so a breaking change shows up as a failing diff, not a production incident.
+**How It Works:** The GET runs on Playwright's API request client -- no browser page, milliseconds per call. `the response should match JSON Schema "..."` is a custom step that loads a JSON Schema file and validates the response body against it, failing with the exact path that drifted (`/full_name` missing, `/age` is a string not a number). A schema is stricter and more honest than asserting a handful of fields by hand: it pins types, required keys, and structure in one artefact the API team can treat as the contract. Keep the schema in version control next to the test so a breaking change shows up as a failing diff, not a production incident.
 
 ### Recipe 619: The Error-Shape Contract
 
@@ -28620,7 +28571,7 @@ Tag-driven:
     And the JSON response should have property "error.docs_url"
 ```
 
-**How It Works:** The request deliberately asks for a resource that does not exist, so the API takes its error branch. `the API response code should be 404` confirms the status, then `the JSON response should have property "error.code"` (a custom dotted-path existence check, sibling to the JSON-pointer assertions in the fact sheet) verifies each field the error contract promises -- a machine-readable code, a human message, a link to the docs. Testing the error envelope, not just the status, is what makes the failure path as reliable as the success path.
+**How It Works:** The request deliberately asks for a resource that does not exist, so the API takes its error branch. `the API response code should be 404` confirms the status, then `the JSON response should have property "error.code"` (the built-in property-existence check, which takes a dot path or a JSON Pointer) verifies each field the error contract promises -- a machine-readable code, a human message, a link to the docs. Testing the error envelope, not just the status, is what makes the failure path as reliable as the success path.
 
 **At scale:** Errors should be uniform across every service you run, or your clients pay the integration tax forever. Lift this into a Scenario Outline that hits each service's known-404 endpoint and asserts the same three fields, and the table becomes the org-wide error-shape contract. The first time a new service ships with a bare `{message}` instead of the standard envelope, this catches it before any consumer does.
 
@@ -28658,7 +28609,7 @@ Tag-driven:
     Then the API response code should be 200
 ```
 
-**How It Works:** The body docstrings carry the same `idempotency_key` on both POSTs. The first call should create the resource and return `201 Created`; the second, carrying an identical key, should be recognised as a replay and return `200 OK` pointing at the resource already made -- not a second `201`, and crucially not a second charge. The status difference (`201` then `200`) is the observable proof the server de-duplicated. axios keeps the calls fast, and webship-js's API steps share state within the scenario so both requests run against the same backend in sequence.
+**How It Works:** The body docstrings carry the same `idempotency_key` on both POSTs. The first call should create the resource and return `201 Created`; the second, carrying an identical key, should be recognised as a replay and return `200 OK` pointing at the resource already made -- not a second `201`, and crucially not a second charge. The status difference (`201` then `200`) is the observable proof the server de-duplicated. The API request client keeps the calls fast, and webship-js's API steps share state within the scenario so both requests run against the same backend in sequence.
 
 **At scale:** Any endpoint that moves money or sends an irreversible action -- payments, orders, emails -- needs this guard, so standardise the key field name and the 201/200 convention across services and reuse the scenario shape everywhere. Tag these `@money` or `@critical`: a double-charge regression is the kind of failure where you want the whole portfolio's payment endpoints checked on every release, not just the service someone happened to touch.
 
@@ -28669,12 +28620,12 @@ Tag-driven:
 ```gherkin
   Scenario: Response carries rate-limit headers
     When I send a GET request to "/api/articles"
-    Then the response should contain the header "X-RateLimit-Limit"
-    And the response should contain the header "X-RateLimit-Remaining"
-    And the response should contain the header "X-RateLimit-Reset"
+    Then the API response should contain the header "X-RateLimit-Limit"
+    And the API response should contain the header "X-RateLimit-Remaining"
+    And the API response should contain the header "X-RateLimit-Reset"
 ```
 
-**How It Works:** A plain GET is enough -- the headers ride on every response, no need to actually exhaust the limit. `the response should contain the header "..."` is a custom header-existence assertion that inspects the response headers axios captured: the ceiling (`Limit`), how many calls remain in the window (`Remaining`), and when the window resets (`Reset`). Checking presence here is the point; the values change every request, but a missing header means clients are flying blind, and that is the regression you are guarding against.
+**How It Works:** A plain GET is enough -- the headers ride on every response, no need to actually exhaust the limit. `the API response should contain the header "..."` is the built-in header-existence assertion of the API steps; it inspects the headers of the last API response: the ceiling (`Limit`), how many calls remain in the window (`Remaining`), and when the window resets (`Reset`). Checking presence here is the point; the values change every request, but a missing header means clients are flying blind, and that is the regression you are guarding against.
 
 **At scale:** Rate-limiting is usually one shared gateway or middleware in front of many services, so when it regresses it regresses for all of them. Run this trio against one representative endpoint per service and you confirm the shared layer is intact everywhere with a handful of millisecond-cheap GETs. Standardise on one header convention (the `X-RateLimit-*` family) across the org so partners learn it once and the test reads identically in every repo.
 
@@ -28723,7 +28674,7 @@ Tag-driven:
       | foo bar        |
 ```
 
-**How It Works:** Each row is a known-bad address that *should* be rejected; the outline runs them as separate scenarios so you see exactly which malformed value slipped through. `I fill in "email" with "<value>"` is the built-in label-first field step -- it resolves the field by its label, then id/name/placeholder. After the button press triggers validation and `smartSettle` lets the message render, `I should see "valid email" near "email"` (a custom scoped-text step) confirms the error appeared next to the field. Keep a sibling scenario for the *valid* cases too, so a regex that rejects everything cannot pass this by being maximally strict.
+**How It Works:** Each row is a known-bad address that *should* be rejected; the outline runs them as separate scenarios so you see exactly which malformed value slipped through. `I fill in "email" with "<value>"` is the built-in label-first field step -- it resolves the field by its label, then placeholder, then name. After the button press triggers validation and `smartSettle` lets the message render, `I should see "valid email" near "email"` (a custom scoped-text step) confirms the error appeared next to the field. Keep a sibling scenario for the *valid* cases too, so a regex that rejects everything cannot pass this by being maximally strict.
 
 ### Recipe 625: The Password-Strength Bar
 
@@ -28772,7 +28723,7 @@ Tag-driven:
     Then ".autosave-status" should have text "Saved" within 1 second
 ```
 
-**How It Works:** `Given the system time is "..."` installs Playwright's clock control via `page.clock`, freezing time at a fixed instant. `I fill in the WYSIWYG field "Body" with the "Hello"` is the built-in rich-text step that types into the editor's `contenteditable` body rather than a plain input. Then `I advance the clock by 30 seconds` fast-forwards the page's virtual clock -- every `setTimeout` and `setInterval` waiting on that thirty-second mark fires instantly, so the autosave timer triggers without thirty real seconds passing. The status assertion then polls web-first until "Saved" appears. You test a half-minute behaviour in milliseconds.
+**How It Works:** `Given the system time is "..."` installs Playwright's clock control via `page.clock`, starting the page's clock at a fixed instant. `I fill in the WYSIWYG field "Body" with the "Hello"` is the built-in rich-text step that types into the editor's `contenteditable` body rather than a plain input. Then `I advance the clock by 30 seconds` fast-forwards the page's virtual clock -- every `setTimeout` and `setInterval` waiting on that thirty-second mark fires instantly, so the autosave timer triggers without thirty real seconds passing. The status assertion then polls web-first until "Saved" appears. You test a half-minute behaviour in milliseconds.
 
 **At scale:** Clock control turns every time-based feature -- autosave, session timeout, polling refresh, scheduled banners -- into a fast, deterministic test instead of a slow, flaky `wait`. Standardise on `Given the system time is "..."` at the top of these scenarios across products so the same fixed instant makes results reproducible, and tag them `@clock` so the time-dependent suite is easy to find and reason about when a timezone change breaks something.
 
@@ -28800,13 +28751,14 @@ Tag-driven:
 
 ```gherkin
   Scenario: Search updates after debounce
-    Given I am on "/search"
+    Given the system time is "2026-01-01T00:00:00Z"
+    And I am on "/search"
     When I fill in "q" with "play"
     And I advance the clock by 300 ms
-    Then ".search-result" should have a count of at least 1 within 2 seconds
+    Then ".search-result" should be visible within 2 seconds
 ```
 
-**How It Works:** Typing into the query field starts the debounce timer the search uses to avoid firing on every keystroke. `I advance the clock by 300 ms` jumps the page's virtual clock past that debounce threshold (clock control must be installed for the page first), so the deferred fetch fires immediately instead of after a real 300ms wait. The count assertion then polls web-first up to two seconds for results to render. You are testing the debounce *and* the result render deterministically -- the clock makes the timing exact rather than a hopeful sleep.
+**How It Works:** Typing into the query field starts the debounce timer the search uses to avoid firing on every keystroke. `I advance the clock by 300 ms` jumps the page's virtual clock past that debounce threshold (clock control must be installed for the page first, which is what `Given the system time is` does), so the deferred fetch fires immediately instead of after a real 300ms wait. The visibility assertion then polls web-first up to two seconds for the first result to render. You are testing the debounce *and* the result render deterministically -- the clock makes the timing exact rather than a hopeful sleep.
 
 ### Recipe 630: The No-Results Test
 
@@ -28830,10 +28782,10 @@ Tag-driven:
   Scenario: Suggestion appears for partial input
     Given I am on "/"
     When I fill in "q" with "play"
-    Then ".suggestions li" should have a count of at least 3 within 1 second
+    Then I wait until at least 3 elements match ".suggestions li"
 ```
 
-**How It Works:** Typing a partial query triggers the suggestion fetch. `should have a count of at least 3 within 1 second` is the web-first count assertion -- it polls the suggestion list every 100ms until at least three items exist or the second elapses, which neatly handles the async gap between typing and the dropdown populating without any manual wait. Asserting "at least 3" rather than an exact number keeps the test stable as the underlying content changes while still proving the suggestion machinery fired and returned useful results.
+**How It Works:** Typing a partial query triggers the suggestion fetch. `I wait until at least 3 elements match "..."` is the built-in minimum-count wait -- it polls the suggestion list every 100ms until at least three items exist or ten seconds elapse, and fails if they never do, which neatly handles the async gap between typing and the dropdown populating without any manual wait. Asserting "at least 3" rather than an exact number keeps the test stable as the underlying content changes while still proving the suggestion machinery fired and returned useful results.
 
 ### Recipe 632: The Highlight Test
 
@@ -28878,7 +28830,7 @@ Tag-driven:
     And the text "Article 42" should appear after the text "playwright"
 ```
 
-**How It Works:** `the text "X" should appear after the text "Y"` is the built-in ordering assertion -- it checks document source order, confirming each crumb sits after its parent in the trail. Chaining the three assertions pins the full ancestry: Home, then Articles, then the category, then the leaf. Asserting *order* rather than mere presence is what makes this meaningful -- a breadcrumb with all the right labels in the wrong sequence is still broken, and only the ordering check catches that.
+**How It Works:** `the text "X" should appear after the text "Y"` is the built-in ordering assertion -- it compares the first place each text appears in the page's visible text, confirming each crumb sits after its parent in the trail. Add `in the "nav.breadcrumb" element` when a menu above the breadcrumb holds the same words. Chaining the three assertions pins the full ancestry: Home, then Articles, then the category, then the leaf. Asserting *order* rather than mere presence is what makes this meaningful -- a breadcrumb with all the right labels in the wrong sequence is still broken, and only the ordering check catches that.
 
 ### Recipe 635: The Active-Menu-Item Test
 
@@ -28888,10 +28840,10 @@ Tag-driven:
   Scenario: Active menu item highlights
     Given I am on "/articles"
     Then "nav a[href='/articles']" should have class "active"
-    And "nav a[href='/']" should not have class "active"
+    And the element "nav a[href='/']" with the attribute "class" and the value containing "active" should not exist
 ```
 
-**How It Works:** Two complementary web-first assertions make this airtight. `should have class "active"` confirms the link matching the current path is highlighted; `should not have class "active"` confirms the *home* link is not -- guarding against the classic bug where the active state sticks to multiple items or to the wrong one. Testing both the positive and the negative is the trick: a highlight that turns *everything* active would pass a presence-only check but fails the negative assertion here.
+**How It Works:** Two complementary assertions make this airtight. `should have class "active"` (web-first) confirms the link matching the current path is highlighted; the attribute check confirms the *home* link carries no `active` class -- guarding against the classic bug where the active state sticks to multiple items or to the wrong one. Testing both the positive and the negative is the trick: a highlight that turns *everything* active would pass a presence-only check but fails the negative assertion here.
 
 ### Recipe 636: The Skip-Link Test
 
@@ -28937,11 +28889,11 @@ Tag-driven:
   Scenario: Switch to Arabic
     Given I am on "/en"
     When I click "العربية"
-    Then the path should match "^/ar"
+    Then the url should match "/ar(/|$)"
     And the page language should be "ar"
 ```
 
-**How It Works:** `When I click "العربية"` resolves the switcher by its visible text -- the native language name, which is exactly what a user sees and clicks -- so the test reads like the user's own action. The click triggers navigation, and `smartSettle` holds until the new locale page has loaded and gone quiet before either assertion runs. `the path should match "^/ar"` polls web-first against the URL until it starts with the Arabic locale prefix; the second assertion confirms the document's own `lang` attribute followed, which is the part screen readers and search engines actually read. Asserting both matters: a switcher that changes the URL but not the `<html lang>` is half-broken, and only checking both catches it.
+**How It Works:** `When I click "العربية"` resolves the switcher by its visible text -- the native language name, which is exactly what a user sees and clicks -- so the test reads like the user's own action. The click triggers navigation, and `smartSettle` holds until the new locale page has loaded and gone quiet before either assertion runs. `the url should match "/ar(/|$)"` tests the current URL against that regular expression, so it passes only under the Arabic locale prefix; the second assertion confirms the document's own `lang` attribute followed, which is the part screen readers and search engines actually read. Asserting both matters: a switcher that changes the URL but not the `<html lang>` is half-broken, and only checking both catches it.
 
 **At scale:** Drive this with a Scenario Outline over your full locale matrix and the native label for each -- one table row per language, the same scenario body. When several multilingual products share that table shape, "did the German switch break anywhere?" is a single tag query across reports rather than a manual click-through of every site.
 
@@ -28962,7 +28914,7 @@ Tag-driven:
 
 ### Recipe 640: The Currency-Formatting Test
 
-**Problem:** A German customer sees their total as `1,234.56 €` instead of `1.234,56 €` and reads it as one euro and change instead of over a thousand. Currency formatting is locale-specific in ways English-speaking developers forget -- the decimal and thousands separators swap, the symbol moves sides -- and the bug is invisible in the codebase because the number is correct; only its presentation is wrong. It breaks when someone formats with a hard-coded `toFixed(2)` and a literal comma instead of the locale-aware formatter.
+**Problem:** A customer on the German site sees their total as `1,234.56 €` instead of `1.234,56 €` and reads it as one euro and change instead of over a thousand. Currency formatting is locale-specific in ways English-speaking developers forget -- the decimal and thousands separators swap, the symbol moves sides -- and the bug is invisible in the codebase because the number is correct; only its presentation is wrong. It breaks when someone formats with a hard-coded `toFixed(2)` and a literal comma instead of the locale-aware formatter.
 
 ```gherkin
   Scenario Outline: Currency formats by locale
@@ -28982,7 +28934,7 @@ Tag-driven:
 
 ### Recipe 641: The Date-Locale Test
 
-**Problem:** `05/04/2026` means May 4th to an American and April 5th to everyone else, and that ambiguity has cancelled flights and missed deadlines. Date formatting is the most quietly dangerous locale bug because the wrong format is still a valid date -- nothing errors, nothing looks broken, the reader just understands the wrong day. And you cannot test it reliably against the real clock, because "two days ago" changes every time the suite runs.
+**Problem:** `05/04/2026` means May 4th in `en-US` and April 5th in most other locales, and that ambiguity has cancelled flights and missed deadlines. Date formatting is the most quietly dangerous locale bug because the wrong format is still a valid date -- nothing errors, nothing looks broken, the reader just understands the wrong day. And you cannot test it reliably against the real clock, because "two days ago" changes every time the suite runs.
 
 ```gherkin
   Scenario Outline: Date formats by locale
@@ -29113,11 +29065,11 @@ Tag-driven:
   Scenario: Action survives DOM mutation
     Given I am on "/dashboard"
     When I refresh the widget "stats"
-    And I click "View details" in the "stats" widget
-    Then "/stats" should be the current path
+    And I click "View details"
+    Then the path should be "/stats"
 ```
 
-**How It Works:** The widget refresh re-renders that part of the DOM, replacing the old nodes. The defence is that webship-js never holds a node reference across steps -- every action re-resolves its locator at the moment it runs, against the live DOM. So `I click "View details"` looks up the button fresh, after the refresh, and clicks whatever node currently matches -- there is no stale handle to go bad. On top of that, the AfterStep `smartSettle` lets the re-render's mutations and any in-flight fetch settle before the click resolves. The recipe proves a stable property: an action that fires *after* a mutation lands on the new element, not a ghost of the old one.
+**How It Works:** `I refresh the widget "stats"` is a custom step that triggers the widget's own refresh, which re-renders that part of the DOM, replacing the old nodes. The defence is that webship-js never holds a node reference across steps -- every action re-resolves its locator at the moment it runs, against the live DOM. So `I click "View details"` looks up the button fresh, after the refresh, and clicks whatever node currently matches -- there is no stale handle to go bad. On top of that, the AfterStep `smartSettle` lets the re-render's mutations and any in-flight fetch settle before the click resolves. The recipe proves a stable property: an action that fires *after* a mutation lands on the new element, not a ghost of the old one.
 
 **At scale:** Self-refreshing widgets -- live stats, notification bells, ticker tapes -- are everywhere in modern dashboards, and they are the number-one source of "works alone, flakes in the suite" reports. Make this guard a template across your dashboard-heavy projects so the re-resolution behaviour is tested, not assumed, and so a genuinely stale-prone custom step gets caught here instead of in a 2 a.m. CI run.
 
@@ -29133,7 +29085,7 @@ Tag-driven:
     Then exactly 1 POST request to "/api/save" should have been made
 ```
 
-**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion then counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
+**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion, a second custom step, then counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
 
 **At scale:** Double-submit protection is a property every form with a side effect needs and almost none get tested for. Standardize the custom step and the recording pattern across projects so any checkout, any "create" form, any irreversible action carries the same guard. One shared step, audited once, beats discovering per project which forms forgot to disable on submit.
 
@@ -29143,12 +29095,12 @@ Tag-driven:
 
 ```gherkin
   Scenario: Slow widget doesn't block first paint
-    Given the URL "/api/slow-widget" is delayed by 5000 ms
+    Given the URL "**/api/slow-widget" is delayed by 5000 ms
     When I am on "/"
     Then "h1" should be visible within 2 seconds
 ```
 
-**How It Works:** `Given the URL "/api/slow-widget" is delayed by 5000 ms` installs a `page.route()` handler that holds responses to the widget endpoint for five seconds before fulfilling them -- a deterministic slow dependency you control, no real network throttling needed. The assertion then demands the `h1` is visible within two seconds, a window that closes well before the widget can possibly arrive. If the page architecture renders the shell independently and hydrates the widget asynchronously, the header paints fast and the test passes; if the main content is gated behind that one slow call, the two-second budget expires and it fails. The deliberate gap between the 5s delay and the 2s budget is the whole design -- it forces the answer.
+**How It Works:** `Given the URL "**/api/slow-widget" is delayed by 5000 ms` installs a `page.route()` handler that holds requests to the widget endpoint for five seconds before letting them continue -- a deterministic slow dependency you control, no real network throttling needed. The assertion then demands the `h1` is visible within two seconds, a window that closes well before the widget can possibly arrive. If the page architecture renders the shell independently and hydrates the widget asynchronously, the header paints fast and the test passes; if the main content is gated behind that one slow call, the two-second budget expires and it fails. The deliberate gap between the 5s delay and the 2s budget is the whole design -- it forces the answer.
 
 **At scale:** Pick the one genuinely-slow-able dependency on each critical page and guard its independence. Across a portfolio this is how you stop "fast on staging, slow in production" surprises -- the failure tells you precisely which project coupled its first paint to a dependency it should have deferred, before a real user on a real phone finds out.
 
@@ -29158,14 +29110,14 @@ Tag-driven:
 
 ```gherkin
   Scenario: Component error renders boundary
-    Given the URL "/api/widget" returns status 500
+    Given the URL "**/api/widget" returns status 500
     When I am on "/dashboard"
     Then ".widget" should have class "error" within 5 seconds
     And ".widget" should contain text "couldn't load"
-    But ".widget" should not contain text "TypeError"
+    But I should not see "TypeError" in the ".widget" element
 ```
 
-**How It Works:** The mock forces the widget's data endpoint to return a 500, simulating a real backend failure deterministically. The three assertions then test the full contract of a good error boundary. `should have class "error"` confirms the boundary actually caught the failure and entered its error state. `should contain text "couldn't load"` confirms the user gets a human message instead of a blank box. And the `But ... should not contain text "TypeError"` is the assertion most teams forget: it proves the raw error did not leak into the UI -- no stack trace, no internal symbol names, nothing that exposes the implementation or alarms the reader. Each is web-first, polling up to its budget while the boundary renders. The boundary catches the error, the user sees a friendly message, and the raw error stays hidden.
+**How It Works:** The mock forces the widget's data endpoint to return a 500, simulating a real backend failure deterministically. The three assertions then test the full contract of a good error boundary. `should have class "error"` confirms the boundary actually caught the failure and entered its error state. `should contain text "couldn't load"` confirms the user gets a human message instead of a blank box. And the `But I should not see "TypeError" ...` line is the assertion most teams forget: it proves the raw error did not leak into the UI -- no stack trace, no internal symbol names, nothing that exposes the implementation or alarms the reader. The first two are web-first, polling up to their budget while the boundary renders; the negative check reads the widget once it has rendered. The boundary catches the error, the user sees a friendly message, and the raw error stays hidden.
 
 **At scale:** Every component that fetches its own data needs a boundary, and "no raw error text leaks to the user" is a portfolio-wide security and trust rule, not a per-widget nicety. Standardize the negative assertion -- never show `TypeError`, `undefined`, a stack frame -- across projects, and you catch the day a refactor strips a boundary and starts spilling internals into the page.
 
@@ -29326,7 +29278,7 @@ HEADLESS=false SLOW_MO=250 cucumber-js features/login.feature
 
 **How It Works:** `HEADLESS=false` tells `playwright.config.ts` to launch a real, visible browser window instead of the invisible headless one CI uses, so you actually see the page. `SLOW_MO=250` inserts a 250ms pause before each Playwright action, slowing the run to human-watchable speed -- without it the browser flashes through every step faster than you can follow. Run a single feature file, not the whole suite, so you are watching the one failure and not waiting through four hundred passing scenarios. Nine times out of ten the cause is obvious the instant you see it: the banner, the wrong tab, the element that was not there yet. This is the first tool to reach for, before any log-reading.
 
-**Pro Tip:** The default `SLOW_MO` is already 300ms in headed mode, so launching headed alone slows things down; bump or drop the value to taste. For a stubborn case, escalate to the inspector in Recipe 663 -- headed mode shows you *what* happens, the inspector lets you stop time and poke at *why*.
+**Pro Tip:** The default `SLOW_MO` is already 800ms in headed mode (300ms headless), so launching headed alone slows things down; bump or drop the value to taste. For a stubborn case, escalate to the inspector in Recipe 663 -- headed mode shows you *what* happens, the inspector lets you stop time and poke at *why*.
 
 ### Recipe 662: The Snippet-Generation Mode
 
@@ -29336,7 +29288,7 @@ HEADLESS=false SLOW_MO=250 cucumber-js features/login.feature
 cucumber-js --dry-run --format usage-json:snippets.json
 ```
 
-**How It Works:** `--dry-run` resolves and matches every step against the step definitions without launching a browser or executing anything -- pure parsing, near-instant. The `usage-json:snippets.json` formatter writes a report of which steps matched which definitions and, crucially, generates ready-to-paste snippet stubs for every step that matched nothing. Instead of discovering undefined steps one failed run at a time, you get the complete gap as a single file: here is every step the feature needs that the project does not yet have. Most of those gaps are usually covered by one of webship-js's 411 built-in steps once you adjust the phrasing -- so check the step reference before writing a custom definition you do not need.
+**How It Works:** `--dry-run` resolves and matches every step against the step definitions without launching a browser or executing anything -- pure parsing, near-instant. The `usage-json:snippets.json` formatter writes a report of which steps matched which definitions and, crucially, generates ready-to-paste snippet stubs for every step that matched nothing. Instead of discovering undefined steps one failed run at a time, you get the complete gap as a single file: here is every step the feature needs that the project does not yet have. Most of those gaps are usually covered by one of webship-js's 428 built-in steps once you adjust the phrasing -- so check the step reference before writing a custom definition you do not need.
 
 **At scale:** When a product owner authors scenarios in shared business language, this is how engineering measures the gap on day one -- run it, count the undefined steps, and you know the implementation cost before committing. Across projects that share a step package, the dry-run also tells you instantly which scenarios a given repo can already run unchanged versus which need new glue, which is exactly the question that decides whether a scenario is portable.
 
@@ -29379,7 +29331,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Administration"
 ```
 
-**How It Works:** `Given I am a logged in user with the "Webmaster" user` is the Drupal-flavoured authentication step -- it establishes a session for that named user before navigation, the same role-based shortcut the storage-state recipes earlier built by hand, here expressed in Drupal's own terms. The remaining two lines are plain webship-js: navigate to `/admin`, assert the admin landing text is present. The pattern is that the auth step carries the platform-specific knowledge and the rest stays universal, so the scenario reads the same shape whether the stack is Drupal, WordPress, or Laravel -- only the login line changes.
+**How It Works:** `Given I am a logged in user with the "Webmaster" user` is a custom Drupal-flavoured authentication step (Recipe 162 defines it) -- it establishes a session for that named user before navigation, the same role-based shortcut the storage-state recipes earlier built by hand, here expressed in Drupal's own terms. The remaining two lines are plain webship-js: navigate to `/admin`, assert the admin landing text is present. The pattern is that the auth step carries the platform-specific knowledge and the rest stays universal, so the scenario reads the same shape whether the stack is Drupal, WordPress, or Laravel -- only the login line changes.
 
 **At scale:** This is the lived reality behind this whole book -- one team maintaining the same admin smoke across an entire distribution's worth of Drupal sites. Standardize the role name (`Webmaster`, or whatever your distribution blesses) and the `/admin` smoke across every Drupal project, and onboarding a new site starts with a scenario you already trust rather than one you write from zero.
 
@@ -29394,7 +29346,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Dashboard"
 ```
 
-**How It Works:** `Given I am a logged in WordPress user with the "administrator" role` is the WordPress authentication step, establishing a session for that role before navigation -- the WordPress counterpart to the Drupal `Webmaster` step in the previous recipe. Notice the deliberate symmetry: the auth line absorbs everything platform-specific (role vocabulary, session mechanics), and the next two lines -- navigate, assert landing text -- are byte-for-byte the same pattern as Drupal's. The platform difference lives in exactly one step; the rest is portable.
+**How It Works:** `Given I am a logged in WordPress user with the "administrator" role` is a custom WordPress authentication step, establishing a session for that role before navigation -- the WordPress counterpart to the Drupal `Webmaster` step in the previous recipe. Notice the deliberate symmetry: the auth line absorbs everything platform-specific (role vocabulary, session mechanics), and the next two lines -- navigate, assert landing text -- are byte-for-byte the same pattern as Drupal's. The platform difference lives in exactly one step; the rest is portable.
 
 **At scale:** That symmetry is the point for a mixed-stack shop. When the Drupal smoke and the WordPress smoke differ only in the auth line, a QA engineer reads any project's admin scenario at a glance regardless of platform, and the cross-project reports line up cleanly -- "admin reachable" means the same thing and reports the same way whether the site runs WordPress, Drupal, or Laravel.
 
@@ -29409,7 +29361,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Horizon"
 ```
 
-**How It Works:** `Given I am authenticated as user 1` establishes a session for the user with that id before navigation -- Laravel apps identify users by record rather than by CMS role, so the step takes a user id instead of a role name. Same job as the Drupal and WordPress auth steps, different identifier. The remaining two lines are the identical universal pattern: navigate to the protected route, assert its landing text. Across all three stack recipes the structure holds -- one platform-specific auth line, then navigate-and-assert -- which is exactly what makes a single team's scenarios readable across wildly different backends.
+**How It Works:** `Given I am authenticated as user 1` is a custom step that establishes a session for the user with that id before navigation -- Laravel apps identify users by record rather than by CMS role, so the step takes a user id instead of a role name. Same job as the Drupal and WordPress auth steps, different identifier. The remaining two lines are the identical universal pattern: navigate to the protected route, assert its landing text. Across all three stack recipes the structure holds -- one platform-specific auth line, then navigate-and-assert -- which is exactly what makes a single team's scenarios readable across wildly different backends.
 
 **At scale:** For an agency or platform team running Drupal, WordPress, and Laravel side by side, this three-recipe set is the template: pick the auth step that matches the stack, keep everything below it identical. The protected-route smoke then means the same thing in every report regardless of framework, and a new project inherits a working admin scenario the moment you swap in the right login line.
 
@@ -29528,7 +29480,7 @@ Build for the long term. Cover what matters. Delete what doesn't -- a suite full
 
 ---
 
-That closes the recipe library. Six hundred and seventy-five recipes across forty-nine chapters. Each one is a small tool. Together they form a toolkit large enough to test almost anything a modern web application can throw at you.
+That closes the recipe library. Six hundred and nine recipes, numbered up to 675, across forty-nine chapters. Each one is a small tool. Together they form a toolkit large enough to test almost anything a modern web application can throw at you.
 
 Build the test suite you wish you'd inherited.
 
@@ -29539,7 +29491,7 @@ Build the test suite you wish you'd inherited.
 
 ---
 
-The framework behind every recipe in this book ships with **411 built-in steps** across 36 step files. They cover navigation, forms, modals, tables, iframes, the clock, the network, downloads, video, XML, YAML, pointer gestures, advanced field types, console health, and a hundred other concerns. For most tests you write, the right answer is to pick a built-in step and move on.
+The framework behind every recipe in this book ships with **428 built-in steps** across 36 step files. They cover navigation, forms, modals, tables, iframes, the clock, the network, downloads, video, XML, YAML, pointer gestures, advanced field types, console health, and a hundred other concerns. For most tests you write, the right answer is to pick a built-in step and move on.
 
 But not always. Sometimes the right answer is to write a custom step -- a step the built-in vocabulary cannot express cleanly. And sometimes the right answer is to write a custom step that **violates** the built-in patterns, because your domain is different from the average and the conventional pattern is the anti-pattern *for you*.
 
@@ -29555,7 +29507,7 @@ We use the **`webshipco-automated-testing`** suite -- the tests that ship at `gi
 
 The temptation in any test framework is to treat the official patterns as gospel and call everything else an anti-pattern. That framing is wrong. Both are important.
 
-A **pattern** is a default that pays off most of the time. Use `When I fill in "X" with "Y"` instead of writing `await page.fill('input[name=X]', 'Y')` in raw Playwright. The built-in is not just shorter -- it resolves the field by its visible label first, then falls back to id, name, and placeholder, and after it runs, the AfterStep hook settles the page (in-flight AJAX at zero, pending timers drained, DOM quiet) before the next step fires. The pattern is the right answer 95% of the time. The remaining 5% is the danger zone for newcomers who don't yet see when the pattern breaks down.
+A **pattern** is a default that pays off most of the time. Use `When I fill in "X" with "Y"` instead of writing `await page.fill('input[name=X]', 'Y')` in raw Playwright. The built-in is not just shorter -- it resolves the field by its visible label first, then falls back to placeholder and name, and after it runs, the AfterStep hook settles the page (in-flight AJAX at zero, pending timers drained, DOM quiet) before the next step fires. The pattern is the right answer 95% of the time. The remaining 5% is the danger zone for newcomers who don't yet see when the pattern breaks down.
 
 An **anti-pattern** is a default that's wrong **in a specific context**. Putting business-logic assertions in a feature file is an anti-pattern -- features should describe behaviour, not enforce invariants. But hand-rolling a custom step to wrap a 12-line repetition is **not** an anti-pattern. It's the right tool. The mistake is using a custom step for something a built-in would cover -- duplicate vocabulary, harder to maintain, harder for newcomers to find.
 
@@ -29618,27 +29570,27 @@ Three lines, three assertions: page reachable, header working, footer working. I
   Scenario: Check services (without custom steps)
     Given I am on "/services"
      Then I should see "Services"
-      And I should see "Services" in the "header" region
-      And I should see "Docs" in the "header" region
-      And I should see "Blog" in the "header" region
-      And I should see "Contact" in the "footer" region
-      And I should see "About us" in the "footer" region
-      And I should see "Privacy" in the "footer" region
-      And I should see "Copyright" in the "footer" region
-      And I should see "Webship" in the "footer" region
-      And I should see "Github" in the "footer" region
-      And I should see "Gitlab" in the "footer" region
-      And I should see "Bitbucket" in the "footer" region
-      And I should see "X" in the "footer" region
-      And I should see "Linkedin" in the "footer" region
-      And I should see "Youtube" in the "footer" region
+      And I should see "Services" in the "header" element
+      And I should see "Docs" in the "header" element
+      And I should see "Blog" in the "header" element
+      And I should see "Contact" in the "footer" element
+      And I should see "About us" in the "footer" element
+      And I should see "Privacy" in the "footer" element
+      And I should see "Copyright" in the "footer" element
+      And I should see "Webship" in the "footer" element
+      And I should see "Github" in the "footer" element
+      And I should see "Gitlab" in the "footer" element
+      And I should see "Bitbucket" in the "footer" element
+      And I should see "X" in the "footer" element
+      And I should see "Linkedin" in the "footer" element
+      And I should see "Youtube" in the "footer" element
 ```
 
-Sixteen lines vs three. Across ten feature files, that's a hundred lines of repetition saved -- and replaced with two domain sentences that read like spec language.
+Fifteen assertion lines vs three. Across ten feature files, that's a hundred lines of repetition saved -- and replaced with two domain sentences that read like spec language.
 
 That's the case for custom steps. It's also the case against custom steps when the saving is small. If you only run a check once, copy-paste two lines and move on. The custom step pays off when the repetition crosses a threshold -- our rule is **three uses or more**. Two uses, copy-paste. Three uses, extract.
 
-**At scale:** the two-step ratio is the number to copy, not the steps themselves. When you run suites across twenty projects, audit each project's custom-step file the way you audit dependencies: every custom step is vocabulary the next engineer has to learn and your team has to maintain. A suite with two custom steps and 411 built-ins transfers to a new QA engineer in an afternoon. A suite with eighty custom steps is a private dialect -- nobody arrives fluent, and every move between projects costs a week of relearning.
+**At scale:** the two-step ratio is the number to copy, not the steps themselves. When you run suites across twenty projects, audit each project's custom-step file the way you audit dependencies: every custom step is vocabulary the next engineer has to learn and your team has to maintain. A suite with two custom steps and 428 built-ins transfers to a new QA engineer in an afternoon. A suite with eighty custom steps is a private dialect -- nobody arrives fluent, and every move between projects costs a week of relearning.
 
 ---
 
@@ -29659,7 +29611,7 @@ The homepage scenario uses only built-ins:
 ```gherkin
 Scenario: Check newsletter in homepage
   Given I am on the homepage
-   When I fill in "Email" with "wspowage5@gmail.com"
+   When I fill in "Email" with "user@example.com"
     And I press "Submit"
     And I wait max of 3 seconds
     And I click "Privacy"
@@ -29669,11 +29621,11 @@ Scenario: Check newsletter in homepage
 
 Seven steps, seven built-ins. No custom needed. The scenario is readable, runnable, and maintainable by anyone -- no need to grep the step definitions to understand what's happening.
 
-There is more machinery here than the surface shows. `I fill in "Email"` resolves the field by its visible label first, then falls back to id, name, and placeholder -- so a markup refactor that keeps the label keeps the test green. And the `I wait max of 3 seconds` lines are max-waits, not sleeps: in webship-js 2.0 they return the moment smartSettle reports the page quiet (in-flight fetch/XHR at zero, pending timers drained, DOM unchanged for 250ms), and the AfterStep hook already runs the same settle after every press and click. The waits cost almost nothing on a fast page and save the scenario on a slow one.
+There is more machinery here than the surface shows. `I fill in "Email"` resolves the field by its visible label first, then falls back to placeholder and name -- so a markup refactor that keeps the label keeps the test green. And the `I wait max of 3 seconds` lines are max-waits, not sleeps: in webship-js 2.0 they return the moment smartSettle reports the page quiet (in-flight fetch/XHR at zero, pending timers drained, DOM unchanged for 250ms), and the AfterStep hook already runs the same settle after every press and click. The waits cost almost nothing on a fast page and save the scenario on a slow one.
 
 ### Recipe
 
-Reach for a built-in first. Only consider a custom step when you find yourself repeating the same 3-5 line block in many features. The built-in vocabulary is large -- 411 steps, 750 recipes across this book. Most flows you'll write are already covered.
+Reach for a built-in first. Only consider a custom step when you find yourself repeating the same 3-5 line block in many features. The built-in vocabulary is large -- 428 steps, 684 recipes across this book. Most flows you'll write are already covered.
 
 **At scale:** the built-ins are the only vocabulary guaranteed identical on every project you own. A QA engineer who reads `When I fill in "Email"` on project one reads the same step, with the same behaviour, on project forty -- custom steps never make that promise. Teams that hold the built-ins-first line can move people between products without a relearning tax, and their feature files stay reviewable by whoever happens to be on call.
 
@@ -29681,7 +29633,7 @@ Reach for a built-in first. Only consider a custom step when you find yourself r
 
 ## Recipe 677: When a Custom Step Wins
 
-Now the opposite moment. You are onboarding the third site this quarter, and for the third time you paste the same fifteen `I should see ... in the ... region` lines into every page-check feature. The week after, marketing adds a "Pricing" link to the header, and you spend an afternoon updating thirty feature files across three repos. That afternoon is the argument for a custom step.
+Now the opposite moment. You are onboarding the third site this quarter, and for the third time you paste the same fifteen `I should see ... in the ... element` lines into every page-check feature. The week after, marketing adds a "Pricing" link to the header, and you spend an afternoon updating thirty feature files across three repos. That afternoon is the argument for a custom step.
 
 ### Use a custom step when
 
@@ -29724,7 +29676,7 @@ Then(/^I should have a working <thing>$/, async function () {
 
 Three moving parts: the region selector, the required-texts list, and the friendly failure message. Lift them into the step. Reuse forever.
 
-One honest caveat about the implementation: `textContent()` is a point-in-time read. The built-in web-first assertions poll every 100ms for up to 5 seconds before giving up; a raw `assert.ok` does not. You get away with it here because the step runs after navigation has already settled -- each page load gets a smartSettle budget of up to 3 seconds (body attached, then domcontentloaded, then network-idle probes, AJAX and timers at zero, DOM quiet for 250ms) before your `Then` fires. If your header hydrates late through a path smartSettle cannot see, assert through the built-in web-first steps inside the region instead of one big `textContent` grab.
+One honest caveat about the implementation: `textContent()` is a point-in-time read. The built-in web-first assertions poll every 100ms for up to 5 seconds before giving up; a raw `assert.ok` does not. You get away with it here because the step runs after navigation has already settled -- each page load gets a smartSettle budget of up to 10 seconds (body attached, then domcontentloaded, then network-idle probes, AJAX and timers at zero, DOM quiet for 250ms) before your `Then` fires. If your header hydrates late through a path smartSettle cannot see, assert through the built-in web-first steps inside the region instead of one big `textContent` grab.
 
 **At scale:** keep the shape, swap the ingredients. The region selector and the required-texts list are the only two things that differ between projects, so a shared implementation plus a per-project fixture file (Recipe 694) gives you one tested loop and twenty small data files -- not twenty diverging copies of the loop.
 
@@ -29796,7 +29748,7 @@ Scenario: Place a valid order
   Given I am on "/products/42"
   When I click "Add to cart"
   And I am on "/checkout"
-  And I fill in "address" with "10 Downing St"
+  And I fill in "address" with "1 Example Street"
   ...
   Then I should see "Order confirmed"
 ```
@@ -29871,7 +29823,7 @@ Then(/^the order should be marked paid$/, async function () {
 
 The World is per-scenario. No leakage. No mystery failures.
 
-Why this works: Cucumber constructs a fresh World object for every scenario and binds it to `this` in your step functions and hooks -- the same object the 411 built-in steps use for `this.page` and `this.launchUrl`, which is why your transient state belongs there too. A module-level variable, by contrast, lives as long as the Node process: it survives across scenarios within a run and resets between runs, which is exactly the half-life that produces order-dependent results.
+Why this works: Cucumber constructs a fresh World object for every scenario and binds it to `this` in your step functions and hooks -- the same object the 428 built-in steps use for `this.page` and `this.launchUrl`, which is why your transient state belongs there too. A module-level variable, by contrast, lives as long as the Node process: it survives across scenarios within a run and resets between runs, which is exactly the half-life that produces order-dependent results.
 
 **At scale:** order dependence is the flake you cannot reproduce on demand, and it gets worse the moment you parallelise CI -- different workers run different scenario subsets, so the "order" changes per run, per shard, per retry. If one suite in your portfolio only fails when run in full on Tuesdays, grep its step definitions for module-level `let` declarations before you blame the environment.
 
@@ -29993,7 +29945,7 @@ When in doubt about extraction, apply the **three-line test**:
 
 If any of the three trips, the custom step is worth the small overhead. If none trips, inline is fine.
 
-The webshipco "working header" step trips all three: used in 9 features, the inline version would be 4 lines, and the team had standardised on the "working" vocabulary in stand-ups.
+The webshipco "working header" step trips all three: used in 9 features, the inline version would be 3 lines, and the team had standardised on the "working" vocabulary in stand-ups.
 
 ---
 
@@ -30021,7 +29973,7 @@ A team that just learned about custom steps will often re-implement built-ins. *
 
 The webshipco features use only `I fill in...`, `I press...`, `I click...`, `I should see...`. They never re-spell the same built-in. That discipline keeps the vocabulary small and learnable.
 
-The duplicate also tends to be *worse* than the original. The built-in `I fill in` resolves fields label-first with id, name, and placeholder fallbacks, and the AfterStep hook settles the page after it runs; a hand-rolled `I enter ... into ...` usually pins one selector strategy and skips the settle. You pay twice -- once in vocabulary, once in reliability.
+The duplicate also tends to be *worse* than the original. The built-in `I fill in` resolves fields label-first with placeholder and name fallbacks, and the AfterStep hook settles the page after it runs; a hand-rolled `I enter ... into ...` usually pins one selector strategy and skips the settle. You pay twice -- once in vocabulary, once in reliability.
 
 **At scale:** duplicate vocabulary is a portfolio tax. If project A says `I enter` and project B says `I fill in` for the same behaviour, every engineer who moves between them mistypes steps for a week, and AI-assisted scenario generation (Chapter 29) inherits the confusion. Adopt one rule everywhere: before any new step merges, the author greps the step reference (Chapter 33) for the behaviour. Five minutes of reading routinely deletes the PR.
 
@@ -30058,12 +30010,29 @@ Then import in the step file. The World stays small; the fixtures live where the
 
 ## Recipe 693: The Pattern -- Step Composition
 
-When you have several useful small steps, compose them into a larger one. The Cucumber runtime exposes `this.runStep('step text')`:
+When you have several useful small steps, compose them into a larger one. Cucumber-js has no way to run one step from inside another, so the small steps and the composed one share plain helper functions:
 
 ```js
+// tests/support/chrome-checks.js
+async function assertWorkingHeader(page) { /* the header checks */ }
+async function assertWorkingFooter(page) { /* the footer checks */ }
+module.exports = { assertWorkingHeader, assertWorkingFooter };
+
+// tests/step-definitions/chrome.steps.js
+const { Then } = require('@cucumber/cucumber');
+const { assertWorkingHeader, assertWorkingFooter } = require('../support/chrome-checks');
+
+Then(/^I should have a working header$/, async function () {
+  await assertWorkingHeader(this.page);
+});
+
+Then(/^I should have a working footer$/, async function () {
+  await assertWorkingFooter(this.page);
+});
+
 Then(/^I should see a working brand page$/, async function () {
-  await this.runStep('I should have a working header');
-  await this.runStep('I should have a working footer');
+  await assertWorkingHeader(this.page);
+  await assertWorkingFooter(this.page);
 });
 ```
 
@@ -30099,7 +30068,7 @@ When you write a custom step that performs an action, **wait the built-in way**:
 When(/^I subscribe to the newsletter with "([^"]+)"$/, async function (email) {
   await this.page.fill('#email', email);
   await this.page.click('button[type=submit]');
-  await this.smartSettle();   // <-- reuse the BBR smart-wait
+  await this.smartSettle();   // <-- reuse the built-in smart-wait
 });
 ```
 
@@ -30116,14 +30085,16 @@ A custom step that *does* something and a built-in assertion that *verifies* it 
     Given I am on the homepage
     When I fill in "Email" with "test@example.com"
     And I press "Submit"
-    Then I should see "Subscribed"   # built-in assertion
+    # built-in assertion
+    Then I should see "Subscribed"
 ```
 
 If "subscribe" were too complex for built-ins, you'd custom-step it:
 
 ```gherkin
     When I subscribe to the newsletter with "test@example.com"
-    Then I should see "Subscribed"   # still a built-in
+    # still a built-in
+    Then I should see "Subscribed"
 ```
 
 Custom for the **doing**, built-in for the **checking**. The asymmetry is intentional -- assertions should read like a spec, and the built-ins were designed for that.
@@ -30141,7 +30112,7 @@ Then(/^I should have a broken header$/, ...);
 Just to mirror the working-header positive. **Use the existing built-in negation:**
 
 ```gherkin
-Then I should not see "Services" in the "header" region
+Then I should not see "Services" in the "header" element
 ```
 
 Negation is rare enough that built-ins cover it. Custom steps for negatives clutter the vocabulary.
@@ -30288,7 +30259,7 @@ Scenario: Apply a coupon
 
 The scenario is the executable specification. The development task is "make it green."
 
-One detail makes red trustworthy in webship-js: there are no static sleeps anywhere in its 411 built-in steps. `eventually I should see ... within 5 seconds` polls the page's text every 100ms until the deadline, and after every state-changing step an AfterStep hook runs `smartSettle(page, 1500)` -- waiting until pending fetch/XHR calls hit zero, pending timers hit zero, and the DOM has been quiet for at least 250ms. So when this scenario goes red, it is because the behaviour is missing, not because the assertion fired while an AJAX call was still in flight. An honest red is what makes green mean something.
+One detail makes red trustworthy in webship-js: there are no static sleeps anywhere in its 428 built-in steps. `eventually I should see ... within 5 seconds` polls the page's text every 100ms until the deadline, and after every state-changing step an AfterStep hook runs `smartSettle(page, 1500)` -- waiting until pending fetch/XHR calls hit zero, pending timers hit zero, and the DOM has been quiet for at least 250ms. So when this scenario goes red, it is because the behaviour is missing, not because the assertion fired while an AJAX call was still in flight. An honest red is what makes green mean something.
 
 ---
 
@@ -30339,7 +30310,7 @@ Feature: Coupon discounts
 
 The header section is North's "user story" -- role, action, value. The scenario is the example that proves the story.
 
-Webship-js bakes the same translation into its step engine. `When I fill in "code" with "SAVE10"` resolves "code" label-first -- the step looks for the visible label before falling back to id, name, or placeholder. You write the word the shopper sees on the screen; the step finds the input behind it. That is North's idea running at selector depth: the scenario speaks user, the framework speaks DOM, and the translation happens in the one place equipped to do it.
+Webship-js bakes the same translation into its step engine. `When I fill in "code" with "SAVE10"` resolves "code" label-first -- the step looks for the visible label before falling back to placeholder or name. You write the word the shopper sees on the screen; the step finds the input behind it. That is North's idea running at selector depth: the scenario speaks user, the framework speaks DOM, and the translation happens in the one place equipped to do it.
 
 ### Recipe
 Keep the user-language tier in feature files. Never let implementation vocabulary leak in. If you write `When I post to /api/coupons/apply`, you've lost the user lens. Rewrite as `When I click "Apply"`.
@@ -30429,22 +30400,22 @@ Watch a new hire's first PR. They need a logged-in user, find a feature file tha
 # Imperative (avoid in scenarios)
 Scenario: User logs in
   Given I am on "/user/login"
-  When I fill in "username" with "alice"
+  When I fill in "username" with "editor1"
   And I fill in "password" with "secret"
   And I click "Submit"
   Then I should see "Welcome"
 
 # Declarative (prefer)
 Scenario: User logs in
-  When I log in as "alice"
+  When I log in as "editor1"
   Then I should see "Welcome"
 ```
 
 The declarative version reads like a spec. The imperative click-by-click belongs inside the custom step `When I log in as "X"`.
 
-Webship-js's 411 built-in steps are deliberately imperative -- fill, click, select, check, assert. They are the assembly language. Custom steps are the domain language you compile down to it. The discipline is keeping each tier pure: scenarios say *what* in product words; custom steps say *how* in built-ins.
+Webship-js's 428 built-in steps are deliberately imperative -- fill, click, select, check, assert. They are the assembly language. Custom steps are the domain language you compile down to it. The discipline is keeping each tier pure: scenarios say *what* in product words; custom steps say *how* in built-ins.
 
-**At scale:** declarative steps are what make a step library portable across a portfolio. `When I log in as "alice"` reads identically on every product, even when one login is a modal and another is a dedicated page -- the per-project step definition absorbs the difference. Teams that share declarative vocabulary across twenty suites can review each other's scenarios in minutes; teams that share imperative click-lists share nothing.
+**At scale:** declarative steps are what make a step library portable across a portfolio. `When I log in as "editor1"` reads identically on every product, even when one login is a modal and another is a dedicated page -- the per-project step definition absorbs the difference. Teams that share declarative vocabulary across twenty suites can review each other's scenarios in minutes; teams that share imperative click-lists share nothing.
 
 ### Recipe
 When a sequence of steps occurs more than three times in your feature files, declarativise it -- extract the imperatives into a named custom step. The scenario reads better; the implementation hides where it should.
@@ -30457,7 +30428,7 @@ When a sequence of steps occurs more than three times in your feature files, dec
 Cucumber originated as RSpec's "Story Runner" in 2008 (Aslak Hellesøy). It became `cucumber-ruby`, then `cucumber-jvm`, then `cucumber-js`. Each port preserved the Gherkin syntax but adapted to its host language. The Cucumber Book (Wynne, Hellesøy, 2012; second edition 2017) codified the practice: features as documentation, steps as code, tags as configuration.
 
 ### Webship-js translation
-Webship-js builds on cucumber-js v10 -- the latest JavaScript port. Most of *The Cucumber Book*'s advice carries over verbatim: write declarative scenarios, share setup via Background, parameterise with Scenario Outlines, use tags for environment-aware runs.
+Webship-js builds on cucumber-js v12 -- the latest JavaScript port. Most of *The Cucumber Book*'s advice carries over verbatim: write declarative scenarios, share setup via Background, parameterise with Scenario Outlines, use tags for environment-aware runs.
 
 The lineage is worth citing when someone on your team calls Gherkin "the new thing we're trying". The syntax has been earning its keep in production suites since 2008. The tools underneath kept changing -- Ruby to JVM to JavaScript, Selenium to Playwright -- but a feature file written in 2010 still reads exactly like one written today. That tells you which part was the durable idea: the language, not the runner.
 
@@ -30488,7 +30459,7 @@ It tests almost nothing. But it proves: the test framework runs, the fixture ser
 
 In webship-js terms, that one scenario proves more than it reads. The browser launched with your `BROWSER` and `HEADLESS` settings. `LAUNCH_URL` points at a server that actually answers. The smart-wait init scripts installed cleanly. The JSON report landed in `tests/reports/`. The CI runner has every system dependency Playwright needs. Each of those fails loudly and cheaply now -- or mysteriously and expensively later, underneath your fiftieth scenario.
 
-**At scale:** turn the skeleton into a template repository. A new project means clone, set `LAUNCH_URL`, pick the matching pipeline from the thirteen CI configs webship-js ships (GitHub Actions through Bamboo), and be green in CI inside an hour. Track that hour -- time-to-first-green is the most honest onboarding metric a multi-project team has. When project number seven takes three days, your scaffold needs work, not your people.
+**At scale:** turn the skeleton into a template repository. A new project means clone, set `LAUNCH_URL`, pick the matching pipeline from the fifteen CI configs webship-js ships (GitHub Actions through Bamboo), and be green in CI inside an hour. Track that hour -- time-to-first-green is the most honest onboarding metric a multi-project team has. When project number seven takes three days, your scaffold needs work, not your people.
 
 ### Recipe
 First scenario of a new project: write the walking skeleton, get it green in CI, then everything else.
@@ -30535,7 +30506,7 @@ The five aren't synonyms. Each fits a different testing problem.
 ### Webship-js translation
 Teams blur these words daily -- someone says "mock the API" and means stub it; someone else builds a true mock with expectations and wonders why it breaks on every refactor. The five names matter because each one fails differently when the system changes.
 
-In acceptance tests, you primarily use **stubs** (`the URL "/api/x" returns the JSON: """{"data":"..."}"""`)  and **spies** (`I start recording network requests` + `Then a POST request to "/api/y" should have been made`). Fakes happen at the fixture-server level. Mocks are rare in browser tests -- you usually want stubs and assertions, not pre-programmed expectations.
+In acceptance tests, you primarily use **stubs** (`the URL "**/api/x" returns the JSON: """{"data":"..."}"""`) and **spies** (`I start recording network requests` + `Then a POST request to "/api/y" should have been made`). Fakes happen at the fixture-server level. Mocks are rare in browser tests -- you usually want stubs and assertions, not pre-programmed expectations.
 
 Under the hood, the stub steps register a `page.route()` interception with glob matching -- a pattern like `**/api/x` catches the call wherever it originates -- and answer from your canned JSON without the request ever leaving the browser. The spy steps record traffic as it happens so you can assert on it afterwards. The same family covers the network conditions themselves: `is blocked`, `is delayed by 2000 ms`, `the network is offline` -- doubles for the wire, not just the responses.
 
@@ -30594,7 +30565,7 @@ Don't dogmatically follow the pyramid. If your unit tests are mostly testing you
 ## Recipe 715: The Honeycomb (Schaffer, 2018)
 
 ### Idea
-Andre Schaffer's **honeycomb** is yet another shape: a small core of integration tests, with a thin shell of unit tests around individual modules and a thin top of end-to-end tests. Used at Spotify and similar microservices shops.
+Andre Schaffer's **honeycomb** is yet another shape: a small core of integration tests, with a thin shell of unit tests around individual modules and a thin top of end-to-end tests. Used at large microservices shops.
 
 ### Webship-js translation
 For a microservices architecture, your webship-js suite tests the user-facing surface only; service-level integration tests live in each service's own repo; pure unit tests cover algorithmic complexity. The shape is per-team and per-architecture, not universal.
@@ -31429,7 +31400,7 @@ await page.click('#submit');
 
 This is not a convenience feature. This is the single biggest reason Playwright tests are more reliable than Nightwatch.js tests. Every action in Playwright has auto-waiting built in. You do not sprinkle `waitForElementVisible` throughout your code and pray that the timeout is long enough. Playwright waits for exactly the right conditions, automatically.
 
-In webship-js 2.0, this translates directly to the `wait for AJAX to finish` step that uses Playwright's `networkidle` wait state -- something that was never reliable in the Selenium world.
+In webship-js 2.0, this translates directly to the `wait for AJAX to finish` step, which waits for Playwright's `networkidle` state and then for zero in-flight requests, zero pending timers, and a quiet DOM -- something that was never reliable in the Selenium world.
 
 ### Problem 3: Multi-Browser Reality
 
@@ -31594,16 +31565,17 @@ browser.expect.element('body').text.to.not.contain('Wireless Mouse');
 // How the steps execute in webship-js 2.0 (Playwright)
 
 // "I am on homepage"
-await page.goto(launchUrl, { waitUntil: 'networkidle' });
+await gotoUrl(page, launchUrl);
+await smartSettle(page, 3000);
 
 // "I fill in 'Search' with 'laptop'"
-const field = page.locator(buildSelector('Search'));
-await field.fill('laptop');
+await fillField(page, 'Search', 'laptop');  // label, then placeholder, then name
 // Playwright auto-waits for the field to be visible, enabled, and editable
 
 // "wait for AJAX to finish"
-await page.waitForLoadState('networkidle');
-// Waits until there are no network requests for 500ms. Not a guess. A fact.
+await smartSettle(page, 10000);
+// Waits until no request is in flight, no timer is pending, and the DOM
+// has been quiet for 250ms. Not a guess. A fact.
 
 // "I should see 'Laptop Pro'"
 await expect(page.locator('body')).toContainText('Laptop Pro');
@@ -31613,7 +31585,7 @@ await expect(page.locator('body')).toContainText('Laptop Pro');
 await expect(page.locator('body')).not.toContainText('Wireless Mouse');
 ```
 
-See the difference? The Nightwatch.js version has a `pause(3000)` -- a prayer that 3 seconds is enough for the AJAX call to complete. The Playwright version has `waitForLoadState('networkidle')` -- a deterministic wait that resolves when the network is actually idle.
+See the difference? The Nightwatch.js version has a `pause(3000)` -- a prayer that 3 seconds is enough for the AJAX call to complete. The Playwright version has `smartSettle` -- a deterministic wait that resolves when the page is actually quiet.
 
 That `pause(3000)` is the root cause of more flaky tests than any other single line of code in the history of web testing. Sometimes the API responds in 200ms. Sometimes it takes 4 seconds because the database is under load. The pause does not care. It waits 3 seconds regardless, and when it is not enough, the test fails -- not because the feature is broken, but because the wait was wrong.
 
@@ -31781,7 +31753,7 @@ That is the story. webship-js 1.0 walked so webship-js 2.0 could run.
 
 ---
 
-This is the cheat sheet. Print it. Pin it to your wall. Open it in a second monitor. These are all the built-in steps that webship-js gives you out of the box, organized by what you are trying to do.
+This is the cheat sheet. Print it. Pin it to your wall. Open it in a second monitor. These are the built-in webship-js steps you will reach for most, organized by what you are trying to do. Chapter 33 has the complete reference.
 
 ---
 
@@ -31803,11 +31775,11 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 
 | Step | What It Does |
 |------|-------------|
-| `And wait for the page to load` | Wait for `document.readyState` and `networkidle` |
+| `And wait until the page is loaded` | Wait for the load events, then no requests, timers, or DOM changes |
 | `And wait for AJAX to finish` | Wait for all XHR/Fetch requests to complete |
-| `And wait {int}s` | Wait a specific number of seconds |
+| `And wait {int}s` | Wait up to N seconds; returns early once the page settles |
 | `And wait for the modal to appear` | Wait for a visible modal/dialog |
-| `And wait for the modal to close` | Wait for all modals to be hidden |
+| `And wait for the modal to disappear` | Wait for all modals to be hidden |
 
 ---
 
@@ -31817,11 +31789,10 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `When I click "{text}"` | Click a link or element by visible text |
 | `When I press "{text}"` | Click a button by visible text or value |
-| `When I click "{text}" in the "{row}" row` | Click a link in a specific table row |
-| `When I press "{text}" in the "{row}" row` | Click a button in a specific table row |
+| `When I click "{text}" in the "{row}" row` | Click a link or button in a specific table row |
 | `When I click "{text}" in the modal` | Click a link inside the currently visible modal |
-| `When I click "{text}" in the modal content` | Click inside the modal body |
-| `When I press "{text}" in the modal` | Click a button inside the modal |
+| `When I click on "{selector}" in the modal` | Click an element by CSS selector inside the modal |
+| `When I click "{text}" button in the modal` | Click a button inside the modal |
 
 ---
 
@@ -31844,8 +31815,8 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `Then I should see "{text}"` | Assert text is visible on the page |
 | `Then I should not see "{text}"` | Assert text is NOT visible on the page |
-| `Then I should see "{text}" in the "{region}" region` | Assert text in a specific region |
-| `Then I should not see "{text}" in the "{region}" region` | Assert text NOT in a region |
+| `Then I should see "{text}" in the "{element}" element` | Assert text in a specific element |
+| `Then I should not see "{text}" in the "{element}" element` | Assert text NOT in an element |
 | `Then I should see "{text}" in the modal` | Assert text inside the visible modal |
 
 ---
@@ -31858,7 +31829,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | `Then the "{field}" field should not contain "{value}"` | Assert input field does NOT have a value |
 | `Then the checkbox "{field}" should be checked` | Assert checkbox is checked |
 | `Then the checkbox "{field}" should not be checked` | Assert checkbox is unchecked |
-| `Then the "{field}" select should have "{option}" selected` | Assert selected dropdown value |
+| `Then the option "{option}" should be selected within the select element "{select}"` | Assert selected dropdown value |
 
 ---
 
@@ -31867,7 +31838,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | Step | What It Does |
 |------|-------------|
 | `Then I should be on "{path}"` | Assert current URL matches |
-| `Then the page title should contain "{text}"` | Assert page title contains text |
+| `When I wait until the page title contains "{text}"` | Assert page title contains text (fails after 10 seconds) |
 
 ---
 
@@ -31877,7 +31848,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `When I scroll to top` | Scroll to the top of the page |
 | `When I scroll to bottom` | Scroll to the bottom of the page |
-| `When I scroll to "{selector}"` | Scroll to a specific element |
+| `When I scroll to the element "{selector}"` | Scroll to a specific element |
 
 ---
 
@@ -31888,7 +31859,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | `Then I should see a modal` | Assert a modal/dialog is visible |
 | `Then I should not see a modal` | Assert no modal is visible |
 | `When I close the modal` | Click the close button in the modal |
-| `When I fill in "{field}" with "{value}" in the modal` | Fill a field inside the modal |
+| `Then the modal should contain "{text}"` | Assert text inside the modal |
 
 ---
 
@@ -31896,12 +31867,12 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 
 | Step | What It Does |
 |------|-------------|
-| `Then I take a screenshot` | Capture full-page screenshot |
-| `Then I take a screenshot of "{selector}"` | Capture screenshot of specific element |
+| `When I save fullscreen screenshot` | Capture full-page screenshot |
+| `When I save screenshot with name "{name}"` | Capture the viewport with an explicit file name |
 
 ---
 
-## API Testing (webship-api.js)
+## API Testing (api.steps.js)
 
 | Step | What It Does |
 |------|-------------|
@@ -31927,7 +31898,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |----------|---------|-------------|
 | `BROWSER` | `chromium` | Browser engine: `chromium`, `firefox`, `webkit` |
 | `HEADLESS` | `true` | Run headed: `HEADLESS=false` |
-| `SLOW_MO` | `300` | Milliseconds delay between actions |
+| `SLOW_MO` | `300` (`800` headed) | Milliseconds delay between actions |
 | `LAUNCH_URL` | from config | Override the base URL |
 
 ---
@@ -31937,6 +31908,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 ### Login and Do Something
 
 ```gherkin
+# Custom login step (Recipe 162)
 Given I am a logged in user with the "admin" user
 When I go to "/admin/products"
 And wait for AJAX to finish
@@ -31973,7 +31945,7 @@ Then I should see "Product updated"
 When I press "Delete"
 And wait for the modal to appear
 Then I should see "Are you sure?" in the modal
-When I press "Confirm" in the modal
+When I click "Confirm" button in the modal
 And wait for AJAX to finish
 Then I should see "Deleted"
 ```
@@ -32016,7 +31988,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 
 | Step | What It Does |
 |------|-------------|
-| `When I switch to the iframe "name"` | Enter iframe by `name` attr |
+| `When I switch to the iframe with name "X"` | Enter iframe by `name` attr |
 | `When I switch to the iframe with title "X"` | Enter iframe by `title` |
 | `When I switch to iframe with locator "sel"` | Enter iframe by CSS |
 | `When I switch to the root document` | Return to top-level page |
@@ -32034,7 +32006,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `When I advance the clock by {N} ms` | Step clock forward (also: seconds, minutes) |
 | `When I pause the clock` | Stop clock progression |
 | `When I resume the clock` | Resume real-time |
-| `When I wait until pending timers settle` | Fast-forward all queued timers |
+| `When I wait until pending timers settle` | Wait for the page's queued timers to run (real clock only) |
 
 ---
 
@@ -32153,7 +32125,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `Then JavaScript errors should not match "pattern"` | Fail on matching error |
 | `Then print JavaScript errors` | Dump errors to stdout |
 
-Modes: `fail` (default), `warn`, `off` -- set via `this.javascriptErrorMode` in a Before hook.
+Modes: `warn` (default), `fail`, `off` -- set with a `@js-fail` / `@js-warn` / `@js-off` tag, `WEBSHIP_JS_ERROR_MODE`, or `worldParameters.javascript.mode`.
 
 ---
 
@@ -32206,7 +32178,7 @@ All have `should not exist` negations. Setters: `the cookie "X" is set to "Y"`, 
 | `Then the element "X" should be centered in the viewport` | Centred element |
 | `Then the element "X" should appear after the element "Y"` | DOM ordering |
 | `Then the text "X" should appear after the text "Y"` | Text ordering |
-| `Then "X" should contain cssproperty "prop" with value "val"` | Computed style |
+| `Then the "X" element should contain "prop:val"` | Computed style |
 
 ---
 
@@ -32537,7 +32509,7 @@ The webship-js source, the AI agent, the Claude plugin, the skill set, the examp
 ### webshipco/webshipco-automated-testing
 **<https://github.com/webshipco/webshipco-automated-testing>**
 
-The small webshipco.co marketing-site test suite used as the case study in Chapter 50. Two custom steps, ten feature files. Reading the repo in 20 minutes is the cheapest possible TDD case study.
+The small webship.co marketing-site test suite used as the case study in Chapter 50. Two custom steps, ten feature files. Reading the repo in 20 minutes is the cheapest possible TDD case study.
 
 ---
 
