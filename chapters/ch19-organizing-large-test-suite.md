@@ -44,8 +44,7 @@ tests/
 │       └── accessibility.feature
 │
 ├── step-definitions/                    ← Step definitions by domain
-│   ├── webship.js                       ← Built-in (from webship-js)
-│   ├── webship-api.js                   ← Built-in API (from webship-js)
+│   ├── custom.js                        ← General steps (scaffolded by webship-js)
 │   ├── auth-steps.js                    ← Login, logout, roles
 │   ├── product-steps.js                 ← Cart, checkout, inventory
 │   ├── admin-steps.js                   ← Admin panel operations
@@ -68,7 +67,7 @@ tests/
 - Support files contain hooks and shared utilities
 - Assets folder holds files used in upload tests
 
-**How It Works:** The default cucumber.js profile loads every step file matching `tests/step-definitions/**/*.js` and every feature matching `tests/features/**/*.feature` -- recursively. That `**` is what makes this structure free: you can nest folders as deep as the domains demand and never touch configuration. The deeper win is that the directory tree doubles as a coverage map. `ls tests/features/auth/` answers "what do we test about authentication?" without opening a single file, and `npx cucumber-js tests/features/auth/` runs exactly that answer. Add `tests/selectors/` to the picture too -- named-selector JSON files auto-load from there via `worldParameters.selectors.filesPath` -- and a stranger can navigate the whole suite from the folder names alone.
+**How It Works:** The default cucumber.js profile loads every step file matching `tests/step-definitions/**/*.js` and every feature matching `tests/features/**/*.feature` -- recursively. That `**` is what makes this structure free: you can nest folders as deep as the domains demand and never touch configuration. The deeper win is that the directory tree doubles as a coverage map. `ls tests/features/auth/` answers "what do we test about authentication?" without opening a single file, and `npx cucumber-js tests/features/auth/` runs exactly that answer. Add `tests/selectors/` to the picture too -- named-selector JSON files listed in `worldParameters.selectors.files` auto-load from there (`worldParameters.selectors.filesPath`) -- and a stranger can navigate the whole suite from the folder names alone.
 
 **At scale:** Make this tree *identical* across every project you maintain. When all twenty suites share the same skeleton -- same folder names, same domains where they apply -- a QA engineer rotating from project A to project B knows where everything lives before opening the repo, and your scaffolding scripts, CI templates, and onboarding docs are written once. This was the quiet rule that made testing a large distribution survivable: the structure was boring on purpose, and boring scales.
 
@@ -133,7 +132,7 @@ when-steps.js   ← 300 lines     product-steps.js   ← focused
 then-steps.js   ← 200 lines     admin-steps.js     ← focused
 ```
 
-**How It Works:** Cucumber does not care how you split the files -- all step definitions land in one global registry at load time, and any feature can use any step. The organization is purely for humans, which is exactly why it matters: a domain file is a self-contained story (here is how we log in, here is how we log out, here is the user data both share), while a keyword file is a concordance. Keeping the `users` map at the top of `auth-steps.js` is the same principle at file level -- the data lives next to the only steps that use it. One rule the global registry enforces for you: a step pattern must be unique across *all* files, so a duplicate `When I log out` in two domain files is a load-time ambiguity error, not a silent override. Take it as a feature -- it forces the conversation about which domain owns the step. webship-js follows this layout itself: 411 steps across 36 domain-focused files (forms, navigation, api, cookies, clock, iframe...), not three keyword buckets.
+**How It Works:** Cucumber does not care how you split the files -- all step definitions land in one global registry at load time, and any feature can use any step. The organization is purely for humans, which is exactly why it matters: a domain file is a self-contained story (here is how we log in, here is how we log out, here is the user data both share), while a keyword file is a concordance. Keeping the `users` map at the top of `auth-steps.js` is the same principle at file level -- the data lives next to the only steps that use it. One rule the global registry enforces for you: a step pattern must be unique across *all* files, so a duplicate `When I log out` in two domain files is a load-time ambiguity error, not a silent override. Take it as a feature -- it forces the conversation about which domain owns the step. webship-js follows this layout itself: 428 steps across 36 domain-focused files (forms, navigation, api, cookies, clock, iframe...), not three keyword buckets.
 
 **At scale:** The domain split is also your extraction roadmap. When `auth-steps.js` looks the same in your fourth project, that file wants to become a shared internal package -- one version, one fix, twenty consumers. Files organized by keyword never reveal this; files organized by domain make the duplication impossible to miss.
 

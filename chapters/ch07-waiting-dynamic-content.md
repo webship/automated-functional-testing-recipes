@@ -164,7 +164,7 @@ In practice you can often skip the explicit step, because webship-js runs `smart
 
 ## Recipe 68: Wait for Page Load
 
-**Problem:** The analytics page pulls in two chart libraries, a map widget, and forty thumbnails. On your machine it renders in under a second; on the shared CI runner -- throttled, cold cache, three other suites competing for bandwidth -- the chart script is still downloading when your assertion fires. `wait for AJAX to finish` does not help here, because nothing is an XHR yet: it is plain old resources arriving slowly, before the page's JavaScript even gets a chance to run.
+**Problem:** The analytics page pulls in two chart libraries, a map widget, and forty thumbnails. On your machine it renders in under a second; on the shared CI runner -- throttled, cold cache, three other suites competing for bandwidth -- the chart script is still downloading when your assertion fires. `wait for AJAX to finish` would wait it out too, but its name says the wrong thing: nothing is an XHR yet, it is plain old resources arriving slowly, before the page's JavaScript even gets a chance to run.
 
 **Solution:**
 
@@ -173,7 +173,7 @@ Feature: Heavy Page Loading
   Scenario: Report page with many charts
     Given I am a logged in user with the "admin" user
     When I go to "/admin/analytics"
-    And wait for the page to load
+    And wait until the page is loaded
     Then I should see "Analytics Dashboard"
     And I should see "Traffic Chart"
     And I should see "Revenue Chart"
@@ -181,14 +181,14 @@ Feature: Heavy Page Loading
 
 **How It Works:**
 
-`And wait for the page to load` checks `document.readyState` until it equals `"complete"`. This means:
+`And wait until the page is loaded` runs `smartSettle` with a 10-second budget: it waits for the body, the `domcontentloaded` and `networkidle` load states, and then for in-flight requests, pending timers, and DOM mutations to go quiet. This means:
 - The HTML document has been fully parsed
-- All sub-resources (images, stylesheets, scripts) have finished loading
-- The `load` event has fired
+- The network has gone idle, so sub-resources (images, stylesheets, scripts) have arrived
+- The page's own JavaScript has finished its requests and its rendering
 
-This is more thorough than `wait for AJAX` because it waits for ALL resources, not just XHR/Fetch requests.
+It is the same engine and the same 10-second budget as `wait for AJAX to finish`; the difference is the name. Pick the phrase that says what the scenario is waiting for: resources here, data after a click.
 
-Know what it does *not* cover, though: anything the page's JavaScript starts **after** the `load` event. A dashboard that fires its data requests on load will be "complete" by this step's definition while the charts are still empty. That is why the two waits pair so well -- `wait for the page to load` for the resource phase, `wait for AJAX to finish` for the data phase. Also worth knowing: every navigation step already probes `domcontentloaded` and `networkidle` inside its `smartSettle` budget, so ordinary pages rarely need this step at all. Reach for it on the genuinely heavy ones -- report pages, media galleries, anything where the resources themselves are the slow part.
+Know what it does *not* cover, though: work the page starts **after** it has gone quiet, such as a poll that fires every 30 seconds. Also worth knowing: every navigation step already probes `domcontentloaded` and `networkidle` inside its `smartSettle` budget, so ordinary pages rarely need this step at all. Reach for it on the genuinely heavy ones -- report pages, media galleries, anything where the resources themselves are the slow part.
 
 ---
 
@@ -217,10 +217,10 @@ Feature: Timed Waits
     And wait 5s
     Then I should not see "Settings saved"
 
-  Scenario: Default wait
+  Scenario: Wait with an upper bound
     Given I am on homepage
     When I press "Process"
-    And wait
+    And wait max of 10 seconds
     Then I should see "Done"
 ```
 
@@ -229,7 +229,7 @@ Feature: Timed Waits
 - `And wait 2s` -- waits **up to** 2 seconds for the page to settle
 - `And wait 3s` -- waits up to 3 seconds
 - `And wait 5s` -- waits up to 5 seconds
-- `And wait` -- uses the default budget configured in `minWaitTime`
+- `And wait max of 10 seconds` -- the same budget, phrased as an upper bound
 
 Notice the "up to". In webship-js 2.0 these are not raw sleeps -- remember, there are no static sleeps anywhere in the framework. Each duration becomes a `smartSettle` budget. If the page is already quiet, the wait exits early instead of burning your CI minutes. If a timer is pending -- the carousel's next-slide callback, the toast's dismiss timer, both ordinary `setTimeout` calls counted in `window.__webshipPendingTimers` -- the settle condition cannot be met, so the wait holds for its full budget. That gives you exactly the behaviour each scenario above needs: sleep-like patience while the animation timer runs, zero wasted time when there is nothing to wait for.
 
@@ -241,8 +241,8 @@ Notice the "up to". In webship-js 2.0 these are not raw sleeps -- remember, ther
 │                                                                  │
 │ ✓ CSS animations with known      ✗ AJAX responses (use         │
 │   duration                          "wait for AJAX" instead)    │
-│ ✓ Auto-dismiss notifications     ✗ Page loads (use "wait for   │
-│ ✓ Slideshow transitions             the page to load" instead)  │
+│ ✓ Auto-dismiss notifications     ✗ Page loads (use "wait until │
+│ ✓ Slideshow transitions             the page is loaded" instead)│
 │ ✓ Debounced input events         ✗ "Just in case" waits        │
 │ ✓ Rate-limited operations        ✗ Replacing actual sync       │
 │                                                                  │
@@ -445,7 +445,7 @@ flowchart TD
     Q1 -->|Yes| Q2{"Is it via AJAX (XHR/Fetch)?"}
     Q1 -->|No| Q3{"Is there an animation/timer?"}
     Q2 -->|Yes| R1["Use 'wait for AJAX to finish'"]
-    Q2 -->|No| R2["Use 'wait for the page to load'"]
+    Q2 -->|No| R2["Use 'wait until the page is loaded'"]
     Q3 -->|Yes| R3["Use 'wait Ns' (with known duration)"]
     Q3 -->|No| R4["No wait needed<br/>(Playwright auto-waits for elements)"]
 ```
@@ -457,9 +457,9 @@ flowchart TD
 - Timing is the #1 cause of flaky tests
 - Two strategies: **Listening** (event-driven, fast) and **Sampling** (polling, simple)
 - `wait for AJAX to finish` handles most dynamic content scenarios
-- `wait for the page to load` handles resource-heavy pages
+- `wait until the page is loaded` handles resource-heavy pages
 - `wait Ns` is for animations and timers with known durations -- and in 2.0 it is a settle *budget*, not a raw sleep: quiet pages exit early
-- `wait` (no duration) uses the configured `minWaitTime` default
+- `wait max of N seconds` says the same budget as an upper bound
 - Avoid arbitrary sleeps -- they waste time and do not actually fix timing issues
 - The "double wait" pattern (AJAX + short timed wait) handles complex operations
 - Playwright auto-waits for elements to be actionable -- you do not need waits before `fill in` or `press`

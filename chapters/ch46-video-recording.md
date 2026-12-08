@@ -18,17 +18,17 @@ Webship-js wraps this with an environment-variable control surface and a handful
 
 - `WEBSHIP_VIDEO` -- `off` (the default), `on` (record every scenario), `on-failure` (record everything, then keep only the runs that failed), or `tag` (record only `@video`-tagged scenarios). One variable, four shapes, set per environment instead of edited per project.
 - `WEBSHIP_VIDEO_DIR` -- where files land; defaults to `./videos`. The directory is created if it does not exist.
-- Recording size defaults to 1280x720. Files are named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- timestamp, source feature, scenario name, and pass/fail status, all readable from a directory listing without opening a single file. That status token in the filename is the difference between scanning a folder and watching twenty videos to find the one failure.
+- Recording size defaults to 1280x720 (`WEBSHIP_VIDEO_SIZE`, such as `800x600`, changes it). Files are named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- timestamp, source feature, scenario name, and pass/fail status, all readable from a directory listing without opening a single file. That status token in the filename is the difference between scanning a folder and watching twenty videos to find the one failure.
 
 Two tags override the global mode per scenario, no code required: `@video` forces recording on even when the mode is `off`, and `@no-video` suppresses it even when the mode is `on`. And the steps you will use most:
 
 - `Given I start video recording` -- creates a recording-enabled context if one isn't already active
 - `When I stop video recording` -- finalises the current recording and flushes the `.webm` to disk
-- `When I save the current video as "name"` -- moves the finished recording to a chosen filename
+- `When I save the current video as "name"` -- reserves a chosen filename for the recording in progress
 
 A fresh context is created per scenario by default, so videos are naturally per-scenario -- one scenario, one file, no bleed between tests.
 
-Now the warning, because it bites everyone exactly once and then they remember it forever. Since recording is fixed at context creation, the mid-scenario `start`/`stop` steps cannot flip a switch on a live context. They tear the current context down and build a new one. **Page state is lost the moment you call them**: your logged-in session, the cookies in `context.cookies()`, localStorage, the current URL, the DOM you just settled. If you `start video recording` after logging in, the new context is logged out and sitting on a blank page. The rule that follows from this is simple -- make `Given I start video recording` the *first* step of the scenario, before any navigation or authentication, or set `WEBSHIP_VIDEO=on` and let the per-scenario context record from birth so you never call the mid-scenario steps at all. Everything that happened before the start step is gone, and no error will tell you so; you will just see a video that begins from a clean slate.
+Now the warning, because it bites everyone exactly once and then they remember it forever. Since recording is fixed at context creation, the mid-scenario `start`/`stop` steps cannot flip a switch on a live context. They tear the current context down and build a new one. The cookies, the localStorage and the viewport carry over to the new context, but **the page is lost the moment you call them**: the current URL, the DOM you just settled. If you `start video recording` after logging in, the new context keeps the session but sits on a blank page. The rule that follows from this is simple -- make `Given I start video recording` the *first* step of the scenario, before any navigation or authentication, or set `WEBSHIP_VIDEO=on` and let the per-scenario context record from birth so you never call the mid-scenario steps at all. The page you were on before the start step is gone, and no error will tell you so; you will just see a video that begins from a blank page.
 
 ---
 
@@ -46,7 +46,7 @@ Feature: Documentation reel
     Given I start video recording
     And I am on "/"
     When I click "Book now"
-    And I fill in "name" with "Sara"
+    And I fill in "name" with "Jane Doe"
     And I fill in "dates" with "2026-06-01 to 2026-06-05"
     And I press "Search"
     And I click "Reserve" in the "Sunset Suite" row
@@ -57,7 +57,7 @@ Feature: Documentation reel
 
 ### How It Works
 
-`Given I start video recording` is the first step on purpose. It builds a recording-enabled context, and because it is first, there is no page state to lose -- nothing has logged in, nothing has navigated yet. From there the scenario runs as any other: `And I am on "/"` settles the page, the form fills resolve labels first, and `Then ".confirmation-number" should be visible within 10 seconds` polls every 100ms up to the deadline rather than sleeping. `And I stop video recording` finalises the recording and flushes the `.webm` to disk. The file lands in `./videos` named by the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern, so a passing run produces something like `2026-06-12T14-30-00.documentation-reel.Booking-happy-path.passed.webm` -- you can read what it is, when it ran, and that it passed, all from the listing.
+`Given I start video recording` is the first step on purpose. It builds a recording-enabled context, and because it is first, there is no page to lose -- nothing has navigated yet. From there the scenario runs as any other: `And I am on "/"` settles the page, the form fills resolve labels first, and `Then ".confirmation-number" should be visible within 10 seconds` polls every 100ms up to the deadline rather than sleeping. `And I stop video recording` finalises the recording and flushes the `.webm` to disk. The file lands in `./videos` named by the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern, with the word `manual` where the status goes, because the scenario has not ended when the step stops the recording: something like `2026-06-12T14-30-00-000Z.documentation-reel.Booking_happy_path.manual.webm`. Leave the stop step out and the end of the scenario saves it with its result instead (`...passed.webm`) -- you can read what it is, when it ran, and that it passed, all from the listing.
 
 Here is the thing worth internalising: the recording follows the same waits the test follows. Because webship-js never inserts static sleeps -- every state-changing step ends with `smartSettle`, which waits for `window.__webshipAjaxCount` to hit zero and the DOM to go quiet for 250ms -- the video shows the app at rest at each step, not a stuttering blur of half-loaded pages. The reel is watchable precisely because the test is honest about waiting.
 
@@ -70,7 +70,7 @@ Here is the thing worth internalising: the recording follows the same waits the 
 ## Recipe 512: Recording With a Custom Name
 
 ### Problem
-A customer reports a checkout bug, you reproduce it, and you want to hand the engineer a video they can watch -- not a wall of text. The default `{datetime}...{scenario}.{status}` filename is great for a directory you scan, but when you are attaching one file to one Jira ticket, you want the ticket ID right there in the name so it never gets lost in a `videos/` folder full of timestamped runs.
+A customer reports a checkout bug, you reproduce it, and you want to hand the engineer a video they can watch -- not a wall of text. The default `{datetime}...{scenario}.{status}` filename is great for a directory you scan, but when you are attaching one file to one ticket, you want the ticket ID right there in the name so it never gets lost in a `videos/` folder full of timestamped runs.
 
 ### Solution
 
@@ -78,17 +78,18 @@ A customer reports a checkout bug, you reproduce it, and you want to hand the en
   Scenario: Repro for ticket BUG-1284
     Given I start video recording
     And I am on "/checkout"
-    When I click "Apply" without entering a coupon
+    # The coupon field stays empty on purpose.
+    When I click "Apply"
     And I save the current video as "BUG-1284-empty-coupon.webm"
 ```
 
 ### How It Works
 
-`When I save the current video as "name"` waits for the active recording to finalise, then moves the finished `.webm` to the filename you chose. It overrides the automatic `{datetime}.{feature_file}.{scenario}.{status}` pattern for this one file only -- every other recording in the directory keeps its default name and is left untouched. Drop the result into the bug-tracker ticket and the engineer has a perfect repro to work from.
+`When I save the current video as "name"` reserves the filename you chose for the active recording; the `.webm` is written under it when the scenario ends (or when `stop video recording` runs). It overrides the automatic `{datetime}.{feature_file}.{scenario}.{status}` pattern for this one file only -- every other recording in the directory keeps its default name and is left untouched. Drop the result into the bug-tracker ticket and the engineer has a perfect repro to work from.
 
-Mind the ordering, and remember the warning from the chapter opener: `Given I start video recording` is the first step here because it rebuilds the context. If you had logged in or navigated before it, that state would be discarded and the recording would start from a blank page. Start first, then navigate. The save step is the natural last step -- once you call it, the recording is closed and finalised.
+Mind the ordering, and remember the warning from the chapter opener: `Given I start video recording` is the first step here because it rebuilds the context. If you had navigated before it, that page would be discarded and the recording would start from a blank page. Start first, then navigate. The save step can come anywhere after the start; the recording goes on to the end of the scenario and is written under the reserved name then.
 
-**Pro Tip:** Parameterise the name. If your runner injects the ticket ID as an env var or a scenario tag, an After hook can build `${ticketId}-${status}.webm` automatically (the mechanics are in Recipe 518). Then anyone reproducing a bug just tags the scenario and the evidence files itself under the right ID.
+**Pro Tip:** Parameterise the name. If your runner injects the ticket ID as an env var, the video `filenamePattern` in `cucumber.js` can put it in every name automatically (the mechanics are in Recipe 518). Then anyone reproducing a bug just sets the variable and the evidence files itself under the right ID.
 
 ---
 
@@ -98,31 +99,19 @@ Mind the ordering, and remember the warning from the chapter opener: `Given I st
 Your nightly run has 500 scenarios. Recording every one produces 5GB of `.webm` per run, most of it footage of tests passing -- which nobody ever watches. But the one scenario that fails intermittently on the CI runner, the one you cannot reproduce on your laptop, is exactly the footage you would give a week of your life for. You want video for failures and nothing else.
 
 ### Solution
-The simplest path is the built-in mode -- set `WEBSHIP_VIDEO=on-failure` and webship-js records every scenario but keeps only the ones that fail, deleting the passing recordings for you. When you want control over the kept filename, do it explicitly with hooks:
+The simplest path is the built-in mode -- set `WEBSHIP_VIDEO=on-failure` and webship-js records every scenario but keeps only the ones that fail, deleting the passing recordings for you. When you want control over the kept filename, set the pattern in `worldParameters.video` of `cucumber.js`:
 
 ```js
-const { Before, After } = require('@cucumber/cucumber');
-const fs = require('fs');
-
-Before(async function(scenario) {
-  this.videoEnabled = true;
-  await this.startVideoRecording();
-});
-
-After(async function(scenario) {
-  const videoPath = await this.stopVideoRecording();
-  if (scenario.result.status === 'PASSED') {
-    fs.unlinkSync(videoPath);   // discard on success
-  } else {
-    const safe = scenario.pickle.name.replace(/[^a-z0-9]/gi, '_');
-    fs.renameSync(videoPath, `videos/FAIL_${safe}.webm`);
-  }
-});
+// cucumber.js -> worldParameters
+video: {
+  mode: 'on-failure',
+  filenamePattern: 'FAIL_{scenario}.{ext}',
+},
 ```
 
 ### How It Works
 
-`WEBSHIP_VIDEO=on-failure` is the mode to reach for first -- it records into the per-scenario context from birth (so no page state is ever lost) and, in its After hook, inspects `scenario.result.status` and unlinks the file on `PASSED`. The hook version above does the same dance manually, which is what you want when you need a custom name like `FAIL_<scenario>.webm` rather than the default pattern. Note the trade-off the env mode hides: recording everything and discarding the passes still pays the 5-10% wall-time cost on *every* scenario, because Playwright must record before it knows the outcome. You cannot record only failures without recording everything first -- there is no retroactive capture, as the chapter opener warned. The saving is in storage and signal, not in runtime.
+`WEBSHIP_VIDEO=on-failure` is the mode to reach for first -- it records into the per-scenario context from birth (so no page state is ever lost) and, in its After hook, inspects `scenario.result.status` and unlinks the file on `PASSED`. The `filenamePattern` above keeps the same mode and changes only the name -- `FAIL_<scenario>.webm` rather than the default pattern; the tokens are `{datetime}`, `{feature_file}`, `{feature}`, `{scenario}`, `{status}` and `{ext}`. Note the trade-off the env mode hides: recording everything and discarding the passes still pays the 5-10% wall-time cost on *every* scenario, because Playwright must record before it knows the outcome. You cannot record only failures without recording everything first -- there is no retroactive capture, as the chapter opener warned. The saving is in storage and signal, not in runtime.
 
 **At scale:** This is the single most valuable video setting for a team running many suites, so make it the default and stop thinking about it. Bake `WEBSHIP_VIDEO=on-failure` into the CI environment for the whole portfolio -- one variable in the platform config, not a code change in forty repos. Every project's nightly run then yields a `videos/` folder that contains only failures, which collapses triage from "watch everything" to "watch the three that broke." Wire that folder into the artefact upload with `if: always()` and a QA lead can open last night's failures for any project without re-running a thing. The cross-project win is uniformity: when every suite keeps failure videos under the same convention, your PMO dashboard can link straight to the evidence for a red build, and "is release X safe?" stops being a question of trust and becomes a folder someone can open.
 
@@ -145,28 +134,19 @@ The built-in way needs no code at all -- set `WEBSHIP_VIDEO=tag` and tag the sce
     ...
 ```
 
-If you want a different tag name or extra logic, write your own hook pair:
-
-```js
-Before({ tags: '@record' }, async function() {
-  await this.startVideoRecording();
-});
-
-After({ tags: '@record' }, async function() {
-  await this.stopVideoRecording();
-});
-```
+If you want a different tag name, the start step does the work: make it the first step of the scenario (or of the `Background:` of a feature whose scenarios all need it):
 
 ```gherkin
   @record
   Scenario: Reproduce ticket 1284
-    Given I am on "/checkout"
+    Given I start video recording
+    And I am on "/checkout"
     ...
 ```
 
 ### How It Works
 
-`WEBSHIP_VIDEO=tag` tells webship-js to build a recording-enabled context only for scenarios carrying `@video`, and to leave everything else on a plain context -- so untagged scenarios skip the overhead entirely. Because the decision is made when the context is created, the tagged scenario records from its first step with no page state lost; you do not call the mid-scenario start step, so the warning from the opener does not apply here. The custom `@record` hook above is the same idea wired by hand: Cucumber runs the `Before` only for scenarios matching the tag expression, so `startVideoRecording` fires before any of your steps. Two notes on the built-in tags worth keeping straight -- `@video` forces recording *on* even when the mode is `off`, and `@no-video` forces it *off* even when the mode is `on`. So `WEBSHIP_VIDEO=on` plus `@no-video` on three sensitive scenarios is the inverse pattern: record everything except the ones you opt out of.
+`WEBSHIP_VIDEO=tag` tells webship-js to build a recording-enabled context only for scenarios carrying `@video`, and to leave everything else on a plain context -- so untagged scenarios skip the overhead entirely. Because the decision is made when the context is created, the tagged scenario records from its first step with no page state lost; you do not call the mid-scenario start step, so the warning from the opener does not apply here. The `@record` variant above is the same idea wired by hand: the start step runs before any navigation, so nothing is lost; the tag is only a label for your own runs and reports. Two notes on the built-in tags worth keeping straight -- `@video` forces recording *on* even when the mode is `off`, and `@no-video` forces it *off* even when the mode is `on`. So `WEBSHIP_VIDEO=on` plus `@no-video` on three sensitive scenarios is the inverse pattern: record everything except the ones you opt out of.
 
 **At scale:** Tag conventions are how a multi-project team keeps video sane without per-project config. Agree on one vocabulary -- `@video` for "always record this", `@no-video` for "never record this, it is sensitive" -- and apply it identically across every suite. New hires learn it once and it reads the same in every repo. A product owner who cannot edit a hook file *can* add `@video` to the acceptance scenario they care about, which means the people writing the criteria control the evidence without filing a ticket to engineering. Run with `WEBSHIP_VIDEO=tag` as the portfolio default and your storage bill tracks the handful of tagged scenarios, not the thousands that pass quietly every night.
 
@@ -180,23 +160,22 @@ After({ tags: '@record' }, async function() {
 Your CI artefact bucket has a quota, and the platform team just sent the "your storage is at 90%" email. The 1280x720 default is crisp, but you are keeping failure videos across forty nightly suites and the maths does not work. Drop to 800x600 and you roughly halve the bytes per recording -- still legible enough to watch a flake, small enough that the bucket stops filling.
 
 ### Solution
-Set the context options in your World:
+Set the size per run, or once in `cucumber.js`:
+
+```bash
+WEBSHIP_VIDEO_SIZE=800x600 npm test
+```
 
 ```js
-// PlaywrightWorld.js
-this.context = await browser.newContext({
-  recordVideo: {
-    dir: 'videos/',
-    size: { width: 800, height: 600 },
-  },
-});
+// cucumber.js -> worldParameters
+video: { size: { width: 800, height: 600 } },
 ```
 
 ### How It Works
 
 `recordVideo.size` is independent of the browser viewport. Playwright records the page at the actual viewport, then scales each frame down to the size you asked for before encoding -- so the layout is unchanged, only the resolution of the saved `.webm` drops. The file-size table later in this chapter puts numbers on it: 1280x720 runs 1-3 MB per minute, 800x600 runs 0.4-1 MB, and 640x480 runs 0.2-0.5 MB. Halving each dimension does not exactly halve the file -- video compression is non-linear -- but the saving is real and consistent. Below 640x480 the trade tips the wrong way: error toasts and form labels turn to mush and the recording stops being useful for the one job it has.
 
-**At scale:** Resolution is a fleet-wide knob, so set it once and centrally. Rather than editing `recordVideo.size` in forty `PlaywrightWorld.js` files, prefer the env-var surface (`WEBSHIP_VIDEO_DIR` and the `WEBSHIP_VIDEO` mode) and treat size as a deliberate, documented override in projects that need it. A practical pattern for a portfolio: record CI failures at 800x600 to keep the nightly storage bill flat, and reserve 1280x720 for the `@demo` scenarios a PO or designer will actually present. Multiply 0.5 MB saved per minute across 200 failure videos a night across many projects and the platform team's quota email stops arriving.
+**At scale:** Resolution is a fleet-wide knob, so set it once and centrally. Rather than editing `worldParameters.video.size` in forty `cucumber.js` files, set `WEBSHIP_VIDEO_SIZE` in the shared CI environment and treat a project-level size as a deliberate, documented override in projects that need it. A practical pattern for a portfolio: record CI failures at 800x600 to keep the nightly storage bill flat, and reserve 1280x720 for the `@demo` scenarios a PO or designer will actually present. Multiply 0.5 MB saved per minute across 200 failure videos a night across many projects and the platform team's quota email stops arriving.
 
 **Pro Tip:** Decide resolution by audience, not by habit. Forensic failure footage only needs to be legible to an engineer scrubbing for the broken step -- 800x600 is plenty. Footage going in front of a client or a sprint review earns the full 1280x720. Tag-gate the two cases so each scenario gets the size its viewers need.
 
@@ -205,21 +184,18 @@ this.context = await browser.newContext({
 ## Recipe 516: Recording at the Viewport Size
 
 ### Problem
-A bug only shows up on mobile -- the menu overlaps the logo at the small breakpoint -- but your videos all record at a fixed 1280x720, so the recording shows a desktop layout that looks fine. The footage and the bug disagree, and the engineer watching it cannot see what the user saw. You want the video to match the exact viewport the test ran at, so a mobile test produces mobile-shaped footage.
+A bug only shows up on mobile -- the menu overlaps the logo at the small breakpoint -- but your videos all record at a fixed 1280x720, so the phone-shaped page is squeezed into a wide desktop frame and the overlap is hard to see. The footage and the bug disagree, and the engineer watching it cannot see what the user saw. You want the video to match the exact viewport the test ran at, so a mobile test produces mobile-shaped footage.
 
 ### Solution
-Omit `size` and Playwright records at the page's viewport size:
+Give the recording the size of the viewport the run uses:
 
-```js
-this.context = await browser.newContext({
-  viewport: { width: 1366, height: 768 },
-  recordVideo: { dir: 'videos/' },   // size omitted -> uses viewport
-});
+```bash
+WEBSHIP_VIDEO_SIZE=375x667 npm test -- --tags @mobile
 ```
 
 ### How It Works
 
-When `recordVideo.size` is absent, Playwright falls back to the context's viewport for the recording dimensions -- so the `.webm` is shaped exactly like the page under test. Pair this with webship-js's breakpoint registry and you get per-breakpoint recordings without thinking about it. The registry ships seven named widths -- `xs` 375x667, `sm` 576x800, `md` 768x1024, `lg` 992x768, `xl` 1200x900 (the default), `xxl` 1400x900, and `xxxl` 1920x1080 -- so a scenario that runs at `xs` records a 375-wide vertical video that looks like a phone, while the same scenario at `xl` records a wide desktop frame. The footage matches the failure because it matches the viewport that produced it. (Override the registry per environment with the `WEBSHIP_SELECTORS_BREAKPOINTS` JSON if your design system uses different widths.)
+Plain Playwright, given no `recordVideo.size`, records at the viewport scaled down to fit 800x800; webship-js always passes a size -- 1280x720 unless `WEBSHIP_VIDEO_SIZE` or `worldParameters.video.size` says otherwise -- so give it the size of the breakpoint the run uses, and the `.webm` is shaped exactly like the page under test. Pair this with webship-js's breakpoint registry and you get per-breakpoint recordings without thinking about it. The registry ships seven named widths -- `xs` 375x667, `sm` 576x800, `md` 768x1024, `lg` 992x768, `xl` 1200x900 (the default), `xxl` 1400x900, and `xxxl` 1920x1080 -- so a run at `xs` with `WEBSHIP_VIDEO_SIZE=375x667` records a 375-wide vertical video that looks like a phone, while the same scenario at `xl` with `1200x900` records a wide desktop frame. The footage matches the failure because it matches the viewport that produced it. (Override the registry per environment with the `WEBSHIP_SELECTORS_BREAKPOINTS` JSON if your design system uses different widths.)
 
 **At scale:** Responsive coverage is where this earns its keep across a portfolio. If your suites run the same flows at multiple breakpoints -- and for a multi-site team they should -- viewport-sized recordings give you a visual record at every width, so a mobile-only regression on project C is obvious in its own footage instead of hidden behind a desktop frame. Standardise the breakpoint names across projects (the same `xs`/`sm`/`md` vocabulary everywhere) and a reviewer can pull "the mobile video for the checkout failure" on any site and know exactly what they are getting. One caveat for the storage-conscious: viewport recordings vary in size, and a 1920x1080 `xxxl` run is heavier than a fixed 800x600 -- so reserve full-viewport recording for the breakpoints where layout actually matters rather than every width on every project.
 
@@ -231,22 +207,21 @@ When `recordVideo.size` is absent, Playwright falls back to the context's viewpo
 Your CI job uploads `tests/reports/` as the build artefact, and a reviewer downloads it expecting everything they need. But the videos land in a top-level `videos/` folder that the upload step never touches -- so the report is there, the failure videos are not, and someone has to go re-run the job locally to watch the flake. You want the videos to live inside the evidence tree that already ships, so one archive holds the report, the screenshots, and the recordings together.
 
 ### Solution
-Point the directory at your evidence tree -- via the env var when you can, in the World options when you cannot:
+Point the directory at your evidence tree -- via the env var when you can, in `cucumber.js` when you cannot:
 
 ```bash
 WEBSHIP_VIDEO_DIR=tests/evidence/videos npm test
 ```
 
 ```js
-this.context = await browser.newContext({
-  recordVideo: { dir: 'tests/evidence/videos/' },
-});
+// cucumber.js -> worldParameters
+video: { dir: 'tests/evidence/videos' },
 ```
 
 Then wire that one tree into the artefact upload alongside `tests/reports/`:
 
 ```yaml
-- uses: actions/upload-artifact@v4
+- uses: actions/upload-artifact@v7
   if: always()
   with:
     name: test-evidence
@@ -257,7 +232,7 @@ Then wire that one tree into the artefact upload alongside `tests/reports/`:
 
 `WEBSHIP_VIDEO_DIR` is the supported way to relocate recordings -- it defaults to `./videos`, and webship-js creates the directory if it does not exist, so you do not need a `mkdir` step. Setting it to a path under `tests/evidence/` means recording, report, and screenshots share one root. The `if: always()` on the upload is the load-bearing detail: without it, a failed test step aborts the job before the upload runs, and the failure footage -- the only footage you actually wanted -- never leaves the runner. With it, the archive uploads on pass or fail, so red builds keep their evidence. One download, and the reviewer has the cucumber HTML report, the failure PNGs, and the `.webm` recordings in a single tree.
 
-**At scale:** A single evidence root per project is what makes cross-project triage bearable. When every suite in the portfolio writes report, screenshots, and video under the same `tests/evidence/` layout, the artefact-collection step in your CI templates is identical everywhere -- copy one `upload-artifact` block into forty pipelines and never special-case a project. Set `WEBSHIP_VIDEO_DIR` in the shared CI environment rather than hardcoding the path in each `PlaywrightWorld.js`, and the layout stays uniform even as projects come and go. A PMO that knows "the evidence bundle is always the `test-evidence` artefact, same shape on every job" can point a release-readiness dashboard at it without learning each project's quirks.
+**At scale:** A single evidence root per project is what makes cross-project triage bearable. When every suite in the portfolio writes report, screenshots, and video under the same `tests/evidence/` layout, the artefact-collection step in your CI templates is identical everywhere -- copy one `upload-artifact` block into forty pipelines and never special-case a project. Set `WEBSHIP_VIDEO_DIR` in the shared CI environment rather than hardcoding the path in each `cucumber.js`, and the layout stays uniform even as projects come and go. A PMO that knows "the evidence bundle is always the `test-evidence` artefact, same shape on every job" can point a release-readiness dashboard at it without learning each project's quirks.
 
 **Pro Tip:** Keep the evidence root *outside* your source tree's committed paths and in `.gitignore`. Recordings are build outputs, not source -- they belong in CI artefacts and object storage (Recipe 523), never in the repo where they bloat clones and leak whatever was on screen.
 
@@ -269,28 +244,24 @@ Then wire that one tree into the artefact upload alongside `tests/reports/`:
 Three months from now, someone opens your video bucket looking for "the smoke-test login failure from mid-May" and finds two thousand files. The default `{datetime}.{feature_file}.{scenario}.{status}` pattern is good, but your team has its own convention -- tag first so smoke and regression sort apart, then status so failures group, then date, then scenario. You want every recording to follow that shape so the bucket is searchable by the names your team actually thinks in.
 
 ### Solution
-Write an After hook with the full naming logic:
+Set the naming pattern once in `cucumber.js`:
 
 ```js
-After(async function(scenario) {
-  const stat = scenario.result.status.toLowerCase();
-  const date = new Date().toISOString().slice(0, 10);
-  const name = scenario.pickle.name.replace(/[^a-z0-9]/gi, '-').toLowerCase();
-  const tags = scenario.pickle.tags.map(t => t.name.replace(/^@/, '')).join('_');
-  const safe = `${tags}_${stat}_${date}_${name}.webm`;
-  await this.saveVideoAs(safe);
-});
+// cucumber.js -> worldParameters
+video: {
+  filenamePattern: '{feature_file}_{status}_{datetime}_{scenario}.{ext}',
+},
 ```
 
 ### How It Works
 
-Cucumber hands the After hook a rich scenario object, and this recipe mines four parts of it. `scenario.result.status` is the outcome (`PASSED`, `FAILED`, `SKIPPED`) -- lowercased here so failures sort predictably. `scenario.pickle.name` is the human scenario title, slugged to filename-safe characters. `scenario.pickle.tags` is the full tag list, with the leading `@` stripped and joined so `@smoke @auth` becomes `smoke_auth`. Stitched together you get `smoke_auth_failed_2026-05-14_user-login.webm` -- self-describing from the listing alone. `saveVideoAs` then finalises the active recording under that name, the same step Recipe 512 used inline, just driven from a hook so it applies to every scenario without touching the feature files.
+The pattern takes six tokens: `{feature_file}` (the feature file's name), `{feature}` (its title), `{scenario}` (the scenario title, made filename-safe), `{status}` (the result in lower case: `passed`, `failed`, ...), `{datetime}` (when the recording started) and `{ext}`. Stitched together as above you get `smoke-login_failed_2026-05-14T09-12-00-000Z_User_login.webm` -- self-describing from the listing alone. There is no tag token: keep smoke and regression scenarios in separate feature files and the `{feature_file}` prefix sorts them apart. It applies to every scenario without touching the feature files; a name reserved with the step from Recipe 512 still wins for its one scenario.
 
-This is the manual version of the built-in `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Reach for the hook only when your team's sort order differs from the default -- if the shipped pattern already sorts the way you think, use it and write no code.
+This only reorders the built-in `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Change it only when your team's sort order differs from the default -- if the shipped pattern already sorts the way you think, use it and configure nothing.
 
-**At scale:** A naming convention is worthless if it lives in forty different hook files that drift apart over time. Put this After hook in a shared step-definition package that every project depends on, so the recording names are byte-for-byte identical across the portfolio. Then a cross-project script -- or a PMO dashboard -- can parse any project's filenames the same way: split on `_`, read tag/status/date/scenario, and build a quality view that spans every suite. Uniform names are what let "show me every failed smoke-test video from last week, all projects" be a `grep`, not an archaeology dig. The moment each team invents its own scheme, that query dies.
+**At scale:** A naming convention is worthless if it lives in forty different config files that drift apart over time. Put this pattern in the shared `cucumber.js` every project starts from, so the recording names are byte-for-byte identical across the portfolio. Then a cross-project script -- or a PMO dashboard -- can parse any project's filenames the same way: split on `_`, read tag/status/date/scenario, and build a quality view that spans every suite. Uniform names are what let "show me every failed smoke-test video from last week, all projects" be a `grep`, not an archaeology dig. The moment each team invents its own scheme, that query dies.
 
-**Pro Tip:** Append the CI run ID to the name in CI (`process.env.GITHUB_RUN_ID` or your provider's equivalent). When the same scenario fails on three consecutive nightly runs, run-ID-stamped filenames keep the three recordings distinct instead of overwriting each other -- and you can watch the flake's history rather than just its latest instance.
+**Pro Tip:** Append the CI run ID to the pattern in CI (`cucumber.js` is JavaScript, so `process.env.GITHUB_RUN_ID` or your provider's equivalent can go straight into the string). When the same scenario fails on three consecutive nightly runs, run-ID-stamped filenames keep the three recordings distinct instead of overwriting each other -- and you can watch the flake's history rather than just its latest instance.
 
 ---
 
@@ -311,7 +282,7 @@ You are debugging on your laptop, the scenario just ran, and you want to watch t
 
 ### How It Works
 
-`Then print video path` is a debug step in the same family as `Then print current URL` and `Then print API response` -- it writes to the test stdout and changes nothing about the run. It resolves the active recording's destination and logs the absolute path, so you can copy it straight into a player (or `Cmd`/`Ctrl`-click it in a terminal that linkifies paths). It is a local-debugging convenience; in CI you would rely on the filename pattern and the artefact upload instead of reading stdout.
+`Then print video path` is a debug step in the same family as `Then print current URL` and `Then print API response` -- it writes to the test stdout and changes nothing about the run. It resolves the active recording's destination and logs its path, so you can copy it straight into a player (or `Cmd`/`Ctrl`-click it in a terminal that linkifies paths). It is a local-debugging convenience; in CI you would rely on the filename pattern and the artefact upload instead of reading stdout.
 
 One catch tied to the chapter's recurring warning: `Given I start video recording` here rebuilds the context as its first step, so it must come before `And I am on "/"`. Print steps are safe anywhere -- they only read -- but the start step is not, so keep it first.
 
@@ -340,7 +311,7 @@ A scenario fails at "Place Order" and you have the video, so you can watch the w
 
 ### How It Works
 
-Two evidence systems run side by side and do not interfere. The video recorder streams the entire context at the context level; the screenshot steps capture single frames at the page level, written under `WEBSHIP_SCREENSHOT_DIR` (default `./screenshots`) by their own `{datetime}.{feature_file}.feature_{step_line}.{ext}` pattern. `And I save screenshot with name "before-submit"` drops a still right after the card field is filled and settled, and the matching `after-submit` shot captures the confirmed state. Because every state-changing step ends with `smartSettle`, both screenshots land on a quiet page rather than mid-transition -- the still is sharp, not a blur of a half-rendered modal. The result is a layered trail: stills are the bookmarks, the video is the tape between them.
+Two evidence systems run side by side and do not interfere. The video recorder streams the entire context at the context level; the screenshot steps capture single frames at the page level, written under `WEBSHIP_SCREENSHOT_DIR` (default `./screenshots`) -- the named step under the name you give it, the automatic ones by their own `{datetime}.{feature_file}.feature_{step_line}.{ext}` pattern. `And I save screenshot with name "before-submit"` drops a still right after the card field is filled and settled, and the matching `after-submit` shot captures the confirmed state. Because every state-changing step ends with `smartSettle`, both screenshots land on a quiet page rather than mid-transition -- the still is sharp, not a blur of a half-rendered modal. The result is a layered trail: stills are the bookmarks, the video is the tape between them.
 
 **At scale:** Two channels of evidence make a failure legible to two audiences at once. An engineer scrubs the video to find the broken step; a PMO or PO who will never open a `.webm` reads the before/after PNGs in the HTML report and understands the failure in one glance. Standardise both across the portfolio -- `WEBSHIP_SCREENSHOT_ON_FAILED=true` (the default) for the automatic final-state still plus `WEBSHIP_VIDEO=on-failure` for the reel -- and every red build in every project arrives with the same dual evidence, no per-scenario authoring required. The named-screenshot steps above are for the handful of flows where you want bookmarks at specific moments, not the default failure capture.
 
@@ -368,7 +339,7 @@ Produces the same `.webm` file. The difference: in headed mode, the human can al
 
 ### How It Works
 
-Video recording is a context property, decided when the context is built -- it has nothing to do with whether the browser draws to a screen. So `HEADLESS=false` (the supported switch; `playwright.config.ts` reads `process.env.HEADLESS !== 'false'`, and `npm run test:headed` sets it for you) changes only whether *you* see the window, not whether Playwright records it. There is one quiet difference baked into `playwright.config.ts` that affects the recording's pacing, though: `SLOW_MO` defaults to 300ms in headed mode versus 0 in CI. A headed run therefore moves a touch slower and its video plays a touch slower, which is usually a feature when you are watching to debug. The frames are the same; only the cadence shifts.
+Video recording is a context property, decided when the context is built -- it has nothing to do with whether the browser draws to a screen. So `HEADLESS=false` (the supported switch; `playwright.config.ts` reads `process.env.HEADLESS !== 'false'`, and `npm run test:headed` sets it for you) changes only whether *you* see the window, not whether Playwright records it. There is one quiet difference baked into `playwright.config.ts` that affects the recording's pacing, though: `SLOW_MO` defaults to 800ms in headed mode versus 300ms headless. A headed run therefore moves a touch slower and its video plays a touch slower, which is usually a feature when you are watching to debug. The frames are the same; only the cadence shifts.
 
 **Pro Tip:** When CI reports a failure you cannot see in the artefact video clearly, re-run that one scenario locally with `HEADLESS=false SLOW_MO=800` -- the canonical webship-js debugging incantation. You then watch it live *and* keep a slow-motion `.webm` of the same run, doubling your odds of catching the moment it breaks.
 
@@ -397,11 +368,11 @@ this.browser = await chromium.launch({
 
 ### How It Works
 
-`slowMo` inserts a fixed delay before each Playwright action -- click, fill, press -- so every interaction is spaced out and the recorder captures a watchable cadence instead of instant jumps. It is a pacing layer on top of the waits, not a replacement for them: `smartSettle` still does the real synchronisation (ajax to zero, DOM quiet), and `slowMo` just adds breathing room a human eye can track. Worth knowing about the defaults baked into `playwright.config.ts`: `SLOW_MO` is 0 in CI, 300ms in headed mode, and 800ms when both `HEADLESS=false` and no explicit value are set -- so a plain headed run is already gentler than CI. For documentation, 250-500ms is the sweet spot: fast enough to hold attention, slow enough to follow each click.
+`slowMo` inserts a fixed delay before each Playwright action -- click, fill, press -- so every interaction is spaced out and the recorder captures a watchable cadence instead of instant jumps. It is a pacing layer on top of the waits, not a replacement for them: `smartSettle` still does the real synchronisation (ajax to zero, DOM quiet), and `slowMo` just adds breathing room a human eye can track. Worth knowing about the defaults baked into `playwright.config.ts`: `SLOW_MO` is 300ms by default, 800ms with `HEADLESS=false`, and an explicit value always wins -- `SLOW_MO=0` (`npm run test:fast`) for full speed -- so a plain headed run is already gentler than a headless one. For documentation, 250-500ms is the sweet spot: fast enough to hold attention, slow enough to follow each click.
 
-For CI, never set `SLOW_MO` above 0 -- it adds wall time to *every* action of *every* scenario, and across a nightly portfolio that compounds into real runner cost for zero testing benefit. Slow motion is a documentation tool, full stop.
+For CI, set `SLOW_MO=0` -- the 300ms default adds wall time to *every* action of *every* scenario, and across a nightly portfolio that compounds into real runner cost for zero testing benefit. Slow motion is a documentation tool, full stop.
 
-**At scale:** Keep the slow, headed, recorded runs in their own lane -- a separate `@demo` profile or a manually triggered pipeline -- and never let `SLOW_MO` leak into the env your regression suites read. The failure mode at scale is a stray `SLOW_MO=300` in a shared CI variable silently taxing forty nightly suites; one engineer added it to debug, forgot to remove it, and now every run is 30% slower. Treat documentation pacing as an opt-in override per run, set on the command line, never persisted into the shared environment.
+**At scale:** Keep the slow, headed, recorded runs in their own lane -- a separate `@demo` profile or a manually triggered pipeline -- and never let `SLOW_MO` leak into the env your regression suites read. The failure mode at scale is a shared CI environment that never sets `SLOW_MO=0` -- or a stray `SLOW_MO=800` one engineer added to debug and forgot to remove -- silently taxing forty nightly suites, every run 30% slower. Treat documentation pacing as an opt-in override per run, set on the command line, never persisted into the shared environment.
 
 **Pro Tip:** Pair `SLOW_MO=400` with viewport-sized recording (Recipe 516) and a `@demo` tag for review reels. You get slow, correctly-sized, self-updating footage of every documented flow -- and because it is tag-gated, it never touches the speed of the suite that actually guards your releases.
 
@@ -541,7 +512,7 @@ A few rules of thumb from real projects:
 | Storage per CI run (50 scenarios) | 50-200 MB |
 | Storage per month (10 runs/day) | 15-60 GB |
 
-Pick a retention window. Pick a resolution. Tag-gate recordings if you don't need them on every run. The defaults are tuned for "record everything in CI, keep for 30 days" -- adjust if your shape is different.
+Pick a retention window. Pick a resolution. Tag-gate recordings if you don't need them on every run. The defaults record nothing but `@video` scenarios (`WEBSHIP_VIDEO=off`) -- turn recording up per environment if your shape is different.
 
 ---
 

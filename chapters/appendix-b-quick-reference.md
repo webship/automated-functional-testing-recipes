@@ -2,7 +2,7 @@
 
 ---
 
-This is the cheat sheet. Print it. Pin it to your wall. Open it in a second monitor. These are all the built-in steps that webship-js gives you out of the box, organized by what you are trying to do.
+This is the cheat sheet. Print it. Pin it to your wall. Open it in a second monitor. These are the built-in webship-js steps you will reach for most, organized by what you are trying to do. Chapter 33 has the complete reference.
 
 ---
 
@@ -24,11 +24,11 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 
 | Step | What It Does |
 |------|-------------|
-| `And wait for the page to load` | Wait for `document.readyState` and `networkidle` |
+| `And wait until the page is loaded` | Wait for the load events, then no requests, timers, or DOM changes |
 | `And wait for AJAX to finish` | Wait for all XHR/Fetch requests to complete |
-| `And wait {int}s` | Wait a specific number of seconds |
+| `And wait {int}s` | Wait up to N seconds; returns early once the page settles |
 | `And wait for the modal to appear` | Wait for a visible modal/dialog |
-| `And wait for the modal to close` | Wait for all modals to be hidden |
+| `And wait for the modal to disappear` | Wait for all modals to be hidden |
 
 ---
 
@@ -38,11 +38,10 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `When I click "{text}"` | Click a link or element by visible text |
 | `When I press "{text}"` | Click a button by visible text or value |
-| `When I click "{text}" in the "{row}" row` | Click a link in a specific table row |
-| `When I press "{text}" in the "{row}" row` | Click a button in a specific table row |
+| `When I click "{text}" in the "{row}" row` | Click a link or button in a specific table row |
 | `When I click "{text}" in the modal` | Click a link inside the currently visible modal |
-| `When I click "{text}" in the modal content` | Click inside the modal body |
-| `When I press "{text}" in the modal` | Click a button inside the modal |
+| `When I click on "{selector}" in the modal` | Click an element by CSS selector inside the modal |
+| `When I click "{text}" button in the modal` | Click a button inside the modal |
 
 ---
 
@@ -65,8 +64,8 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `Then I should see "{text}"` | Assert text is visible on the page |
 | `Then I should not see "{text}"` | Assert text is NOT visible on the page |
-| `Then I should see "{text}" in the "{region}" region` | Assert text in a specific region |
-| `Then I should not see "{text}" in the "{region}" region` | Assert text NOT in a region |
+| `Then I should see "{text}" in the "{element}" element` | Assert text in a specific element |
+| `Then I should not see "{text}" in the "{element}" element` | Assert text NOT in an element |
 | `Then I should see "{text}" in the modal` | Assert text inside the visible modal |
 
 ---
@@ -79,7 +78,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | `Then the "{field}" field should not contain "{value}"` | Assert input field does NOT have a value |
 | `Then the checkbox "{field}" should be checked` | Assert checkbox is checked |
 | `Then the checkbox "{field}" should not be checked` | Assert checkbox is unchecked |
-| `Then the "{field}" select should have "{option}" selected` | Assert selected dropdown value |
+| `Then the option "{option}" should be selected within the select element "{select}"` | Assert selected dropdown value |
 
 ---
 
@@ -88,7 +87,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | Step | What It Does |
 |------|-------------|
 | `Then I should be on "{path}"` | Assert current URL matches |
-| `Then the page title should contain "{text}"` | Assert page title contains text |
+| `When I wait until the page title contains "{text}"` | Assert page title contains text (fails after 10 seconds) |
 
 ---
 
@@ -98,7 +97,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |------|-------------|
 | `When I scroll to top` | Scroll to the top of the page |
 | `When I scroll to bottom` | Scroll to the bottom of the page |
-| `When I scroll to "{selector}"` | Scroll to a specific element |
+| `When I scroll to the element "{selector}"` | Scroll to a specific element |
 
 ---
 
@@ -109,7 +108,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 | `Then I should see a modal` | Assert a modal/dialog is visible |
 | `Then I should not see a modal` | Assert no modal is visible |
 | `When I close the modal` | Click the close button in the modal |
-| `When I fill in "{field}" with "{value}" in the modal` | Fill a field inside the modal |
+| `Then the modal should contain "{text}"` | Assert text inside the modal |
 
 ---
 
@@ -117,12 +116,12 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 
 | Step | What It Does |
 |------|-------------|
-| `Then I take a screenshot` | Capture full-page screenshot |
-| `Then I take a screenshot of "{selector}"` | Capture screenshot of specific element |
+| `When I save fullscreen screenshot` | Capture full-page screenshot |
+| `When I save screenshot with name "{name}"` | Capture the viewport with an explicit file name |
 
 ---
 
-## API Testing (webship-api.js)
+## API Testing (api.steps.js)
 
 | Step | What It Does |
 |------|-------------|
@@ -148,7 +147,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 |----------|---------|-------------|
 | `BROWSER` | `chromium` | Browser engine: `chromium`, `firefox`, `webkit` |
 | `HEADLESS` | `true` | Run headed: `HEADLESS=false` |
-| `SLOW_MO` | `300` | Milliseconds delay between actions |
+| `SLOW_MO` | `300` (`800` headed) | Milliseconds delay between actions |
 | `LAUNCH_URL` | from config | Override the base URL |
 
 ---
@@ -158,6 +157,7 @@ This is the cheat sheet. Print it. Pin it to your wall. Open it in a second moni
 ### Login and Do Something
 
 ```gherkin
+# Custom login step (Recipe 162)
 Given I am a logged in user with the "admin" user
 When I go to "/admin/products"
 And wait for AJAX to finish
@@ -194,7 +194,7 @@ Then I should see "Product updated"
 When I press "Delete"
 And wait for the modal to appear
 Then I should see "Are you sure?" in the modal
-When I press "Confirm" in the modal
+When I click "Confirm" button in the modal
 And wait for AJAX to finish
 Then I should see "Deleted"
 ```
@@ -237,7 +237,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 
 | Step | What It Does |
 |------|-------------|
-| `When I switch to the iframe "name"` | Enter iframe by `name` attr |
+| `When I switch to the iframe with name "X"` | Enter iframe by `name` attr |
 | `When I switch to the iframe with title "X"` | Enter iframe by `title` |
 | `When I switch to iframe with locator "sel"` | Enter iframe by CSS |
 | `When I switch to the root document` | Return to top-level page |
@@ -255,7 +255,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `When I advance the clock by {N} ms` | Step clock forward (also: seconds, minutes) |
 | `When I pause the clock` | Stop clock progression |
 | `When I resume the clock` | Resume real-time |
-| `When I wait until pending timers settle` | Fast-forward all queued timers |
+| `When I wait until pending timers settle` | Wait for the page's queued timers to run (real clock only) |
 
 ---
 
@@ -374,7 +374,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `Then JavaScript errors should not match "pattern"` | Fail on matching error |
 | `Then print JavaScript errors` | Dump errors to stdout |
 
-Modes: `fail` (default), `warn`, `off` -- set via `this.javascriptErrorMode` in a Before hook.
+Modes: `warn` (default), `fail`, `off` -- set with a `@js-fail` / `@js-warn` / `@js-off` tag, `WEBSHIP_JS_ERROR_MODE`, or `worldParameters.javascript.mode`.
 
 ---
 
@@ -427,7 +427,7 @@ All have `should not exist` negations. Setters: `the cookie "X" is set to "Y"`, 
 | `Then the element "X" should be centered in the viewport` | Centred element |
 | `Then the element "X" should appear after the element "Y"` | DOM ordering |
 | `Then the text "X" should appear after the text "Y"` | Text ordering |
-| `Then "X" should contain cssproperty "prop" with value "val"` | Computed style |
+| `Then the "X" element should contain "prop:val"` | Computed style |
 
 ---
 

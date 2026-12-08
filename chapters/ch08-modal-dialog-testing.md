@@ -75,7 +75,7 @@ There are two fundamentally different kinds of dialogs:
 └────────────────────────────────┘  └────────────────────────────────┘
 ```
 
-webship-js provides built-in steps for **custom modal dialogs** (the second type). For native browser dialogs, you would write custom step definitions using Playwright's dialog event API. Most modern applications use custom modals rather than native dialogs.
+webship-js provides built-in steps for both: modal steps for **custom modal dialogs** (the second type), and dialog steps (`Given I will accept the next dialog` and its companions) for native browser dialogs. Most modern applications use custom modals rather than native dialogs.
 
 ---
 
@@ -115,7 +115,7 @@ Feature: Modal Dialog Open/Close
     And I press "Delete Product"
     And wait for the modal to appear
     Then I should see a modal dialog
-    When I dismiss the modal
+    When I press the key "Escape"
     And wait for the modal to disappear
     Then I should not see a modal dialog
 ```
@@ -143,19 +143,19 @@ The modal lifecycle in webship-js follows this pattern:
 └─────────────────────┘     └──────────────────────┘     └──────────────────────┘
 ```
 
-webship-js detects modals using a broad CSS selector that covers popular frameworks:
+webship-js detects modals using a default CSS selector that follows the accessibility standard:
 
 ```
-.modal, .modal.show, .modal.in, [role="dialog"], .dialog, .popup
+[role="dialog"], dialog
 ```
 
-This means it works with Bootstrap, Material UI, Foundation, custom dialogs, and any element with `role="dialog"`.
+This means it works with Bootstrap, Material UI, Foundation, custom dialogs, and any element with `role="dialog"` or a native `<dialog>`. For other markup, register a `modal` CSS selector in the named-selector registry.
 
-The `close the modal` step first looks for a close button (`.close`, `.btn-close`, `[aria-label="Close"]`). If no close button is found, it sends the Escape key as a fallback. `dismiss the modal` goes straight to Escape -- which is why the third scenario exists: Escape-to-close is what keyboard users rely on, and a modal that traps them is both a bug and an accessibility failure.
+The `close the modal` step first looks for a close button (`.close`, `.modal-close`, `[data-dismiss="modal"]`, `[aria-label="Close"]`, `.btn-close`, `button[class*="close"]`). If no close button is visible, it sends the Escape key as a fallback. `dismiss the modal` is the same step in other words, so to test Escape itself the third scenario presses the key: `When I press the key "Escape"`. That scenario exists because Escape-to-close is what keyboard users rely on, and a modal that traps them is both a bug and an accessibility failure.
 
 Why a dedicated wait instead of `wait for AJAX to finish`? Because opening a modal usually involves zero network traffic -- it is a class flip plus a CSS transition, and a transition is compositor work that the AJAX counter and timer wrapper never see. The mutation observer registers the class change as a single blip, so `smartSettle` can declare the page quiet while the modal is still fading in. The modal wait polls for a *visible* match of the modal selector instead, which is the one signal that actually means "the user can see this now." The same logic applies in reverse on close: `wait for the modal to disappear` holds until no visible modal remains, so your next click cannot land on a dying backdrop.
 
-**At scale:** The broad selector is what lets one set of modal steps serve an entire portfolio -- the Bootstrap project, the Material UI project, and the hand-rolled design system all match, as long as they use standard classes or `role="dialog"`. The project that breaks the pattern is the one with a bare `<div class="overlay">` and no role attribute. Resist the urge to fork the suite for it: file the missing `role="dialog"` as an accessibility bug instead. The fix makes the shared steps work, makes screen readers work, and costs the frontend team one attribute.
+**At scale:** The default selector is what lets one set of modal steps serve an entire portfolio -- the Bootstrap project, the Material UI project, and the hand-rolled design system all match, as long as they use `role="dialog"` or a native `<dialog>`. The project that breaks the pattern is the one with a bare `<div class="overlay">` and no role attribute. Resist the urge to fork the suite for it: file the missing `role="dialog"` as an accessibility bug instead. The fix makes the shared steps work, makes screen readers work, and costs the frontend team one attribute.
 
 ---
 
@@ -265,8 +265,8 @@ Feature: Modal Button Interactions
 
 `When I click "Delete" in the modal` does the following:
 
-1. Waits for a modal to become visible (up to 10 seconds)
-2. Finds the first visible modal using the `MODAL_SELECTOR`
+1. Waits for a modal to become visible (up to 5 seconds)
+2. Finds the first visible modal using the modal selector
 3. Within that modal, looks for buttons, links, or elements with `role="button"` that match the text
 4. Clicks the matching element
 
@@ -282,9 +282,9 @@ Modal DOM Search:
 └─────────────────────────────────────────────────┘
 ```
 
-**Important:** The step says `click "X" in the modal`, not `press "X"`. This is because the step searches for any clickable element (buttons AND links) within the modal context. Outside of modals, `click` is for links and `press` is for buttons -- but inside modals, `click "X" in the modal` handles both.
+**Important:** The step says `click "X" in the modal`, not `press "X"`. This is because the step searches for any clickable element (buttons AND links) within the modal context. Outside of modals, `click` and `press` search the whole page -- inside modals, `click "X" in the modal` keeps the search in the modal and handles both.
 
-The scoping solves the twenty-one-Delete-buttons problem by construction: the search never leaves the visible modal's subtree, so the row buttons behind the backdrop are not candidates at all. And because the step waits up to 10 seconds for a visible modal before searching, it absorbs the fade-in race from Recipe 74 on its own -- though keeping the explicit `wait for the modal to appear` line makes the scenario read in the order things actually happen, which your reviewers will thank you for.
+The scoping solves the twenty-one-Delete-buttons problem by construction: the search never leaves the visible modal's subtree, so the row buttons behind the backdrop are not candidates at all. And because the step waits up to 5 seconds for a visible modal before searching, it absorbs the fade-in race from Recipe 74 on its own -- though keeping the explicit `wait for the modal to appear` line makes the scenario read in the order things actually happen, which your reviewers will thank you for.
 
 Look at what the first two scenarios assert *after* the click, too. Confirm-then-deleted and cancel-then-still-there are assertions on the **data outcome**, not just on the modal closing. A modal can close politely and still have done the wrong thing; "I should not see Laptop Pro" is what catches that.
 
@@ -368,7 +368,7 @@ Page DOM:
 
 **Note:** If the page behind the modal has fields with the same labels, Playwright will interact with the **visible, interactable** one -- which is the modal's field since the backdrop blocks the page fields. This is correct behavior.
 
-The field resolution is the same label-first strategy from Chapter 6 -- label, then id, name, placeholder -- so a modal form scenario reads exactly like a page form scenario plus the lifecycle steps. Two assertions carry most of the weight here. In the happy-path scenarios, `Then I should not see a modal dialog` followed by the new record's email proves the full round trip: submitted, accepted, closed, *and* the list refreshed with real data. In the validation scenario, the closing `And I should see a modal dialog` is the one teams forget -- it pins that the modal **stayed open** on invalid input. A modal that closes on a failed submit throws away everything the user typed, which is the kind of bug that never shows in a happy-path-only suite.
+The field resolution is the same label-first strategy from Chapter 6 -- label, then placeholder, name -- so a modal form scenario reads exactly like a page form scenario plus the lifecycle steps. Two assertions carry most of the weight here. In the happy-path scenarios, `Then I should not see a modal dialog` followed by the new record's email proves the full round trip: submitted, accepted, closed, *and* the list refreshed with real data. In the validation scenario, the closing `And I should see a modal dialog` is the one teams forget -- it pins that the modal **stayed open** on invalid input. A modal that closes on a failed submit throws away everything the user typed, which is the kind of bug that never shows in a happy-path-only suite.
 
 **At scale:** Add-edit-via-modal is the same workflow on every admin UI you will ever test, which makes this scenario shape a template worth standardizing across projects: open, assert title, fill, submit, assert closed, assert the record. The validation variant doubles as an acceptance criterion product owners write naturally -- "if required fields are empty, the dialog stays open and says what is missing" -- and when the scenario in the suite is that sentence verbatim, sign-off stops being an act of trust and becomes reading a green report.
 
@@ -539,7 +539,7 @@ The third scenario hides a timing rule worth making explicit: between modals, **
 
 **Solution:**
 
-Native browser dialogs require custom step definitions because they are not part of the DOM. They are handled through Playwright's `page.on('dialog')` event.
+Native browser dialogs are not part of the DOM. They are handled through Playwright's `page.on('dialog')` event. webship-js ships built-in steps for them (`Given I will accept the next dialog`, `Given I will dismiss the next dialog`, `Given I will accept the next dialog with "My Name"`, and `Then the last dialog message should be "..."`); this recipe writes its own versions to show the mechanism underneath.
 
 ```gherkin
 Feature: Native Browser Dialogs
@@ -574,7 +574,7 @@ Feature: Native Browser Dialogs
 
 **Custom Step Definitions:**
 
-These steps are not built into webship-js, but you can add them to your project's step definitions:
+These custom steps say "browser dialog", so they do not clash with the built-in ones; add them to your project's step definitions:
 
 ```javascript
 // tests/step-definitions/custom-dialogs.js
@@ -866,7 +866,7 @@ Drawers are technically similar to modals but with different visual behavior. Th
 └──────────────────────────────────────────────────────┘
 ```
 
-If the drawer uses `role="dialog"` or `.modal` classes, webship-js modal steps work directly. If it uses custom classes (like `.drawer`, `.sidebar`, `.off-canvas`), use the standard `should see` / `should not see` text assertions instead.
+If the drawer uses `role="dialog"` or a native `<dialog>` (or matches a `modal` selector you registered), webship-js modal steps work directly. If it uses custom classes (like `.drawer`, `.sidebar`, `.off-canvas`), use the standard `should see` / `should not see` text assertions instead.
 
 The `wait 1s` after the trigger handles the slide-in animation, and it is worth understanding why an explicit wait is legitimate here when this book keeps telling you to avoid them. A CSS slide transition is compositor work: no AJAX fires, no `setTimeout` is scheduled, and the DOM mutates exactly once -- the class flip that starts the slide. All three of `smartSettle`'s signals go quiet while the panel is still visibly moving, so the automatic post-step settle can return mid-animation. The transition's duration is part of the UI, which puts this squarely in Recipe 69's "time is the behaviour" category; most slide transitions run 300-500ms, so a 1-second budget covers them with margin. If your drawer has a stable selector, the web-first form is tighter still: `Then ".drawer" should be visible` polls every 100ms for up to 5 seconds and returns the instant the panel reports visible.
 
@@ -930,7 +930,7 @@ Layer 2: │ ┌─────────────────────�
          └──────────────────────────────────┘
 ```
 
-webship-js `findVisibleModal()` returns the **first** visible modal it finds. When nested modals are present, browser frameworks typically give the topmost modal the highest z-index -- but "highest z-index" and "first in the DOM" are not the same element, so the safest scenarios disambiguate by *content*: the `click "X" in the modal` step interacts with whichever visible modal contains the matching button, which is why the scenario clicks button captions that exist in only one layer ("Save" lives in the inner modal, "Close" in the outer).
+webship-js `findVisibleModal()` returns the **first** visible modal it finds. When nested modals are present, browser frameworks typically give the topmost modal the highest z-index -- but "highest z-index" and "first in the DOM" are not the same element, so the safest scenarios disambiguate by *content*: the `in the modal` steps search that first visible modal only, so check which layer your markup puts first, and click button captions that exist in only one layer ("Save" lives in the inner modal, "Close" in the outer) -- a search in the wrong layer then fails loudly instead of clicking the wrong button.
 
 The load-bearing assertion comes after the inner save: `Then I should see "Email Configuration" in the modal`. That line proves the **outer modal survived** the inner one's close -- it is the direct test for the both-layers-collapse bug, and without it the scenario would pass right through that failure. The final disappear-wait then confirms the reverse: closing the outer modal really does end the stack, with no orphaned backdrop left blocking the page.
 
@@ -985,7 +985,7 @@ The tab clicks are scoped (`click "Security" in the modal`), so a page that also
 
 Two details make this scenario stronger than a simple tab walk. First, each tab switch is followed by assertions on fields that exist *only* in that pane -- "Current Password" can only mean the Security tab rendered, not merely highlighted its tab button. Second, inactive panes typically keep their fields in the DOM but hidden, and `fill in` targets the visible match -- which is why the scenario navigates back to General *before* typing the first name. Fill while the wrong tab is active and the step either finds nothing or, worse, a hidden duplicate.
 
-The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then I should see "Jane" value in the "First Name" input element` before saving.
+The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then the "First Name" field should contain "Jane"` before saving.
 
 ---
 
@@ -1035,7 +1035,7 @@ Feature: Image Lightbox
 
 **How It Works:**
 
-Most lightbox libraries render as exactly the kind of element webship-js's modal selector already matches -- `.popup`, `.modal`, or a `[role="dialog"]` overlay -- so the standard modal steps work without any custom code: the appear/disappear waits, the scoped clicks for "Next" and "Previous", and `close the modal` for the X button.
+Most lightbox libraries render as exactly the kind of element webship-js's modal selector already matches -- a `[role="dialog"]` overlay or a native `<dialog>` -- so the standard modal steps work without any custom code: the appear/disappear waits, the scoped clicks for "Next" and "Previous", and `close the modal` for the X button.
 
 The captions are doing the clever work. You cannot cheaply assert "the right *image* is showing" -- that would mean pixel comparison -- but a caption rendered alongside its image carries the image's identity as text, and `I should see "Mountain View" in the modal` becomes a precise statement about which photo is on screen. This is also why the second scenario goes forward *and then back*: "Next" landing on Mountain View proves navigation advances, but "Previous" returning to Beach Sunset is what catches the off-by-one index bugs and caption drift that one-direction clicking sails past. The `wait 1s` after each navigation covers the crossfade between images -- compositor animation again, invisible to the settle counters.
 
@@ -1049,21 +1049,21 @@ The captions are doing the clever work. You cannot cheaply assert "the right *im
 
 **Solution:**
 
-Tooltips require hover interaction. webship-js does not have a built-in hover step, but you can create one:
+Tooltips require hover interaction. webship-js has built-in hover steps that take a CSS selector (`When I hover over "#help-icon"`, `When I hover over the element ".tooltip-trigger"`). To hover by visible text, create a custom step with its own phrasing:
 
 ```gherkin
 Feature: Tooltips
   Scenario: Tooltip shows on hover
     Given I am on homepage
     When I go to "/dashboard"
-    And I hover over "Help Icon"
+    And I hover over the text "Help Icon"
     And wait 1s
     Then I should see "Click here for help"
 
   Scenario: Tooltip on disabled button
     Given I am on homepage
     When I go to "/settings"
-    And I hover over "Delete Account"
+    And I hover over the text "Delete Account"
     And wait 1s
     Then I should see "Contact admin to delete your account"
 ```
@@ -1074,14 +1074,9 @@ Feature: Tooltips
 // tests/step-definitions/custom-hover.js
 const { When } = require('@cucumber/cucumber');
 
-When('I hover over {string}', async function (text) {
+When('I hover over the text {string}', async function (text) {
   const element = this.page.getByText(text).first();
   await element.hover();
-});
-
-When('I hover over the {string} element', async function (selector) {
-  const builtSelector = buildSelector(selector);
-  await this.page.locator(builtSelector).first().hover();
 });
 ```
 
@@ -1109,7 +1104,7 @@ Common tooltip implementations:
 
 The custom step itself is small because Playwright's `element.hover()` does the hard part: it scrolls the element into view, moves the virtual pointer to it, and fires the real `mouseenter`/`mouseover` chain -- so CSS `:hover` rules and JavaScript hover listeners both trigger exactly as they would for a human hand on a mouse. The `wait 1s` that follows covers the show-delay most tooltip libraries add (typically 200-500ms, deliberately, so tooltips do not flicker as the pointer crosses the screen). The disabled-button scenario earns its place: explaining *why* an action is unavailable is the tooltip pattern with the most user-experience weight, and the one support tickets quote back at you.
 
-**At scale:** The hover steps belong in your shared custom-step package, not copied into each project -- same rule as the dialog steps in Recipe 80, same five-example documentation standard. And remember that hover does not exist on touch screens: if your portfolio includes mobile-web suites, any information that lives only in a tooltip is information a phone user never gets. That is an accessibility and design finding, not just a testing inconvenience -- raise it once at the design-system level and every project inherits the fix.
+**At scale:** The hover-by-text step belongs in your shared custom-step package, not copied into each project -- same rule as the dialog steps in Recipe 80, same five-example documentation standard. And remember that hover does not exist on touch screens: if your portfolio includes mobile-web suites, any information that lives only in a tooltip is information a phone user never gets. That is an accessibility and design finding, not just a testing inconvenience -- raise it once at the design-system level and every project inherits the fix.
 
 ---
 
@@ -1265,11 +1260,12 @@ A fair question: does one scenario doing create, view, update, *and* delete viol
 │ Dismiss modal (same as close)    │ When I dismiss the modal       │
 │ Fill form fields in modal        │ Standard form steps (they work │
 │                                  │   on visible elements)         │
-│ Handle native alert              │ Custom step + page.on('dialog')│
-│ Handle native confirm            │ Custom step + dialog.accept()  │
-│                                  │   or dialog.dismiss()          │
-│ Handle native prompt             │ Custom step + dialog.accept    │
-│                                  │   (text)                       │
+│ Handle native alert              │ Given I will accept the next   │
+│                                  │   dialog                       │
+│ Handle native confirm            │ Given I will accept (or        │
+│                                  │   dismiss) the next dialog     │
+│ Handle native prompt             │ Given I will accept the next   │
+│                                  │   dialog with "text"           │
 └───────────────────────────────────────────────────────────────────┘
 ```
 
@@ -1278,10 +1274,10 @@ A fair question: does one scenario doing create, view, update, *and* delete viol
 ## Chapter Summary
 
 - Two types of dialogs: **native browser** (alert/confirm/prompt) and **custom modals** (DOM elements)
-- webship-js has built-in steps for custom modals; native dialogs need custom step definitions
+- webship-js has built-in steps for custom modals and for native dialogs (`I will accept the next dialog`)
 - Always **wait for the modal to appear** before interacting with it
 - Always **wait for the modal to disappear** after closing it
-- Modal detection covers: `.modal`, `.modal.show`, `[role="dialog"]`, `.dialog`, `.popup`
+- Modal detection covers: `[role="dialog"]` and native `<dialog>` (register a `modal` selector for other markup)
 - `click "X" in the modal` works for both buttons and links inside modals
 - `close the modal` tries the close button first, then falls back to Escape key
 - Form steps work inside modals because they target visible DOM elements

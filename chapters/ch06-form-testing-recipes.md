@@ -32,7 +32,7 @@ Feature: Text Input
     And I fill in "Password" with "SecureP@ss123"
 
     # Phone input
-    And I fill in "Phone" with "+962-79-1234567"
+    And I fill in "Phone" with "+1-555-0100"
 
     # URL input
     And I fill in "Website" with "https://example.com"
@@ -44,7 +44,7 @@ Feature: Text Input
 
 **How It Works:**
 
-`When I fill in "First Name" with "Jane"` resolves the field **label-first**, then falls back to id, name, and placeholder:
+`When I fill in "First Name" with "Jane"` resolves the field **label-first**, then falls back to placeholder and name:
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -53,11 +53,11 @@ Feature: Text Input
 │ 1. Label text:     <label for="fname">First Name</label>      │
 │                    <input id="fname" />                        │
 │                                                                │
-│ 2. ID attribute:   <input id="first-name" />                  │
+│ 2. Placeholder:    <input placeholder="First Name" />         │
 │                                                                │
-│ 3. Name attribute: <input name="first_name" />                │
+│ 3. Name attribute: <input name="First Name" />                │
 │                                                                │
-│ 4. Placeholder:    <input placeholder="First Name" />         │
+│ For an id or another attribute, use the "by attr" variant.    │
 │                                                                │
 │ The FIRST match wins. Label-first means your step targets     │
 │ what the USER sees -- ids and names can change in a refactor, │
@@ -73,7 +73,7 @@ Two variants worth knowing. For long forms, the table form fills everything in o
 When I fill in the following:
   | First Name | Jane                |
   | Email      | jane@example.com    |
-  | Phone      | +962-79-1234567     |
+  | Phone      | +1-555-0100     |
 ```
 
 And when a field genuinely has no usable label -- custom widgets, generated markup -- you can target a test attribute directly: `When I fill in "user-email" with "jane@example.com" by its "data-test" attribute`.
@@ -92,7 +92,7 @@ Feature: Input Value Verification
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
     And wait for AJAX to finish
-    Then I should see "admin" value in the "Username" input element
+    Then the "Username" field should contain "admin"
 
   Scenario: Verify saved form data
     Given I am a logged in user with the "admin" user
@@ -102,7 +102,7 @@ Feature: Input Value Verification
     And wait for AJAX to finish
     When I reload the page
     And wait for AJAX to finish
-    Then I should see "Tester Demo" value in the "Display Name" input element
+    Then the "Display Name" field should contain "Tester Demo"
 ```
 
 **How It Works:**
@@ -182,7 +182,7 @@ Feature: Dropdown Selection
     And I select "Mr." from "Title"
     And I select "Canada" from "Country"
     And I select "English" from "Preferred Language"
-    And I select "UTC+3" from "Timezone"
+    And I select "UTC" from "Timezone"
     And I press "Register"
     And wait for AJAX to finish
     Then I should see "Registration successful"
@@ -388,7 +388,7 @@ Feature: Rich Text Editor
     When I go to "/admin/posts/new"
     And wait for AJAX to finish
     And I fill in "Title" with "My BDD Journey"
-    And I fill the rich text editor field "Body" with "<p>Today I started learning <strong>BDD</strong> with webship-js.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Today I started learning <strong>BDD</strong> with webship-js.</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published"
@@ -398,7 +398,7 @@ Feature: Rich Text Editor
     When I go to "/admin/posts/new"
     And wait for AJAX to finish
     And I fill in "Title" with "Feature List"
-    And I fill the rich text editor field "Body" with "<h2>Features</h2><ul><li>Easy to use</li><li>Powerful automation</li><li>Beautiful reports</li></ul><p>Try it <em>today</em>!</p>"
+    And I fill in the WYSIWYG field "Body" with the "<h2>Features</h2><ul><li>Easy to use</li><li>Powerful automation</li><li>Beautiful reports</li></ul><p>Try it <em>today</em>!</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published"
@@ -411,7 +411,7 @@ Rich text editors (CKEditor, TinyMCE, Quill, Froala, etc.) replace standard `<te
 - iframes with their own document
 - Shadow DOM elements
 
-The `I fill the rich text editor field` step handles this complexity by:
+The `I fill in the WYSIWYG field` step handles this complexity by:
 1. Finding the editor instance by its field name
 2. Accessing the editor's internal API
 3. Setting the content programmatically
@@ -441,8 +441,8 @@ Feature: Complete Content Form
     And I fill in "Meta Description" with "Learn how to set up automated tests"
 
     # Rich text editors
-    And I fill the rich text editor field "Summary" with "<p>A beginner-friendly guide to automated testing.</p>"
-    And I fill the rich text editor field "Body" with "<h2>Introduction</h2><p>Automated testing saves time and catches bugs early.</p><h2>Getting Started</h2><p>Install webship-js and write your first test in minutes.</p>"
+    And I fill in the WYSIWYG field "Summary" with the "<p>A beginner-friendly guide to automated testing.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<h2>Introduction</h2><p>Automated testing saves time and catches bugs early.</p><h2>Getting Started</h2><p>Install webship-js and write your first test in minutes.</p>"
 
     # Dropdown
     And I select "Technology" from "Category"
@@ -451,7 +451,7 @@ Feature: Complete Content Form
     And I check "Featured Article"
 
     # File upload
-    And I attach the file "test-image.png" to "Featured Image"
+    And I attach the file "test-image.png" to "input[name=featured_image]"
 
     # Submit
     And I press "Publish"
@@ -461,7 +461,7 @@ Feature: Complete Content Form
 
 **How It Works:**
 
-Each element type gets its specialist step, but they all share the same label-first resolution -- so the scenario reads like the form itself, top to bottom. The comments grouping the steps are not decoration: when this scenario fails at step 9 of 12, the report shows exactly which group broke, and a content editor can read the scenario and confirm it matches their real workflow. That review -- "yes, this is how we publish" -- is worth more than any code review for catching a missing required field. For the three plain text fields at the top, the table step (`When I fill in the following:`) would compress them to one step; with a mixed form like this, many teams prefer the explicit one-step-per-field version because the diff stays readable when the form changes.
+Each element type gets its specialist step, but they all share the same label-first resolution -- so the scenario reads like the form itself, top to bottom. The comments grouping the steps are not decoration: when this scenario fails at step 9 of 14, the report shows exactly which group broke, and a content editor can read the scenario and confirm it matches their real workflow. That review -- "yes, this is how we publish" -- is worth more than any code review for catching a missing required field. For the three plain text fields at the top, the table step (`When I fill in the following:`) would compress them to one step; with a mixed form like this, many teams prefer the explicit one-step-per-field version because the diff stays readable when the form changes.
 
 ---
 
@@ -478,7 +478,7 @@ Feature: File Upload
   Scenario: Upload a profile picture
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
-    And I attach the file "test-image.png" to "profile_picture"
+    And I attach the file "test-image.png" to "input[name=profile_picture]"
     And I press "Upload"
     And wait for AJAX to finish
     Then I should see "Profile picture updated"
@@ -486,21 +486,21 @@ Feature: File Upload
 
 **How It Works:**
 
-`When I attach the file "test-image.png" to "profile_picture"` does the following:
+`When I attach the file "test-image.png" to "input[name=profile_picture]"` does the following:
 
-1. Looks for the file at `{assets_folder}/test-image.png`
-2. Finds the file input element (`<input type="file" name="profile_picture">`)
+1. Looks for the file at `tests/assets/test-image.png`, then as written from the project root
+2. Finds the file input element by the CSS selector (`<input type="file" name="profile_picture">`)
 3. Uses Playwright's `setInputFiles()` to attach the file
 
 `setInputFiles()` is the trick that makes this possible: it sets the input's file list directly at the protocol level and fires the `change` event, so the page reacts exactly as if a user had picked the file -- preview thumbnails render, upload progress starts -- but no native OS dialog ever opens. That dialog is the reason generic click automation cannot do uploads; Playwright simply routes around it.
 
-The file must exist in your `assets_folder` (configured in `cucumber.js`). If the file is not found, the step fails with a clear error message -- before touching the browser, which makes a missing asset easy to tell apart from a broken upload.
+The file must exist in your project's `tests/assets/` folder (or be named by its path from the project root). If the file is not found, the step fails with a clear error message -- before touching the browser, which makes a missing asset easy to tell apart from a broken upload.
 
 **At scale:** Keep the test assets folder small, versioned, and shared. A handful of canonical files -- a tiny valid PNG, an oversized image, a PDF, a file with a unicode name -- covers nearly every upload scenario on every project, and committing them to the suite repository means CI runners and new laptops get identical bytes. Resist real-world-sized files: a 4MB "realistic" image uploaded by forty nightly suites is pure CI cost with zero added coverage. Test size limits with a file just over the limit, not a huge one.
 
 ### Recipe 58: Testing Upload Validation
 
-**Problem:** Someone uploads a PDF where the avatar goes, and either the app politely refuses -- or the image pipeline chokes, the profile page renders a broken image for every visitor, and you find out from a screenshot in Slack. Upload validation is written once and then forgotten; meanwhile file-type checks are also a security boundary. The rejection paths deserve the same coverage as the happy one.
+**Problem:** Someone uploads a PDF where the avatar goes, and either the app politely refuses -- or the image pipeline chokes, the profile page renders a broken image for every visitor, and you find out from a screenshot in the team chat. Upload validation is written once and then forgotten; meanwhile file-type checks are also a security boundary. The rejection paths deserve the same coverage as the happy one.
 
 **Solution:**
 
@@ -511,13 +511,13 @@ Feature: Upload Validation
     When I go to "/profile/edit"
 
   Scenario: Upload valid image
-    When I attach the file "test-image.png" to "profile_picture"
+    When I attach the file "test-image.png" to "input[name=profile_picture]"
     And I press "Upload"
     And wait for AJAX to finish
     Then I should see "Profile picture updated"
 
   Scenario: Upload invalid file type
-    When I attach the file "sample.pdf" to "profile_picture"
+    When I attach the file "sample.pdf" to "input[name=profile_picture]"
     And I press "Upload"
     Then I should see "Only image files are allowed"
 
@@ -754,19 +754,19 @@ Feature: Wizard Navigation
     And wait for AJAX to finish
     Then I should see "Step 2 of 3"
     # First Name should still be filled
-    Then I should see "Jane" value in the "First Name" input element
+    Then the "First Name" field should contain "Jane"
 
     # Go back to Step 1
     When I press "Previous"
     And wait for AJAX to finish
     Then I should see "Step 1 of 3"
     # Email should still be filled
-    Then I should see "test@example.com" value in the "Email" input element
+    Then the "Email" field should contain "test@example.com"
 ```
 
 **How It Works:**
 
-The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `"Jane" value in the "First Name" input element` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
+The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `the "First Name" field should contain "Jane"` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
 
 ### Recipe 65: Conditional Form Fields
 
@@ -842,17 +842,16 @@ This recipe is where webship-js's timer tracking earns its keep. The debounce in
 │ Check a checkbox                 │ I check "Label"                  │
 │ Uncheck a checkbox               │ I uncheck "Label"                │
 │ Select radio button              │ I select radio button "Label"    │
-│ Upload a file                    │ I attach the file "f" to "Field" │
-│ Fill rich text editor            │ I fill the rich text editor      │
-│                                  │   field "Name" with "HTML"       │
+│ Upload a file                    │ I attach the file "f" to "css"   │
+│ Fill rich text editor            │ I fill in the WYSIWYG field      │
+│                                  │   "Name" with the "HTML"         │
 │ Click a button (submit)          │ I press "Button Text"            │
 │ Click a link                     │ I click "Link Text"              │
 │ Verify text visible              │ I should see "text"              │
 │ Verify text NOT visible          │ I should not see "text"          │
 │ Verify checkbox checked          │ the "X" checkbox is checked      │
 │ Verify radio selected            │ the "X" radio button is selected │
-│ Verify input value               │ I should see "X" value in the    │
-│                                  │   "Y" input element              │
+│ Verify input value               │ the "Y" field should contain "X" │
 └──────────────────────────────────┴──────────────────────────────────┘
 ```
 
@@ -861,12 +860,12 @@ This recipe is where webship-js's timer tracking earns its keep. The debounce in
 ## Chapter Summary
 
 - webship-js covers all standard form elements: text, select, checkbox, radio, file, rich text
-- The `buildSelector` helper tries multiple strategies to find elements (label, placeholder, name, id)
+- Fill steps try several strategies to find a field (label, then placeholder, then name); the "by attr" variants reach an id or any other attribute
 - Use `wait for AJAX to finish` after actions that trigger server requests
 - Scenario Outline is perfect for validation testing with many inputs
 - Test the complete form workflow: fill → submit → verify
 - Complex patterns (wizards, conditional fields) just combine basic steps
-- Rich text editors need the special `fill the rich text editor field` step
-- File uploads require test files in the `assets_folder`
+- Rich text editors need the special `fill in the WYSIWYG field` step
+- File uploads require test files in `tests/assets/`
 
 Next chapter: mastering the art of waiting for dynamic content.

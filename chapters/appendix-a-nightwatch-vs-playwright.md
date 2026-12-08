@@ -136,7 +136,7 @@ await page.click('#submit');
 
 This is not a convenience feature. This is the single biggest reason Playwright tests are more reliable than Nightwatch.js tests. Every action in Playwright has auto-waiting built in. You do not sprinkle `waitForElementVisible` throughout your code and pray that the timeout is long enough. Playwright waits for exactly the right conditions, automatically.
 
-In webship-js 2.0, this translates directly to the `wait for AJAX to finish` step that uses Playwright's `networkidle` wait state -- something that was never reliable in the Selenium world.
+In webship-js 2.0, this translates directly to the `wait for AJAX to finish` step, which waits for Playwright's `networkidle` state and then for zero in-flight requests, zero pending timers, and a quiet DOM -- something that was never reliable in the Selenium world.
 
 ### Problem 3: Multi-Browser Reality
 
@@ -301,16 +301,17 @@ browser.expect.element('body').text.to.not.contain('Wireless Mouse');
 // How the steps execute in webship-js 2.0 (Playwright)
 
 // "I am on homepage"
-await page.goto(launchUrl, { waitUntil: 'networkidle' });
+await gotoUrl(page, launchUrl);
+await smartSettle(page, 3000);
 
 // "I fill in 'Search' with 'laptop'"
-const field = page.locator(buildSelector('Search'));
-await field.fill('laptop');
+await fillField(page, 'Search', 'laptop');  // label, then placeholder, then name
 // Playwright auto-waits for the field to be visible, enabled, and editable
 
 // "wait for AJAX to finish"
-await page.waitForLoadState('networkidle');
-// Waits until there are no network requests for 500ms. Not a guess. A fact.
+await smartSettle(page, 10000);
+// Waits until no request is in flight, no timer is pending, and the DOM
+// has been quiet for 250ms. Not a guess. A fact.
 
 // "I should see 'Laptop Pro'"
 await expect(page.locator('body')).toContainText('Laptop Pro');
@@ -320,7 +321,7 @@ await expect(page.locator('body')).toContainText('Laptop Pro');
 await expect(page.locator('body')).not.toContainText('Wireless Mouse');
 ```
 
-See the difference? The Nightwatch.js version has a `pause(3000)` -- a prayer that 3 seconds is enough for the AJAX call to complete. The Playwright version has `waitForLoadState('networkidle')` -- a deterministic wait that resolves when the network is actually idle.
+See the difference? The Nightwatch.js version has a `pause(3000)` -- a prayer that 3 seconds is enough for the AJAX call to complete. The Playwright version has `smartSettle` -- a deterministic wait that resolves when the page is actually quiet.
 
 That `pause(3000)` is the root cause of more flaky tests than any other single line of code in the history of web testing. Sometimes the API responds in 200ms. Sometimes it takes 4 seconds because the database is under load. The pause does not care. It waits 3 seconds regardless, and when it is not enough, the test fails -- not because the feature is broken, but because the wait was wrong.
 

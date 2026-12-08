@@ -4,7 +4,7 @@
 
 A test suite that only runs on your laptop is a hobby project. A test suite that runs automatically on every push, every pull request, and every deployment is a production-grade quality gate. CI/CD integration transforms your tests from "something I run sometimes" to "something that protects the team always."
 
-This chapter provides copy-paste CI configurations for the platforms you are most likely to meet. You will not be starting from scratch either way: the webship-js repo ships ready-made configs for thirteen CI providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, and Bamboo. The recipes here explain the moving parts those configs share, because the day a pipeline fails, you need to know which part moved.
+This chapter provides copy-paste CI configurations for the platforms you are most likely to meet. You will not be starting from scratch either way: the webship-js repo ships ready-made configs for fifteen CI providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, Bamboo, TeamCity, and Harness. The recipes here explain the moving parts those configs share, because the day a pipeline fails, you need to know which part moved.
 
 ---
 
@@ -84,7 +84,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -125,7 +125,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -154,10 +154,10 @@ jobs:
           name: test-results-${{ matrix.browser }}
           path: |
             screenshots/
-            reports/
+            tests/reports/
 ```
 
-**How It Works:** The workflow defines two jobs with different speed budgets. `smoke-test` is the PR gate: it installs dependencies with `npm ci` (lockfile-exact, so CI runs the same dependency tree that passed on a laptop), installs Chromium plus its OS libraries with `--with-deps`, boots the app, and runs only `@smoke` scenarios on a single browser. `full-regression` runs after it, fanned out by the matrix into three independent runners -- one per browser engine. The wiring between CI and webship-js is all environment variables, and that is deliberate. `BROWSER` is read by webship-js's `playwright.config.ts` to pick chromium, firefox, or webkit. `LAUNCH_URL` feeds `worldParameters.launchUrl`, so feature files never hardcode a host. `SLOW_MO=0` is technically redundant -- webship-js already defaults slow-motion to 0 in CI -- but stating it makes the config self-documenting. The `wait-on` step matters more than it looks: `npm run start &` returns immediately, and without the wait your first scenario races the app boot and dies with a connection error that has nothing to do with your tests. Finally, the screenshot upload runs `if: failure()` -- webship-js captures a screenshot of every failed step on its own (`WEBSHIP_SCREENSHOT_ON_FAILED` defaults to true, files land in `./screenshots` with a `failed_` prefix), so the artifact holds exactly what you need on a red run and the step is skipped on green ones.
+**How It Works:** The workflow defines two jobs with different speed budgets. `smoke-test` is the PR gate: it installs dependencies with `npm ci` (lockfile-exact, so CI runs the same dependency tree that passed on a laptop), installs Chromium plus its OS libraries with `--with-deps`, boots the app, and runs only `@smoke` scenarios on a single browser. `full-regression` runs after it, fanned out by the matrix into three independent runners -- one per browser engine. The wiring between CI and webship-js is all environment variables, and that is deliberate. `BROWSER` is read by webship-js's `playwright.config.ts` to pick chromium, firefox, or webkit. `LAUNCH_URL` feeds `worldParameters.launchUrl`, so feature files never hardcode a host. `SLOW_MO=0` turns off the 300ms slow-motion webship-js applies by default to headless runs, so CI runs at full speed. The `wait-on` step matters more than it looks: `npm run start &` returns immediately, and without the wait your first scenario races the app boot and dies with a connection error that has nothing to do with your tests. Finally, the screenshot upload runs `if: failure()` -- webship-js captures a screenshot of every failed step on its own (`WEBSHIP_SCREENSHOT_ON_FAILED` defaults to true, files land in `./screenshots` with a `failed_` prefix), so the artifact holds exactly what you need on a red run and the step is skipped on green ones.
 
 **At scale:** When you own twenty repos, do not paste this file twenty times. Extract it into a reusable workflow (`workflow_call`) in a shared repo and have each project call it with two inputs: the launch URL and the tag expression. A pipeline fix then ships to the whole fleet in one PR instead of twenty. Wire `LAUNCH_URL` through repository or environment variables instead of editing YAML per project, and budget the matrix consciously -- three browsers times forty projects is 120 runner jobs a night. Most teams keep the PR gate on Chromium-only `@smoke` and spend the multi-browser minutes on a nightly schedule.
 
@@ -173,7 +173,7 @@ jobs:
 
 ```yaml
 # .gitlab-ci.yml
-image: mcr.microsoft.com/playwright:v1.58.0-jammy
+image: mcr.microsoft.com/playwright:v1.65.1-noble
 
 stages:
   - test
@@ -208,10 +208,10 @@ full-regression:
     when: always
     paths:
       - screenshots/
-      - reports/
+      - tests/reports/
 ```
 
-**How It Works:** The whole recipe hangs on the first line. `mcr.microsoft.com/playwright:v1.58.0-jammy` is Microsoft's official image with Chromium, Firefox, and WebKit preinstalled, along with every OS library they need -- which is why there is no `playwright install` step anywhere in this file. The rule that keeps it working: the image tag must match the Playwright version in your `package.json`. Playwright looks for browser builds keyed to its own version, so if the lockfile says 1.59 and the image says v1.58.0, the builds it wants are simply not there -- and you are back to "Executable doesn't exist". Treat the image tag and the dependency as one thing; upgrade them in the same merge request. The rest is wiring: `variables` exports `LAUNCH_URL` and `SLOW_MO` to every job, `parallel: matrix` expands `full-regression` into three jobs that each receive a different `BROWSER` value for webship-js's `playwright.config.ts` to read, and the two artifacts blocks differ on purpose -- `when: on_failure` keeps smoke artifacts lean, while `when: always` preserves regression reports even on green runs so you have a baseline to compare against.
+**How It Works:** The whole recipe hangs on the first line. `mcr.microsoft.com/playwright:v1.65.1-noble` is Microsoft's official image with Chromium, Firefox, and WebKit preinstalled, along with every OS library they need -- which is why there is no `playwright install` step anywhere in this file. The rule that keeps it working: the image tag must match the Playwright version in your `package.json`. Playwright looks for browser builds keyed to its own version, so if the lockfile says 1.66 and the image says v1.65.1, the builds it wants are simply not there -- and you are back to "Executable doesn't exist". Treat the image tag and the dependency as one thing; upgrade them in the same merge request. The rest is wiring: `variables` exports `LAUNCH_URL` and `SLOW_MO` to every job, `parallel: matrix` expands `full-regression` into three jobs that each receive a different `BROWSER` value for webship-js's `playwright.config.ts` to read, and the two artifacts blocks differ on purpose -- `when: on_failure` keeps smoke artifacts lean, while `when: always` preserves regression reports even on green runs so you have a baseline to compare against.
 
 **At scale:** Forty projects means forty `.gitlab-ci.yml` files quietly pinning forty image tags -- and they will drift. Move the image line and the job templates into a shared CI include (`include: project: qa/ci-templates`) and let each project's file shrink to a few variables. The next Playwright upgrade becomes one MR in one repo, and the fleet follows. It also gives your platform team a single answer to "which browser versions are we actually testing with?" -- a question that is otherwise forty answers.
 
@@ -228,7 +228,7 @@ full-regression:
 pipeline {
     agent {
         docker {
-            image 'mcr.microsoft.com/playwright:v1.58.0-jammy'
+            image 'mcr.microsoft.com/playwright:v1.65.1-noble'
         }
     }
 
@@ -275,7 +275,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'screenshots/**,reports/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'screenshots/**,tests/reports/**', allowEmptyArchive: true
         }
     }
 }
@@ -326,9 +326,9 @@ reporter.generate({
 });
 ```
 
-**How It Works:** Two formats, two audiences. The `ci` profile keeps the pretty formatter for humans watching the console and adds `json:reports/cucumber-report.json` for machines -- a complete record of every scenario, step, status, duration, and attachment. `cucumber-html-reporter` then renders that JSON into a self-contained HTML page where a red scenario is a red row anyone can click open. The `metadata` block is not decoration: stamping browser, platform, and environment onto the report is what lets you tell "failed on webkit against staging" from "failed on chromium against prod" three weeks later. And webship-js ships this whole pipeline ready-made -- `bin/generate-reports.js` wraps the same reporter with four themes (bootstrap, hierarchy, foundation, simple), can emit PDF as well as HTML (`--format html|pdf|all`, plus `--pdf-format` and `--pdf-landscape`), and takes metadata as flags: `--app-version`, `--env`, `--browser`, `--platform`, `--parallel`, `--executed`, and any number of custom `--metadata Key=Value` pairs. In CI you can pass extra flags through the `WEBSHIP_REPORT_ARGS` environment variable, or set `WEBSHIP_REPORT_DISABLE` for runs where you genuinely do not want a report generated.
+**How It Works:** Two formats, two audiences. The `ci` profile keeps the pretty formatter for humans watching the console and adds `json:reports/cucumber-report.json` for machines -- a complete record of every scenario, step, status, duration, and attachment. `cucumber-html-reporter` then renders that JSON into a self-contained HTML page where a red scenario is a red row anyone can click open. The `metadata` block is not decoration: stamping browser, platform, and environment onto the report is what lets you tell "failed on webkit against staging" from "failed on chromium against prod" three weeks later. And webship-js ships this whole pipeline ready-made -- `bin/generate-reports.js` wraps the same reporter with four themes (bootstrap, hierarchy, foundation, simple), can emit PDF as well as HTML (`--format html|pdf|all`, plus `--pdf-format` and `--pdf-landscape`), and takes metadata as flags: `--app-version`, `--env`, `--browser`, `--platform`, `--parallel`, and `--executed`, with `--name` for the project. In CI you can pass extra flags through the `WEBSHIP_REPORT_ARGS` environment variable, or set `WEBSHIP_REPORT_DISABLE` for runs where you genuinely do not want a report generated.
 
-**At scale:** The JSON report schema is identical for every project, and that is the lever. Stamp each run with `--app-version`, `--env`, and a `--metadata Project=name` pair, collect the JSON files from all forty nightly runs into one place, and a small script can answer "which projects went red last night, on which browsers, since which app version" -- the cross-project quality signal your PMO keeps asking for and nobody can currently produce. The PDF output earns its keep here too: a generated, versioned PDF attached to the release ticket is a sign-off artifact a non-technical stakeholder can actually open.
+**At scale:** The JSON report schema is identical for every project, and that is the lever. Stamp each run with `--app-version`, `--env`, and `--name`, collect the JSON files from all forty nightly runs into one place, and a small script can answer "which projects went red last night, on which browsers, since which app version" -- the cross-project quality signal your PMO keeps asking for and nobody can currently produce. The PDF output earns its keep here too: a generated, versioned PDF attached to the release ticket is a sign-off artifact a non-technical stakeholder can actually open.
 
 ---
 

@@ -285,7 +285,7 @@ Feature: Blog Post Management
 
 The Background runs before **every** scenario. In this example, every scenario starts logged in and on the admin posts page. Without Background, each scenario would repeat those three lines.
 
-Three steps here deserve a closer look. `I am a logged in user with the "admin" user` is a custom step -- the kind you will build yourself in Chapter 17 (the built-in route is the auth-state steps, which save a logged-in session once and restore it per scenario). The WYSIWYG step targets CKEditor and contenteditable fields, which ordinary fill steps cannot reach because the editable area is not a normal input. And the dialog step comes **before** the click on purpose: Playwright dialogs must be armed in advance. `Given I will accept the next dialog` registers a one-shot handler; when the Delete button fires `confirm()`, the handler accepts it. Put the step after the click and the dialog has already appeared with nobody listening -- the scenario hangs until the 45-second step timeout kills it.
+Three steps here deserve a closer look. `I am a logged in user with the "admin" user` is a custom step -- the kind you will build yourself in Chapter 17 (the built-in route is the auth-state steps, which save a logged-in session once and restore it per scenario). The WYSIWYG step targets CKEditor and contenteditable fields, which ordinary fill steps cannot reach because the editable area is not a normal input. And the dialog step comes **before** the click on purpose: Playwright dialogs must be armed in advance. `Given I will accept the next dialog` registers a one-shot handler; when the Delete button fires `confirm()`, the handler accepts it. Put the step after the click and the dialog has already appeared with nobody listening -- Playwright dismisses it, the delete never runs, and the scenario fails at the next assertion.
 
 ```mermaid
 flowchart LR
@@ -490,8 +490,8 @@ Feature: Bulk User Import
     And I fill in the form with the following data:
       | First Name | Last Name | Email              | Role   |
       | Jane       | Doe       | jane@example.com   | admin  |
-      | Ahmad      | Ali       | ahmad@example.com  | editor |
-      | Sara       | Hassan    | sara@example.com   | viewer |
+      | John       | Doe       | john@example.com   | editor |
+      | Alex       | Doe       | alex@example.com   | viewer |
     And I press "Import Users"
     And wait for AJAX to finish
     Then I should see "3 users imported successfully"
@@ -519,7 +519,7 @@ Feature: User Profile
     And I fill in "First Name" with "Jane"
     And I fill in "Last Name" with "Doe"
     And I fill in "Email" with "jane@example.com"
-    And I fill in "Phone" with "+962-79-1234567"
+    And I fill in "Phone" with "+1-555-0100"
     And I select "Canada" from "Country"
     And I fill in "Bio" with "Software engineer and BDD enthusiast"
     And I press "Save Profile"
@@ -537,7 +537,7 @@ That version works, and each `And I fill in` step is explicit. But webship-js 2.
       | First Name | Jane                                 |
       | Last Name  | Doe                                  |
       | Email      | jane@example.com                     |
-      | Phone      | +962-79-1234567                      |
+      | Phone      | +1-555-0100                      |
       | Bio        | Software engineer and BDD enthusiast |
     And I select "Canada" from "Country"
     And I press "Save Profile"
@@ -547,13 +547,13 @@ That version works, and each `And I fill in` step is explicit. But webship-js 2.
 
 **How It Works:**
 
-`When I fill in the following:` walks the table row by row and runs each pair through the exact same field resolution as a single fill step: it looks for a label matching the left column first, then falls back to id, name, and placeholder. So the table is not a different mechanism -- it is the same mechanism, batched. That matters for debugging: if "Phone" cannot be found, the failure points at that row, and the fix is the same fix you would make for a standalone fill step.
+`When I fill in the following:` walks the table row by row and runs each pair through the exact same field resolution as a single fill step: it looks for a label matching the left column first, then falls back to placeholder and name. So the table is not a different mechanism -- it is the same mechanism, batched. That matters for debugging: if "Phone" cannot be found, the failure points at that row, and the fix is the same fix you would make for a standalone fill step.
 
 Two practical notes. The select stays outside the table because dropdowns go through `I select ... from ...`, not the fill logic. And the table form earns its keep at around four fields or more -- below that, individual fill steps read just as well and produce more precise step-level timing in reports.
 
 ### Recipe 11: Multi-Column Data Tables for Verification
 
-**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "Ahmad" is on the row that says "admin" and "Jane" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
+**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "John" is on the row that says "admin" and "Jane" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
 
 **Solution:**
 
@@ -565,7 +565,7 @@ Feature: User List
     And wait for AJAX to finish
     Then I should see "Jane"
     And I should see "admin"
-    And I should see "Ahmad"
+    And I should see "John"
     And I should see "editor"
 ```
 
@@ -587,6 +587,10 @@ The two solutions test different claims. The first scenario's `I should see` ste
 Use presence checks for "did the data load at all" and row-scoped checks for "is the data attached to the right record". Most table bugs that reach production are the second kind, and they are invisible to the first kind of assertion. Chapter 9 goes deep on table testing, including cell-level and column-level checks.
 
 **At scale:** Admin tables are where multi-project portfolios quietly rot -- every CMS-based product has a user list, a content list, an orders list, and they all change shape during upgrades. Standardize on row-scoped assertions for anything destructive (Delete, Unpublish, Revoke) as a house rule. When the platform team rolls a framework upgrade across 20 sites, the suites that assert row association catch the shifted-column regressions; the suites that assert bare text wave them through.
+
+---
+
+## 3.6 Doc Strings
 
 Doc Strings let you pass multiline text to a step.
 
@@ -869,10 +873,10 @@ Feature: Product Search
 
   Scenario: Search by exact product name
     Given I am on homepage
-    When I fill in "Search" with "MacBook Pro"
+    When I fill in "Search" with "ShopDemo Laptop"
     And I press "Search"
     And wait for AJAX to finish
-    Then I should see "MacBook Pro"
+    Then I should see "ShopDemo Laptop"
 ```
 
 **How It Works:**
@@ -927,7 +931,7 @@ Fonctionnalité: Connexion
 
 **How It Works:**
 
-The `# language: XX` header must be the first line of the file -- it switches the parser's keyword dictionary before parsing begins, so `سيناريو` and `Scénario` are recognized exactly like `Scenario`. Crucially, the keyword is the only thing being translated. Step matching ignores the keyword entirely and matches on the text after it, which is why the examples above mix Arabic keywords with English step text: `عندما I go to "/login"` resolves to the same built-in step definition as `When I go to "/login"`. That mixed mode is not a hack; it is the pragmatic sweet spot. The 411 built-in webship-js steps match English patterns, so keeping step text in English means the whole built-in library keeps working while the structure -- Feature title, scenario names, descriptions -- speaks the team's language.
+The `# language: XX` header must be the first line of the file -- it switches the parser's keyword dictionary before parsing begins, so `سيناريو` and `Scénario` are recognized exactly like `Scenario`. Crucially, the keyword is the only thing being translated. Step matching ignores the keyword entirely and matches on the text after it, which is why the examples above mix Arabic keywords with English step text: `عندما I go to "/login"` resolves to the same built-in step definition as `When I go to "/login"`. That mixed mode is not a hack; it is the pragmatic sweet spot. The 428 built-in webship-js steps match English patterns, so keeping step text in English means the whole built-in library keeps working while the structure -- Feature title, scenario names, descriptions -- speaks the team's language.
 
 If you want fully localized step text too, that is possible: step definitions match regular expressions, and nothing stops you writing custom steps with Arabic patterns that delegate to the same helpers. The cost is that you now maintain a translation layer of step definitions, so reserve it for teams where stakeholders truly cannot work with mixed text. Chapter 32 covers testing international and RTL sites in depth -- a different problem (the SITE is multilingual) from this one (the TEAM is).
 
@@ -962,7 +966,7 @@ Imperative                                              Declarative
 
 **Solution:**
 
-**Before (Imperative -- 12 steps, fragile):**
+**Before (Imperative -- 14 steps, fragile):**
 
 ```gherkin
 Scenario: Admin creates a new user
@@ -982,7 +986,7 @@ Scenario: Admin creates a new user
   Then I should see "User created"
 ```
 
-**After (Declarative -- 5 steps, resilient):**
+**After (Declarative -- 8 steps, resilient):**
 
 ```gherkin
 Scenario: Admin creates a new user
@@ -1005,7 +1009,7 @@ Scenario: Admin creates a new user
 
 **How It Works:**
 
-Two pieces of webship-js machinery make the declarative version practical. First, field resolution is label-first: `I fill in "Email" with ...` looks for a form label reading "Email" before falling back to id, name, and placeholder. The label is what the user sees, and it is the most stable thing on the page -- redesigns change ids and class names constantly, but renaming "Email" to something else is a product decision someone would notice in review. Writing scenarios against labels means writing them against the same contract the user relies on. Second, the auto-settle hook removes the wait bookkeeping: after every state-changing step, webship-js runs smartSettle with a 1500ms budget, waiting for in-flight requests and pending timers to drain. The imperative version's scattered `wait for AJAX to finish` lines were mostly doing that job by hand; the declarative version keeps only the one after the final submit, where a slow server round-trip deserves an explicit, readable marker.
+Two pieces of webship-js machinery make the declarative version practical. First, field resolution is label-first: `I fill in "Email" with ...` looks for a form label reading "Email" before falling back to placeholder and name. The label is what the user sees, and it is the most stable thing on the page -- redesigns change ids and class names constantly, but renaming "Email" to something else is a product decision someone would notice in review. Writing scenarios against labels means writing them against the same contract the user relies on. Second, the auto-settle hook removes the wait bookkeeping: after every state-changing step, webship-js runs smartSettle with a 1500ms budget, waiting for in-flight requests and pending timers to drain. The imperative version's scattered `wait for AJAX to finish` lines were mostly doing that job by hand; the declarative version keeps only the one after the final submit, where a slow server round-trip deserves an explicit, readable marker.
 
 This is the repo rule "test behaviour, not implementation" applied at the Gherkin layer. The before-version tests the implementation (these ids, this page flow); the after-version tests the behavior (an admin can create a user). Only the second survives contact with a redesign.
 

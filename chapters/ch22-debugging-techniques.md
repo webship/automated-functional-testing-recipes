@@ -43,7 +43,7 @@ This chapter arms you with every debugging technique available in webship-js, Pl
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** the message encodes which layer gave up. `ECONNREFUSED` is the network layer -- the app is not running at `LAUNCH_URL`, so nothing browser-related matters yet. "Step undefined" is Cucumber's matcher -- your Gherkin text did not match any of the 411 built-in step expressions, usually a typo or a missing quote (Recipe 205 catches these in seconds). "Timeout 45000ms exceeded" is the Cucumber step timeout from the default profile -- the step as a whole never finished, which usually means a navigation hung. A web-first assertion failure ("expected ... to be visible") means the framework already did the patient part for you: it polled every 100ms for the full 5-second window, through smartSettle's AJAX/timer/DOM-quiet checks, and the element genuinely never reached that state. That last point changes your diagnosis: with webship-js 2.0 you can mostly stop asking "did the test wait long enough?" and start asking "why did the app never produce this?" -- a much better question.
+**How It Works:** the message encodes which layer gave up. `ECONNREFUSED` is the network layer -- the app is not running at `LAUNCH_URL`, so nothing browser-related matters yet. "Step undefined" is Cucumber's matcher -- your Gherkin text did not match any of the 428 built-in step expressions, usually a typo or a missing quote (Recipe 205 catches these in seconds). "Timeout 45000ms exceeded" is the Cucumber step timeout from the default profile -- the step as a whole never finished, which usually means a navigation hung. A web-first assertion failure ("expected ... to be visible") means the framework already did the patient part for you: it polled every 100ms for the full 5-second window, through smartSettle's AJAX/timer/DOM-quiet checks, and the element genuinely never reached that state. That last point changes your diagnosis: with webship-js 2.0 you can mostly stop asking "did the test wait long enough?" and start asking "why did the app never produce this?" -- a much better question.
 
 **At scale:** write this table into a one-page triage guide and put it in every project repository. The goal is that anyone on the team -- including the engineer seeing this project for the first time -- can classify a failure (app down / test broken / regression / flake) without summoning the person who wrote the suite. Cross-project on-call rotation only works when the failure taxonomy is shared.
 
@@ -66,7 +66,7 @@ npx cucumber-js --dry-run
 
 This catches typos and missing step definitions before you waste time running tests.
 
-**How It Works:** `--dry-run` loads everything a real run loads -- the feature files, the 411 built-in step definitions, your custom steps from `tests/step-definitions/` -- and runs the matching phase only. Every step's text is checked against the registered Cucumber expressions; no browser launches, no page loads, so a whole suite verifies in a couple of seconds. It catches the silent killers: a missing `in`, curly quotes pasted from a Word document, a custom step that exists on one project but not the one you copied the scenario into. It cannot catch wrong selectors or wrong expectations -- only that every line of Gherkin has an implementation waiting for it.
+**How It Works:** `--dry-run` loads everything a real run loads -- the feature files, the 428 built-in step definitions, your custom steps from `tests/step-definitions/` -- and runs the matching phase only. Every step's text is checked against the registered Cucumber expressions; no browser launches, no page loads, so a whole suite verifies in a couple of seconds. It catches the silent killers: a missing `in`, curly quotes pasted from a Word document, a custom step that exists on one project but not the one you copied the scenario into. It cannot catch wrong selectors or wrong expectations -- only that every line of Gherkin has an implementation waiting for it.
 
 **At scale:** make `--dry-run` the first job in every project's pipeline -- it costs seconds and fails fast, before you pay for browser minutes. It is also your portability check: before promoting a feature file from one project into a shared library, dry-run it against each consuming project to prove every step resolves there too.
 
@@ -92,7 +92,7 @@ This is the single most effective debugging technique. You can see:
 - Whether the button was clicked
 - What error messages the UI shows
 
-**How It Works:** `HEADLESS=false` flips the Playwright launch option in `playwright.config.ts` -- the exact same Chromium (or Firefox/WebKit via the `BROWSER` env var) runs, just with a window. webship-js also adapts its pacing: `SLOW_MO` defaults to 0 in CI, 300ms in headless local runs, and 800ms when headed, so a headed run is already watchable without any flags; set `SLOW_MO=2000` when you need to read each action. Nine times out of ten the bug is obvious within one viewing -- a validation error under the form, a cookie-consent banner covering the button, a redirect to the wrong environment. The failure modes you cannot see in an error message are exactly the ones you can see through a window.
+**How It Works:** `HEADLESS=false` flips the Playwright launch option in `playwright.config.ts` -- the exact same Chromium (or Firefox/WebKit via the `BROWSER` env var) runs, just with a window. webship-js also adapts its pacing: `SLOW_MO` defaults to 300ms in headless runs and 800ms when headed (set `SLOW_MO=0` for full speed, in CI too), so a headed run is already watchable without any flags; set `SLOW_MO=2000` when you need to read each action. Nine times out of ten the bug is obvious within one viewing -- a validation error under the form, a cookie-consent banner covering the button, a redirect to the wrong environment. The failure modes you cannot see in an error message are exactly the ones you can see through a window.
 
 **Pro Tip:** combine headed mode with a single feature file path, as above. Watching one failing scenario is debugging; watching the whole suite is a movie you do not have time for.
 
@@ -111,12 +111,12 @@ Feature: Debug Login
   Scenario: Debug login failure
     Given I am on homepage
     When I go to "/login"
-    And I take a screenshot named "01-login-page"
+    And I save screenshot with name "01-login-page"
     And I fill in "Email" with "admin@example.com"
     And I fill in "Password" with "AdminPass123"
-    And I take a screenshot named "02-form-filled"
+    And I save screenshot with name "02-form-filled"
     And I press "Sign In"
-    And I take a screenshot named "03-after-login"
+    And I save screenshot with name "03-after-login"
     Then I should see "Dashboard"
 ```
 
@@ -141,7 +141,7 @@ WEBSHIP_JS_ERROR_MODE=warn npx cucumber-js
 # Strict: any page JS error fails the scenario
 WEBSHIP_JS_ERROR_MODE=fail npx cucumber-js
 
-# Widen capture to warnings and info, ignore known third-party noise
+# Widen capture to warnings, ignore known third-party noise
 WEBSHIP_JS_ERROR_LEVELS=error,warning \
 WEBSHIP_JS_ERROR_IGNORE="analytics|gtag" \
 npx cucumber-js
@@ -152,7 +152,7 @@ Per-scenario control via tags: `@js-fail` (or `@javascript`) makes errors fail t
 If you also want non-error console output (logs, debug noise) attached to failures, add a custom hook:
 
 ```javascript
-// tests/support/hooks.js
+// tests/step-definitions/hooks.js
 const { Before, After } = require('@cucumber/cucumber');
 
 Before(async function () {
@@ -200,7 +200,7 @@ Then a POST request to "**/api/login" should have been made
 For automatic evidence on every failure, add a hook that logs error responses:
 
 ```javascript
-// tests/support/hooks.js
+// tests/step-definitions/hooks.js
 Before(async function () {
   this.networkRequests = [];
   this.page.on('response', response => {
@@ -274,7 +274,7 @@ Scenario: Bulk import of 5000 rows
   # Never recorded -- long scenario, huge file, no debugging value
 ```
 
-**How It Works:** under the hood webship-js passes Playwright's `recordVideo` context option for you -- 1280x720 WebM files, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` so a directory listing already tells you which scenario failed and when. Playwright can only decide to record when the browser context is created, which is why this is a context-level setting and why `on-failure` mode records everything and discards the passes. It is also why the mid-scenario `start/stop video recording` steps come with a warning: starting recording mid-flight forces webship-js to rebuild the browser context, and the page state -- cookies, session, the page you were on -- is lost. Use the env var or tags instead unless you genuinely need a partial recording and your scenario re-establishes its own state afterward.
+**How It Works:** under the hood webship-js passes Playwright's `recordVideo` context option for you -- 1280x720 WebM files, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` so a directory listing already tells you which scenario failed and when. Playwright can only decide to record when the browser context is created, which is why this is a context-level setting and why `on-failure` mode records everything and discards the passes. It is also why the mid-scenario `start/stop video recording` steps come with a warning: starting recording mid-flight forces webship-js to rebuild the browser context: cookies and local storage carry over, but the page you were on is lost and the new page starts blank. Use the env var or tags instead unless you genuinely need a partial recording and your scenario re-establishes its own state afterward.
 
 **At scale:** standardize on `WEBSHIP_VIDEO=on-failure` in the shared CI template and have the pipeline upload `WEBSHIP_VIDEO_DIR` as an artifact only when the job fails. Green runs cost you nothing; red runs come with a replay any engineer on any team can watch. Storage adds up across forty nightly suites, so set an artifact retention window -- a video older than the next deploy has already done its job.
 

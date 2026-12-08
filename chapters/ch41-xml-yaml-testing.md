@@ -19,9 +19,9 @@ This chapter starts with XML, then moves to YAML. The two families share most co
 | Attribute | `the XML attribute "..." on element "..."` | `the YAML attribute ...` |
 | Namespace | `the XML should use the namespace` | `the YAML should use the namespace` |
 | Type | (XML schema) | `the YAML value at "..." should be of type` |
-| Multi-document | -- | `the YAML response should have N document(s)` |
+| Multi-document | -- | `the YAML response should have N documents` |
 
-XPath is the path language for XML. YAMLPath (`a.b[0].c`) is the path language for YAML. Both are exposed via the same step shapes.
+XPath is the path language for XML. A slash-separated path (`/a/b/0/c`, JSON Pointer style) is the path language for YAML. Both are exposed via the same step shapes.
 
 ---
 
@@ -36,17 +36,12 @@ The third client your team onboards is a logistics company, and their order API 
 Feature: SOAP order placement
 
   Scenario: Order envelope contains orderId
-    Given the API base URL is "https://partner.example.com/soap"
-    When I send a POST request to "/orders" with body:
-      """
-      <?xml version="1.0"?>
-      <Envelope><Body><PlaceOrder><Item>SKU-42</Item></PlaceOrder></Body></Envelope>
-      """
+    Given the response content from the file "fixtures/order-response.xml"
     Then the response should be in XML format
     And the XML element "//orderId" should exist
 ```
 
-The plumbing is the same API family you know from Chapter 11 -- `the API base URL is` sets the host, `with body:` sends the docstring verbatim as the request payload. What changes is the assertion layer: `should be in XML format` parses the response body into an XML document (and fails loud, with the parser error, if the partner returns an HTML error page wearing an XML content type -- a thing partners do). The `exist` step then runs the XPath against that parsed document and passes if the match set is non-empty. `//orderId` means "an `<orderId>` element at any depth" -- forgiving of envelope restructuring. Swap in a strict path like `/Envelope/Body/Response/orderId` when the position itself is the contract. One trap worth knowing before it costs you an afternoon: if the partner namespaces every element, a bare `//orderId` may match nothing -- the portable XPath form is `//*[local-name()='orderId']`, and Recipe 401 shows how to assert the namespace itself.
+The XML family reads the content you load into it -- from a file, as here, or inline with `the response content is the following:` -- not the answer of the API steps from Chapter 11. Keep the partner's latest response under `tests/assets/fixtures/` and refresh it whenever the partner ships; for the live call itself, Chapter 11's `the API response should contain "<orderId>"` checks the raw body. Then the assertion layer: `should be in XML format` parses the response body into an XML document (and fails loud, with the parser error, if the partner returns an HTML error page wearing an XML content type -- a thing partners do). The `exist` step then runs the XPath against that parsed document and passes if the match set is non-empty. `//orderId` means "an `<orderId>` element at any depth" -- forgiving of envelope restructuring. Swap in a strict path like `/Envelope/Body/Response/orderId` when the position itself is the contract. One trap worth knowing before it costs you an afternoon: if the partner namespaces every element, a bare `//orderId` may match nothing -- the portable XPath form is `//*[local-name()='orderId']`, and Recipe 401 shows how to assert the namespace itself.
 
 **At scale:** SOAP partners multiply quietly across an enterprise portfolio -- banking, telco, government, logistics -- and the worst outcome is each project growing its own ad-hoc XML parsing. With one shared step family, the QA engineer who wrote the SOAP suite for project three reads project nine's suite without a glossary. Keep one feature file per partner contract and tag it with the partner name, so when "the partner deployed something" alerts fire, you can run exactly that contract suite on demand.
 
@@ -61,18 +56,13 @@ Your order code treats any status it doesn't recognise as a failure -- a sane de
 
 ```gherkin
   Scenario: Status is Accepted
-    Given the API base URL is "https://partner.example.com/soap"
-    When I send a POST request to "/orders" with body:
-      """
-      <?xml version="1.0"?>
-      <Envelope><Body><PlaceOrder><Item>SKU-42</Item></PlaceOrder></Body></Envelope>
-      """
+    Given the response content from the file "fixtures/order-response.xml"
     Then the XML element "//status" should be equal to "Accepted"
 ```
 
 The step resolves the XPath, takes the first matching element's text content, trims surrounding whitespace, and compares it to the expected string -- exact and case-sensitive, which is exactly what you want for an enum-like status field, because `ACCEPTED` vs `Accepted` is precisely the bug this test exists to catch. The whitespace trim handles pretty-printed XML, where the text node is really `\n      Accepted\n    `. Use `should contain` when the element wraps prose and you only care about a fragment. One thing XML doesn't give you: types. Without a schema, `<count>3</count>` is the *string* "3" -- compare it as one.
 
-**Pro Tip:** put `Then the API response code should be 200` before the value assertion. When the partner is down, you want the failure to read "got 503" -- transport problem -- not "expected Accepted, found nothing", which sends the triager hunting a content bug that doesn't exist.
+**Pro Tip:** in the live scenario that calls the partner with the API steps, put `Then the API response code should be 200` before any content check. When the partner is down, you want the failure to read "got 503" -- transport problem -- not "expected Accepted, found nothing", which sends the triager hunting a content bug that doesn't exist.
 
 ---
 
@@ -89,7 +79,7 @@ The partner's `<order>` element carries a `currency="USD"` attribute -- and thei
     Then the XML attribute "currency" on element "//order" should be equal to "USD"
 ```
 
-Two things are happening here. First, `the response content from the file` loads a saved XML sample from disk and treats it as if it were the live response -- so the rest of the assertion family works identically against fixtures and against real calls. That decouples your contract tests from partner uptime: the live smoke test runs once, the fixture-based assertions run on every commit. Second, the attribute step takes two arguments -- the attribute name and the XPath of the element that owns it -- finds the first matching element, and compares that element's attribute value. `should not be equal to`, `should contain`, and `should not contain` complete the family.
+Two things are happening here. First, `the response content from the file` loads a saved XML sample from disk and treats it as the response -- so the rest of the assertion family reads a saved sample exactly as it would read the partner's answer. That decouples your contract tests from partner uptime: the live smoke test runs once, the fixture-based assertions run on every commit. Second, the attribute step takes two arguments -- the attribute name and the XPath of the element that owns it -- finds the first matching element, and compares that element's attribute value. `should not be equal to`, `should contain`, and `should not contain` complete the family.
 
 **At scale:** check the `fixtures/` directory into the repo and treat it as the partner's living archive. Every time a partner sends a "here's our new response format" sample -- or breaks you in production -- the offending document goes into fixtures and becomes a permanent regression test. When three projects integrate the same partner, share one fixtures package between them; the partner has one contract, your portfolio should have one copy of it.
 
@@ -112,10 +102,10 @@ A deduplication bug doubles every line item in the cart export, and not a single
         <item id="3"/>
       </cart>
       """
-    Then the XML element "//cart/item" should have 3 element(s)
+    Then the XML element "//cart/item" should have 3 elements
 ```
 
-The step evaluates the XPath, collects the full match set instead of stopping at the first hit, and asserts the set's size -- exact equality, so both the dedup bug (6 items) and the lost-row bug (2 items) fail it. This recipe also shows the third way to feed the XML family: `the response content is the following:` takes the document inline as a docstring, which keeps tiny examples self-contained -- handy for the assertion-logic tests themselves and for teaching scenarios like this one. Live response, fixture file, inline docstring: same assertions over all three.
+The step evaluates the XPath, collects the full match set instead of stopping at the first hit, and asserts the set's size -- exact equality, so both the dedup bug (6 items) and the lost-row bug (2 items) fail it. This recipe also shows the third way to feed the XML family: `the response content is the following:` takes the document inline as a docstring, which keeps tiny examples self-contained -- handy for the assertion-logic tests themselves and for teaching scenarios like this one. Fixture file or inline docstring: same assertions over both.
 
 ---
 
@@ -149,13 +139,12 @@ Your platform team built an endpoint that renders pod manifests for the deploy t
 Feature: Manifest endpoint
 
   Scenario: Pod manifest has metadata
-    Given the API base URL is "https://api.example.com"
-    When I send a GET request to "/k8s/pods/payment-api"
+    Given the YAML response content from the file "fixtures/pod.yaml"
     Then the response should be in YAML format
-    And the YAML element "metadata" should exist
+    And the YAML element "/metadata" should exist
 ```
 
-`should be in YAML format` parses the body first and fails with the parser's error -- line and column -- if the response isn't valid YAML at all. That's your fail-fast layer: a tab character or a stray template artifact gets reported as "invalid YAML at line 12", not as a confusing path-not-found further down. After parsing, the document is a plain object tree, and `should exist` resolves the YAMLPath against it: dotted keys for maps, brackets for array indices, so `spec.containers[0].image` reads "the image of the first container under spec". Exists means the path resolves to *something* -- including `null` or an empty map -- so pair it with value or type assertions (Recipes 403-404) when "present" isn't enough.
+Like the XML family, the YAML family reads content you load, not the answer of an API step: have CI save the endpoint's manifest under `tests/assets/fixtures/` and point the file step at it. `should be in YAML format` parses the body first and fails with the parser's error -- line and column -- if the response isn't valid YAML at all. That's your fail-fast layer: a tab character or a stray template artifact gets reported as "invalid YAML at line 12", not as a confusing path-not-found further down. After parsing, the document is a plain object tree, and `should exist` resolves the path against it: slash-separated keys for maps, numeric segments for array indices, so `/spec/containers/0/image` reads "the image of the first container under spec". Exists means the path resolves to *something* -- including `null` or an empty map -- so pair it with value or type assertions (Recipes 403-404) when "present" isn't enough.
 
 **At scale:** the same assertions don't have to wait for a live endpoint. Render your Helm charts or kustomize overlays in CI, point the file-based YAML steps at the output, and every one of your twenty services gets manifest checks *before* anything reaches a cluster. The QA suite and the platform team end up sharing one vocabulary for "the manifest is well-formed" -- and that conversation otherwise tends to happen in an incident channel.
 
@@ -171,10 +160,10 @@ The payment service was bootstrapped the way every service is bootstrapped: copy
 ```gherkin
   Scenario: Pod name is payment-api
     Given the YAML response content from the file "fixtures/pod.yaml"
-    Then the YAML element "metadata.name" should be equal to "payment-api"
+    Then the YAML element "/metadata/name" should be equal to "payment-api"
 ```
 
-Same shape as XML, different path language. `the YAML response content from the file` parses the fixture once into a plain object tree; the assertion then walks the YAMLPath one dotted segment at a time -- map key `metadata`, then map key `name` -- and compares the scalar it lands on against the expected string. Where XPath queries a document and can return many matches, YAMLPath walks exactly one route to exactly one value, which makes failures unambiguous: either the path didn't resolve, or the value didn't match, and the message tells you which. Both families share the same comparison set -- `should be equal to`, `should not be equal to`, `should contain`, `should not contain` -- so the muscle memory transfers.
+Same shape as XML, different path language. `the YAML response content from the file` parses the fixture once into a plain object tree; the assertion then walks the path one slash-separated segment at a time -- map key `metadata`, then map key `name` -- and compares the scalar it lands on against the expected string. Where XPath queries a document and can return many matches, the YAML path walks exactly one route to exactly one value, which makes failures unambiguous: either the path didn't resolve, or the value didn't match, and the message tells you which. Both families share the same comparison set -- `should be equal to`, `should not be equal to`, `should contain`, `should not contain` -- so the muscle memory transfers.
 
 **At scale:** copy-paste bootstrapping is exactly how a twenty-service portfolio gets born, which means copy-paste residue is a portfolio-wide failure class, not a one-off. Keep a tiny "identity check" scenario -- name, namespace, team label -- in every service's suite, generated from the same template with one value changed. It is the cheapest test you will ever write, and it is aimed at the single most common manifest mistake in multi-project teams.
 
@@ -190,12 +179,12 @@ A templating change wraps a value in quotes -- `replicas: "3"` instead of `repli
 ```gherkin
   Scenario: Replicas is a number
     Given the YAML response content from the file "fixtures/deployment.yaml"
-    Then the YAML value at "spec.replicas" should be of type "number"
+    Then the YAML value at "/spec/replicas" should be of type "number"
 ```
 
-Here is what's really being tested: YAML's own typing rules decided what landed in the parsed tree. An unquoted `3` parses as a number; a quoted `"3"` parses as a string; `true`, `false`, `null`, and `~` parse as their own types. The step resolves the path and applies JavaScript's `typeof` semantics to whatever the parser produced, with `Array.isArray` distinguishing arrays from objects. Supported types: `string`, `number`, `boolean`, `array`, `object`, `null`. So a failure here isn't pedantry -- it means the document's quoting changed, which usually means a template changed, which is precisely the regression you wanted flagged before the cluster saw it.
+Here is what's really being tested: YAML's own typing rules decided what landed in the parsed tree. An unquoted `3` parses as a number; a quoted `"3"` parses as a string; `true`, `false`, `null`, and `~` parse as their own types. The step resolves the path and applies JavaScript's `typeof` semantics to whatever the parser produced, with `Array.isArray` distinguishing arrays from objects. Supported types: `string`, `integer`, `number` (which also accepts integers), `boolean`, `array`, `object`, `null`. So a failure here isn't pedantry -- it means the document's quoting changed, which usually means a template changed, which is precisely the regression you wanted flagged before the cluster saw it.
 
-**Pro Tip:** the most famous version of this bug is the Norway problem -- in YAML 1.1-style parsers, an unquoted `country: NO` parses as boolean `false`. Put a `should be of type "string"` assertion on any field whose values come from a country, locale, or version list (`version: 1.20` parses as the number `1.2`). One line of Gherkin, and an entire category of "works for every country except Norway" bugs is gone.
+**Pro Tip:** the most famous version of this bug is the country-code problem -- in YAML 1.1-style parsers, an unquoted `country: NO` parses as boolean `false`. Put a `should be of type "string"` assertion on any field whose values come from a country, locale, or version list (`version: 1.20` parses as the number `1.2`). One line of Gherkin, and an entire category of "works for every country code but one" bugs is gone.
 
 ---
 
@@ -209,8 +198,8 @@ Someone load-tested on a Friday and left `replicas: 40` in the values file. Noth
 ```gherkin
   Scenario: Replicas in safe range
     Given the YAML response content from the file "fixtures/deployment.yaml"
-    Then the YAML value at "spec.replicas" should be greater than or equal to 1
-    And the YAML value at "spec.replicas" should be less than or equal to 10
+    Then the YAML value at "/spec/replicas" should be greater than or equal to 1
+    And the YAML value at "/spec/replicas" should be less than or equal to 10
 ```
 
 The step resolves the path, requires the resolved value to be numeric, then applies the comparison. Stacking two assertions, as here, gives you a closed range with two readable failure messages -- or use the single `between X and Y` form when one line reads better. The full family: `greater than`, `greater than or equal to`, `less than`, `less than or equal to`, `between X and Y`. Floats are accepted. One useful side effect: if the value is the *string* `"3"`, the numeric assertion fails -- which is correct behaviour, because it just surfaced the quoting bug from Recipe 404 for free.
@@ -222,17 +211,17 @@ The step resolves the path, requires the resolved value to be numeric, then appl
 ## Recipe 406: Asserting YAML Array Contents
 
 ### Problem
-Arrays are where path-based assertions get brittle. The `app` container you care about sits at a different index in every service -- index 0 here, index 1 where a proxy sidecar comes first -- so `spec.containers[0].name` is a guess dressed up as a contract, and it breaks the day someone reorders the list for readability. Worse is the inverse case: during an incident, someone attached a debug sidecar to the pod spec and forgot to remove it. Both problems need assertions about *membership*, not position.
+Arrays are where path-based assertions get brittle. The `app` container you care about sits at a different index in every service -- index 0 here, index 1 where a proxy sidecar comes first -- so `/spec/containers/0/name` is a guess dressed up as a contract, and it breaks the day someone reorders the list for readability. Worse is the inverse case: during an incident, someone attached a debug sidecar to the pod spec and forgot to remove it. Both problems need assertions about *membership*, not position.
 
 ### Solution
 
 ```gherkin
   Scenario: Containers list has the app container
     Given the YAML response content from the file "fixtures/pod.yaml"
-    Then the YAML array at "spec.containers" should contain an item where "name" is "app"
+    Then the YAML array at "/spec/containers" should contain an item where "name" is "app"
 ```
 
-The predicate iterates every entry in the array, reads the named subfield (`name`) on each, and passes on the first match -- order-independent by design, because the order of `spec.containers` is an implementation detail nobody promised you. That is the whole argument against index paths: `containers[0]` encodes an ordering, this step encodes an identity. The negation, `should contain no item where "name" is "debug-shell"`, walks the *entire* array and fails on any match -- that's your forbidden-config guard, the YAML cousin of the ZIP secrets check from Recipe 393. Stack both in one scenario when the contract is "app must be there, debug must not."
+The predicate iterates every entry in the array, reads the named subfield (`name`) on each, and passes on the first match -- order-independent by design, because the order of `spec.containers` is an implementation detail nobody promised you. That is the whole argument against index paths: `containers/0` encodes an ordering, this step encodes an identity. The negation, `should contain no item where "name" is "debug-shell"`, walks the *entire* array and fails on any match -- that's your forbidden-config guard, the YAML cousin of the ZIP secrets check from Recipe 393. Stack both in one scenario when the contract is "app must be there, debug must not."
 
 ---
 
@@ -249,7 +238,7 @@ Extra keys are how config rot starts. A field gets renamed -- `replicaCount` bec
     Then the YAML keys at "" should be exactly "apiVersion,kind,metadata,spec"
 ```
 
-The path `""` refers to the document root; any other YAMLPath works too, so you can pin the keys of `metadata` or `spec` just as tightly. The step collects the keys of the map at that path and compares them as a set against the comma-separated list -- it fails on a missing key *and* on an extra one, naming the difference in the message, which turns triage into a one-glance job. Choose your strictness deliberately: `should be exactly` for formats you own, where every new key should be a conscious, reviewed decision; `should have keys` for "must contain at least these" semantics, when a tool you don't control is allowed to add fields around yours. Exact-keys assertions are the lint rule that makes cleanup permanent -- once the dead key is removed, it can never quietly come back.
+The path `""` refers to the document root; any other path works too, so you can pin the keys of `metadata` or `spec` just as tightly. The step collects the keys of the map at that path and compares them as a set against the comma-separated list -- it fails on a missing key *and* on an extra one, naming the difference in the message, which turns triage into a one-glance job. Choose your strictness deliberately: `should be exactly` for formats you own, where every new key should be a conscious, reviewed decision; `should have keys` for "must contain at least these" semantics, when a tool you don't control is allowed to add fields around yours. Exact-keys assertions are the lint rule that makes cleanup permanent -- once the dead key is removed, it can never quietly come back.
 
 ---
 
@@ -263,7 +252,7 @@ Your stack file holds three documents -- a Service, a Deployment, an HPA -- sepa
 ```gherkin
   Scenario: Multi-document manifest is well-formed
     Given the YAML response content from the file "fixtures/stack.yaml"
-    Then the YAML response should have 3 document(s)
+    Then the YAML response should have 3 documents
     And the YAML should have no duplicate keys
 ```
 
@@ -286,7 +275,7 @@ Path-by-path assertions scale to a point. By the time the manifest contract cove
     Then the YAML should match JSON Schema "fixtures/schemas/pod.schema.json"
 ```
 
-The schema is loaded from disk and the parsed YAML is validated against it -- and yes, JSON Schema validates YAML just fine, because by the time the validator runs, the YAML is already an object tree and the schema never knows what text format it came from. One step asserts the whole shape: required fields, types, enums, nesting, and (if the schema sets `additionalProperties: false`) the "nothing extra" guarantee that would otherwise take a stack of exact-keys assertions. Failures report path and message -- "spec.replicas must be number", not "schema mismatch" -- so a red run points at the field, not at the concept of schemas. Keep the targeted steps from Recipes 402-408 for the two or three values your team actually argues about; let the schema carry the other forty.
+The schema is loaded from disk and the parsed YAML is validated against it -- and yes, JSON Schema validates YAML just fine, because by the time the validator runs, the YAML is already an object tree and the schema never knows what text format it came from. One step asserts the whole shape: required fields, types, enums, nesting, and (if the schema sets `additionalProperties: false`) the "nothing extra" guarantee that would otherwise take a stack of exact-keys assertions. Failures report path and message -- "/spec/replicas must be number", not "schema mismatch" -- so a red run points at the field, not at the concept of schemas. Keep the targeted steps from Recipes 402-408 for the two or three values your team actually argues about; let the schema carry the other forty.
 
 **At scale:** the schema is the contract -- so have exactly one. When twelve services emit the same manifest format, publish the schema once (an internal package, or a plain shared fixtures repo) and point every suite's step at that single file. A format change then becomes one reviewed pull request that every consuming team can see and veto, instead of twelve slowly diverging copies of the same assertions. This is also the artifact to hand the PMO when they ask what "config is valid" means: a versioned schema beats a wiki page every time.
 

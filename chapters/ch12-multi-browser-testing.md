@@ -60,26 +60,24 @@ webship-js uses a `BROWSER` environment variable to select which browser engine 
 type BrowserName = 'chromium' | 'firefox' | 'webkit';
 
 const browser = (process.env.BROWSER || 'chromium') as BrowserName;
-const headless = process.env.HEADLESS !== 'false';
-
-// SLOW_MO default adapts to where the suite runs:
-// 0 in CI, 300ms headless on a laptop, 800ms when headed.
-const defaultSlowMo = process.env.CI ? 0 : headless ? 300 : 800;
 
 const chromiumArgs: string[] = [
   '--no-sandbox',
   '--disable-dev-shm-usage',
-  '--disable-web-security',
+  '--disable-setuid-sandbox',
   '--ignore-certificate-errors',
+  '--disable-extensions',
   '--incognito',
+  '--disable-infobars',
   '--start-maximized',
 ];
 
-const config = {
+const config: PlaywrightConfig = {
   browser,
   launchOptions: {
-    headless,
-    slowMo: parseInt(process.env.SLOW_MO || String(defaultSlowMo), 10),
+    headless: process.env.HEADLESS !== 'false',
+    // 300ms by default, 800ms with HEADLESS=false; SLOW_MO wins over both.
+    slowMo: parseInt(process.env.SLOW_MO || (process.env.HEADLESS === 'false' ? '800' : '300'), 10),
     args: browser === 'chromium' ? chromiumArgs : [],
   },
   contextOptions: {
@@ -93,7 +91,7 @@ Key points:
 - Default browser is `chromium` if `BROWSER` is not set
 - Chromium gets special launch arguments (no sandbox, ignore certificate errors, etc.)
 - Firefox and WebKit use default arguments
-- All browsers respect `HEADLESS` and `SLOW_MO`; the `SLOW_MO` default adapts to context -- 0 in CI, 300ms headless, 800ms headed
+- All browsers respect `HEADLESS` and `SLOW_MO`; the `SLOW_MO` default is 300ms, 800ms headed, on a laptop and in CI alike
 - `viewport: null` means the page uses the real window size instead of a fixed emulated one
 - `ignoreHTTPSErrors: true` works across all browsers
 
@@ -139,9 +137,11 @@ Feature: Login on Chromium
 │                                                                  │
 │ --no-sandbox           Runs without sandbox (needed in Docker/CI)│
 │ --disable-dev-shm-usage  Prevents crashes on low-memory systems │
-│ --disable-web-security   Allows cross-origin requests in tests  │
+│ --disable-setuid-sandbox  No setuid sandbox (needed in Docker)  │
 │ --ignore-certificate-errors  Ignores SSL cert issues (dev certs)│
+│ --disable-extensions   No browser extensions                    │
 │ --incognito            Clean browser state for each context     │
+│ --disable-infobars     No info bars over the page               │
 │ --start-maximized      Full-size viewport                       │
 │                                                                  │
 │ These arguments are only applied to Chromium, not Firefox/WebKit │
@@ -385,7 +385,7 @@ The switch is the `HEADLESS` environment variable, read by `playwright.config.ts
 **Solution:**
 
 ```bash
-# Default adapts to context: 0 in CI, 300ms headless, 800ms headed
+# Default: 300ms headless, 800ms headed
 npx cucumber-js
 
 # No delay (fastest, for CI)
@@ -402,16 +402,16 @@ HEADLESS=false SLOW_MO=2000 npx cucumber-js
 
 `SLOW_MO` sets the Playwright `slowMo` option, which adds a delay (in milliseconds) before every Playwright action (click, type, navigate). Combined with `HEADLESS=false`, it lets you watch the test run at a pace you can follow.
 
-You rarely need to set it, because the default already adapts to where the suite runs: 0 when `CI` is set (machines do not watch), 300ms for local headless runs, 800ms for headed ones -- and an explicit `SLOW_MO` always overrides all three. One thing slow motion is not: a fix for flaky tests. It slows every action equally, which can mask a race condition on your laptop and leave it to resurface in CI at `SLOW_MO=0`. Waiting is smartSettle's job -- it holds each step until in-flight requests drain and the DOM goes quiet -- so if a scenario only passes with slow motion, treat that as a missing assertion, not a missing delay.
+The default is 300ms for headless runs and 800ms for headed ones, on a laptop and in CI alike -- and an explicit `SLOW_MO` always overrides both. Set `SLOW_MO=0` in CI (or use `npm run test:fast`) for full speed. One thing slow motion is not: a fix for flaky tests. It slows every action equally, which can mask a race condition on your laptop and leave it to resurface in CI at `SLOW_MO=0`. Waiting is smartSettle's job -- it holds each step until in-flight requests drain and the DOM goes quiet -- so if a scenario only passes with slow motion, treat that as a missing assertion, not a missing delay.
 
 ```
 Speed Settings:
 ┌────────────────────────────────────────────────────────────────┐
 │ SLOW_MO Value │ Speed     │ Use Case                          │
 ├────────────────────────────────────────────────────────────────┤
-│ 0             │ Fastest   │ CI/CD pipelines (CI default)      │
+│ 0             │ Fastest   │ CI/CD pipelines (test:fast)       │
 │ 100           │ Fast      │ Quick local runs                  │
-│ 300           │ Normal    │ Default for local headless        │
+│ 300           │ Normal    │ Default for headless runs         │
 │ 500           │ Moderate  │ Watching tests run                │
 │ 800           │ Deliberate│ Default for headed runs           │
 │ 1000          │ Slow      │ Demos and presentations           │

@@ -44,7 +44,7 @@ Scenario Outline: <endpoint> responds healthy
     | /api/ping       |
 ```
 
-**How It Works:** The API steps run on axios, not on the browser -- no page, no rendering, no settle logic -- so each probe costs milliseconds. The Scenario Outline expands into one independent, named scenario per row: a dead endpoint fails as `/api/version responds healthy` in the report instead of hiding inside a loop. When the API lives on a different host than the site, set it once with `Given the API base URL is "..."` and keep the table paths relative.
+**How It Works:** The API steps run on Playwright's API request client, not in the browser page -- no page, no rendering, no settle logic -- so each probe costs milliseconds. The Scenario Outline expands into one independent, named scenario per row: a dead endpoint fails as `/api/version responds healthy` in the report instead of hiding inside a loop. When the API lives on a different host than the site, set it once with `Given the API base URL is "..."` and keep the table paths relative.
 
 **At scale:** Standardize the endpoint names before you standardize the test -- `/api/health` on every service, not `/healthz` here and `/status` there. Once the convention holds, the cucumber JSON from twenty projects answers "which services are degraded right now?" with one query, which is the first portfolio-level quality signal most delivery managers ever get.
 
@@ -58,7 +58,7 @@ Before({ tags: '@with-articles' }, async function() {
 });
 ```
 
-**How It Works:** Cucumber's `Before({ tags })` option takes a tag expression and runs the hook only for matching scenarios -- everything else skips the cost entirely. The hook calls a test-only seeding endpoint through the world's API client before the browser does anything, so the data exists before the first navigation. Because the seed is per-scenario rather than per-suite, ordering does not matter and parallel shards never fight over shared fixtures. Scenarios declare their data needs in their tags, which means the feature file tells the whole truth.
+**How It Works:** Cucumber's `Before({ tags })` option takes a tag expression and runs the hook only for matching scenarios -- everything else skips the cost entirely. The hook calls a test-only seeding endpoint through an API client you attach to your World (`this.api`, see Recipe 159) before the browser does anything, so the data exists before the first navigation. Because the seed is per-scenario rather than per-suite, ordering does not matter and parallel shards never fight over shared fixtures. Scenarios declare their data needs in their tags, which means the feature file tells the whole truth.
 
 **At scale:** Standardize the tag vocabulary and the endpoint shape across projects -- `@with-articles`, `@with-users`, `/api/test/seed/*` -- and guard the seed routes so they only exist outside production. A QA lead who owns twenty suites should be able to read any scenario's tags and know its data requirements without opening a single hook file. That convention is worth more than any individual seed.
 
@@ -135,7 +135,7 @@ Tag-driven:
     And I press "Log in"
     And I fill in "code" with "000000"
     And I press "Verify"
-    Then "/dashboard" should be the current path
+    Then the path should be "/dashboard"
 ```
 
 **How It Works:** The mock step registers a `page.route()` handler against the `**/api/mfa/verify` glob -- the `**` matches any scheme and host, so the same pattern works on localhost and on staging. From that moment, any request the verification form sends to that endpoint never leaves the browser: Playwright fulfils it locally with your JSON, the app reads `{ "verified": true }`, and the flow proceeds. Everything else -- the username/password check, the redirect logic, the session cookie -- is the real application. You are not testing MFA itself here (do that in a dedicated lane with a test TOTP seed, or by hand); you are stopping MFA from blocking the two hundred scenarios that live behind it.
@@ -224,8 +224,8 @@ Tag-driven:
 
 ```gherkin
   Scenario: System dark mode triggers dark theme
-    Given I am on "/"
-    When I emulate "prefers-color-scheme: dark"
+    Given I emulate "prefers-color-scheme: dark"
+    When I am on "/"
     Then "html" should have attribute "data-theme" with value "dark"
 ```
 
@@ -277,13 +277,13 @@ Tag-driven:
     Then the total transfer size should be less than 500000
 ```
 
-**How It Works:** `I start recording network requests` is the built-in step that attaches Playwright response listeners and begins logging every request the page makes. Navigation then loads the homepage under that recorder. `the total transfer size should be less than 500000` is a custom step that sums each recorded response's `transferSize` (bytes over the wire, after compression) and asserts the total stays under your budget. Set the recorder before navigating, or the requests fire before anything is listening and the total reads zero.
+**How It Works:** `I start recording network requests` is the built-in step that attaches Playwright request listeners and begins logging every request the page makes. Navigation then loads the homepage under that recorder. `the total transfer size should be less than 500000` is a custom step that sums each recorded response's `transferSize` (bytes over the wire, after compression) and asserts the total stays under your budget. Set the recorder before navigating, or the requests fire before anything is listening and the total reads zero.
 
 **At scale:** A page-weight budget only bites if it is the same number across the portfolio -- pull the limit from an env var (say `PERF_BUDGET_BYTES`) so a heavier marketing site and a lean app each get a sane ceiling without editing the scenario. Feed the recorded totals into your report metadata and you get a weight-over-time trend per project, which is the chart that finally wins the "do we really need a fourth analytics script?" conversation.
 
 ### Recipe 616: The Third-Party-Free Smoke
 
-**Problem:** Legal signed a contract: no tracking fires before the visitor consents. Then a marketing manager adds a tag through Google Tag Manager without telling engineering, and now the analytics beacon fires on page one for every EU visitor -- a regulatory breach that lives in a third-party config nobody on your team can see in the codebase. The fine is real; the change that caused it never touched your repo.
+**Problem:** Legal signed a contract: no tracking fires before the visitor consents. Then a marketing manager adds a tag through Google Tag Manager without telling engineering, and now the analytics beacon fires on page one for every visitor -- a regulatory breach that lives in a third-party config nobody on your team can see in the codebase. The fine is real; the change that caused it never touched your repo.
 
 ```gherkin
   Scenario: Critical pageload is third-party-free
@@ -310,7 +310,7 @@ Tag-driven:
     Then the elapsed time should be under 3000 milliseconds
 ```
 
-**How It Works:** These three working steps are custom -- a timer-start, an interactivity wait, and an elapsed-time assertion -- because webship-js's philosophy is to wait for events, not clock time, so it ships no stopwatch of its own. The timer records a start mark; `wait until the page is interactive` resolves when the main thread is free enough to handle input (long tasks have drained); the final step asserts the delta stayed under budget. Note this is deliberately the one place you measure wall-clock time on purpose -- everywhere else, a fixed sleep is a smell. Here the elapsed number *is* the thing under test.
+**How It Works:** Two of these steps are custom -- a timer-start and an elapsed-time assertion -- because webship-js's philosophy is to wait for events, not clock time, so it ships no stopwatch of its own. The timer records a start mark; `wait until the page is interactive` is the built-in wait that resolves once the `body` is attached and `DOMContentLoaded` has fired; the final step asserts the delta stayed under budget. For a stricter definition of interactive (long tasks drained), replace the built-in wait with a custom one. Note this is deliberately the one place you measure wall-clock time on purpose -- everywhere else, a fixed sleep is a smell. Here the elapsed number *is* the thing under test.
 
 **At scale:** Performance gates are noisy on shared CI runners, where a busy host inflates timings and turns a real budget into a flaky one. Run these on a dedicated, consistently-sized runner, keep the budget in an env var per project, and treat a single breach as a warning, not an instant red -- track the trend across runs instead. A performance number is only a portfolio signal when every project measures it on comparable hardware.
 
@@ -328,7 +328,7 @@ Tag-driven:
     Then the response should match JSON Schema "fixtures/user.schema.json"
 ```
 
-**How It Works:** The GET runs on axios -- no browser, milliseconds per call. `the response should match JSON Schema "..."` is a custom step that loads a JSON Schema file and validates the response body against it, failing with the exact path that drifted (`/full_name` missing, `/age` is a string not a number). A schema is stricter and more honest than asserting a handful of fields by hand: it pins types, required keys, and structure in one artefact the API team can treat as the contract. Keep the schema in version control next to the test so a breaking change shows up as a failing diff, not a production incident.
+**How It Works:** The GET runs on Playwright's API request client -- no browser page, milliseconds per call. `the response should match JSON Schema "..."` is a custom step that loads a JSON Schema file and validates the response body against it, failing with the exact path that drifted (`/full_name` missing, `/age` is a string not a number). A schema is stricter and more honest than asserting a handful of fields by hand: it pins types, required keys, and structure in one artefact the API team can treat as the contract. Keep the schema in version control next to the test so a breaking change shows up as a failing diff, not a production incident.
 
 ### Recipe 619: The Error-Shape Contract
 
@@ -343,7 +343,7 @@ Tag-driven:
     And the JSON response should have property "error.docs_url"
 ```
 
-**How It Works:** The request deliberately asks for a resource that does not exist, so the API takes its error branch. `the API response code should be 404` confirms the status, then `the JSON response should have property "error.code"` (a custom dotted-path existence check, sibling to the JSON-pointer assertions in the fact sheet) verifies each field the error contract promises -- a machine-readable code, a human message, a link to the docs. Testing the error envelope, not just the status, is what makes the failure path as reliable as the success path.
+**How It Works:** The request deliberately asks for a resource that does not exist, so the API takes its error branch. `the API response code should be 404` confirms the status, then `the JSON response should have property "error.code"` (the built-in property-existence check, which takes a dot path or a JSON Pointer) verifies each field the error contract promises -- a machine-readable code, a human message, a link to the docs. Testing the error envelope, not just the status, is what makes the failure path as reliable as the success path.
 
 **At scale:** Errors should be uniform across every service you run, or your clients pay the integration tax forever. Lift this into a Scenario Outline that hits each service's known-404 endpoint and asserts the same three fields, and the table becomes the org-wide error-shape contract. The first time a new service ships with a bare `{message}` instead of the standard envelope, this catches it before any consumer does.
 
@@ -381,7 +381,7 @@ Tag-driven:
     Then the API response code should be 200
 ```
 
-**How It Works:** The body docstrings carry the same `idempotency_key` on both POSTs. The first call should create the resource and return `201 Created`; the second, carrying an identical key, should be recognised as a replay and return `200 OK` pointing at the resource already made -- not a second `201`, and crucially not a second charge. The status difference (`201` then `200`) is the observable proof the server de-duplicated. axios keeps the calls fast, and webship-js's API steps share state within the scenario so both requests run against the same backend in sequence.
+**How It Works:** The body docstrings carry the same `idempotency_key` on both POSTs. The first call should create the resource and return `201 Created`; the second, carrying an identical key, should be recognised as a replay and return `200 OK` pointing at the resource already made -- not a second `201`, and crucially not a second charge. The status difference (`201` then `200`) is the observable proof the server de-duplicated. The API request client keeps the calls fast, and webship-js's API steps share state within the scenario so both requests run against the same backend in sequence.
 
 **At scale:** Any endpoint that moves money or sends an irreversible action -- payments, orders, emails -- needs this guard, so standardise the key field name and the 201/200 convention across services and reuse the scenario shape everywhere. Tag these `@money` or `@critical`: a double-charge regression is the kind of failure where you want the whole portfolio's payment endpoints checked on every release, not just the service someone happened to touch.
 
@@ -392,12 +392,12 @@ Tag-driven:
 ```gherkin
   Scenario: Response carries rate-limit headers
     When I send a GET request to "/api/articles"
-    Then the response should contain the header "X-RateLimit-Limit"
-    And the response should contain the header "X-RateLimit-Remaining"
-    And the response should contain the header "X-RateLimit-Reset"
+    Then the API response should contain the header "X-RateLimit-Limit"
+    And the API response should contain the header "X-RateLimit-Remaining"
+    And the API response should contain the header "X-RateLimit-Reset"
 ```
 
-**How It Works:** A plain GET is enough -- the headers ride on every response, no need to actually exhaust the limit. `the response should contain the header "..."` is a custom header-existence assertion that inspects the response headers axios captured: the ceiling (`Limit`), how many calls remain in the window (`Remaining`), and when the window resets (`Reset`). Checking presence here is the point; the values change every request, but a missing header means clients are flying blind, and that is the regression you are guarding against.
+**How It Works:** A plain GET is enough -- the headers ride on every response, no need to actually exhaust the limit. `the API response should contain the header "..."` is the built-in header-existence assertion of the API steps; it inspects the headers of the last API response: the ceiling (`Limit`), how many calls remain in the window (`Remaining`), and when the window resets (`Reset`). Checking presence here is the point; the values change every request, but a missing header means clients are flying blind, and that is the regression you are guarding against.
 
 **At scale:** Rate-limiting is usually one shared gateway or middleware in front of many services, so when it regresses it regresses for all of them. Run this trio against one representative endpoint per service and you confirm the shared layer is intact everywhere with a handful of millisecond-cheap GETs. Standardise on one header convention (the `X-RateLimit-*` family) across the org so partners learn it once and the test reads identically in every repo.
 
@@ -446,7 +446,7 @@ Tag-driven:
       | foo bar        |
 ```
 
-**How It Works:** Each row is a known-bad address that *should* be rejected; the outline runs them as separate scenarios so you see exactly which malformed value slipped through. `I fill in "email" with "<value>"` is the built-in label-first field step -- it resolves the field by its label, then id/name/placeholder. After the button press triggers validation and `smartSettle` lets the message render, `I should see "valid email" near "email"` (a custom scoped-text step) confirms the error appeared next to the field. Keep a sibling scenario for the *valid* cases too, so a regex that rejects everything cannot pass this by being maximally strict.
+**How It Works:** Each row is a known-bad address that *should* be rejected; the outline runs them as separate scenarios so you see exactly which malformed value slipped through. `I fill in "email" with "<value>"` is the built-in label-first field step -- it resolves the field by its label, then placeholder, then name. After the button press triggers validation and `smartSettle` lets the message render, `I should see "valid email" near "email"` (a custom scoped-text step) confirms the error appeared next to the field. Keep a sibling scenario for the *valid* cases too, so a regex that rejects everything cannot pass this by being maximally strict.
 
 ### Recipe 625: The Password-Strength Bar
 
@@ -495,7 +495,7 @@ Tag-driven:
     Then ".autosave-status" should have text "Saved" within 1 second
 ```
 
-**How It Works:** `Given the system time is "..."` installs Playwright's clock control via `page.clock`, freezing time at a fixed instant. `I fill in the WYSIWYG field "Body" with the "Hello"` is the built-in rich-text step that types into the editor's `contenteditable` body rather than a plain input. Then `I advance the clock by 30 seconds` fast-forwards the page's virtual clock -- every `setTimeout` and `setInterval` waiting on that thirty-second mark fires instantly, so the autosave timer triggers without thirty real seconds passing. The status assertion then polls web-first until "Saved" appears. You test a half-minute behaviour in milliseconds.
+**How It Works:** `Given the system time is "..."` installs Playwright's clock control via `page.clock`, starting the page's clock at a fixed instant. `I fill in the WYSIWYG field "Body" with the "Hello"` is the built-in rich-text step that types into the editor's `contenteditable` body rather than a plain input. Then `I advance the clock by 30 seconds` fast-forwards the page's virtual clock -- every `setTimeout` and `setInterval` waiting on that thirty-second mark fires instantly, so the autosave timer triggers without thirty real seconds passing. The status assertion then polls web-first until "Saved" appears. You test a half-minute behaviour in milliseconds.
 
 **At scale:** Clock control turns every time-based feature -- autosave, session timeout, polling refresh, scheduled banners -- into a fast, deterministic test instead of a slow, flaky `wait`. Standardise on `Given the system time is "..."` at the top of these scenarios across products so the same fixed instant makes results reproducible, and tag them `@clock` so the time-dependent suite is easy to find and reason about when a timezone change breaks something.
 
@@ -523,13 +523,14 @@ Tag-driven:
 
 ```gherkin
   Scenario: Search updates after debounce
-    Given I am on "/search"
+    Given the system time is "2026-01-01T00:00:00Z"
+    And I am on "/search"
     When I fill in "q" with "play"
     And I advance the clock by 300 ms
-    Then ".search-result" should have a count of at least 1 within 2 seconds
+    Then ".search-result" should be visible within 2 seconds
 ```
 
-**How It Works:** Typing into the query field starts the debounce timer the search uses to avoid firing on every keystroke. `I advance the clock by 300 ms` jumps the page's virtual clock past that debounce threshold (clock control must be installed for the page first), so the deferred fetch fires immediately instead of after a real 300ms wait. The count assertion then polls web-first up to two seconds for results to render. You are testing the debounce *and* the result render deterministically -- the clock makes the timing exact rather than a hopeful sleep.
+**How It Works:** Typing into the query field starts the debounce timer the search uses to avoid firing on every keystroke. `I advance the clock by 300 ms` jumps the page's virtual clock past that debounce threshold (clock control must be installed for the page first, which is what `Given the system time is` does), so the deferred fetch fires immediately instead of after a real 300ms wait. The visibility assertion then polls web-first up to two seconds for the first result to render. You are testing the debounce *and* the result render deterministically -- the clock makes the timing exact rather than a hopeful sleep.
 
 ### Recipe 630: The No-Results Test
 
@@ -553,10 +554,10 @@ Tag-driven:
   Scenario: Suggestion appears for partial input
     Given I am on "/"
     When I fill in "q" with "play"
-    Then ".suggestions li" should have a count of at least 3 within 1 second
+    Then I wait until at least 3 elements match ".suggestions li"
 ```
 
-**How It Works:** Typing a partial query triggers the suggestion fetch. `should have a count of at least 3 within 1 second` is the web-first count assertion -- it polls the suggestion list every 100ms until at least three items exist or the second elapses, which neatly handles the async gap between typing and the dropdown populating without any manual wait. Asserting "at least 3" rather than an exact number keeps the test stable as the underlying content changes while still proving the suggestion machinery fired and returned useful results.
+**How It Works:** Typing a partial query triggers the suggestion fetch. `I wait until at least 3 elements match "..."` is the built-in minimum-count wait -- it polls the suggestion list every 100ms until at least three items exist or ten seconds elapse, and fails if they never do, which neatly handles the async gap between typing and the dropdown populating without any manual wait. Asserting "at least 3" rather than an exact number keeps the test stable as the underlying content changes while still proving the suggestion machinery fired and returned useful results.
 
 ### Recipe 632: The Highlight Test
 
@@ -601,7 +602,7 @@ Tag-driven:
     And the text "Article 42" should appear after the text "playwright"
 ```
 
-**How It Works:** `the text "X" should appear after the text "Y"` is the built-in ordering assertion -- it checks document source order, confirming each crumb sits after its parent in the trail. Chaining the three assertions pins the full ancestry: Home, then Articles, then the category, then the leaf. Asserting *order* rather than mere presence is what makes this meaningful -- a breadcrumb with all the right labels in the wrong sequence is still broken, and only the ordering check catches that.
+**How It Works:** `the text "X" should appear after the text "Y"` is the built-in ordering assertion -- it compares the first place each text appears in the page's visible text, confirming each crumb sits after its parent in the trail. Add `in the "nav.breadcrumb" element` when a menu above the breadcrumb holds the same words. Chaining the three assertions pins the full ancestry: Home, then Articles, then the category, then the leaf. Asserting *order* rather than mere presence is what makes this meaningful -- a breadcrumb with all the right labels in the wrong sequence is still broken, and only the ordering check catches that.
 
 ### Recipe 635: The Active-Menu-Item Test
 
@@ -611,10 +612,10 @@ Tag-driven:
   Scenario: Active menu item highlights
     Given I am on "/articles"
     Then "nav a[href='/articles']" should have class "active"
-    And "nav a[href='/']" should not have class "active"
+    And the element "nav a[href='/']" with the attribute "class" and the value containing "active" should not exist
 ```
 
-**How It Works:** Two complementary web-first assertions make this airtight. `should have class "active"` confirms the link matching the current path is highlighted; `should not have class "active"` confirms the *home* link is not -- guarding against the classic bug where the active state sticks to multiple items or to the wrong one. Testing both the positive and the negative is the trick: a highlight that turns *everything* active would pass a presence-only check but fails the negative assertion here.
+**How It Works:** Two complementary assertions make this airtight. `should have class "active"` (web-first) confirms the link matching the current path is highlighted; the attribute check confirms the *home* link carries no `active` class -- guarding against the classic bug where the active state sticks to multiple items or to the wrong one. Testing both the positive and the negative is the trick: a highlight that turns *everything* active would pass a presence-only check but fails the negative assertion here.
 
 ### Recipe 636: The Skip-Link Test
 
@@ -660,11 +661,11 @@ Tag-driven:
   Scenario: Switch to Arabic
     Given I am on "/en"
     When I click "العربية"
-    Then the path should match "^/ar"
+    Then the url should match "/ar(/|$)"
     And the page language should be "ar"
 ```
 
-**How It Works:** `When I click "العربية"` resolves the switcher by its visible text -- the native language name, which is exactly what a user sees and clicks -- so the test reads like the user's own action. The click triggers navigation, and `smartSettle` holds until the new locale page has loaded and gone quiet before either assertion runs. `the path should match "^/ar"` polls web-first against the URL until it starts with the Arabic locale prefix; the second assertion confirms the document's own `lang` attribute followed, which is the part screen readers and search engines actually read. Asserting both matters: a switcher that changes the URL but not the `<html lang>` is half-broken, and only checking both catches it.
+**How It Works:** `When I click "العربية"` resolves the switcher by its visible text -- the native language name, which is exactly what a user sees and clicks -- so the test reads like the user's own action. The click triggers navigation, and `smartSettle` holds until the new locale page has loaded and gone quiet before either assertion runs. `the url should match "/ar(/|$)"` tests the current URL against that regular expression, so it passes only under the Arabic locale prefix; the second assertion confirms the document's own `lang` attribute followed, which is the part screen readers and search engines actually read. Asserting both matters: a switcher that changes the URL but not the `<html lang>` is half-broken, and only checking both catches it.
 
 **At scale:** Drive this with a Scenario Outline over your full locale matrix and the native label for each -- one table row per language, the same scenario body. When several multilingual products share that table shape, "did the German switch break anywhere?" is a single tag query across reports rather than a manual click-through of every site.
 
@@ -685,7 +686,7 @@ Tag-driven:
 
 ### Recipe 640: The Currency-Formatting Test
 
-**Problem:** A German customer sees their total as `1,234.56 €` instead of `1.234,56 €` and reads it as one euro and change instead of over a thousand. Currency formatting is locale-specific in ways English-speaking developers forget -- the decimal and thousands separators swap, the symbol moves sides -- and the bug is invisible in the codebase because the number is correct; only its presentation is wrong. It breaks when someone formats with a hard-coded `toFixed(2)` and a literal comma instead of the locale-aware formatter.
+**Problem:** A customer on the German site sees their total as `1,234.56 €` instead of `1.234,56 €` and reads it as one euro and change instead of over a thousand. Currency formatting is locale-specific in ways English-speaking developers forget -- the decimal and thousands separators swap, the symbol moves sides -- and the bug is invisible in the codebase because the number is correct; only its presentation is wrong. It breaks when someone formats with a hard-coded `toFixed(2)` and a literal comma instead of the locale-aware formatter.
 
 ```gherkin
   Scenario Outline: Currency formats by locale
@@ -705,7 +706,7 @@ Tag-driven:
 
 ### Recipe 641: The Date-Locale Test
 
-**Problem:** `05/04/2026` means May 4th to an American and April 5th to everyone else, and that ambiguity has cancelled flights and missed deadlines. Date formatting is the most quietly dangerous locale bug because the wrong format is still a valid date -- nothing errors, nothing looks broken, the reader just understands the wrong day. And you cannot test it reliably against the real clock, because "two days ago" changes every time the suite runs.
+**Problem:** `05/04/2026` means May 4th in `en-US` and April 5th in most other locales, and that ambiguity has cancelled flights and missed deadlines. Date formatting is the most quietly dangerous locale bug because the wrong format is still a valid date -- nothing errors, nothing looks broken, the reader just understands the wrong day. And you cannot test it reliably against the real clock, because "two days ago" changes every time the suite runs.
 
 ```gherkin
   Scenario Outline: Date formats by locale
@@ -836,11 +837,11 @@ Tag-driven:
   Scenario: Action survives DOM mutation
     Given I am on "/dashboard"
     When I refresh the widget "stats"
-    And I click "View details" in the "stats" widget
-    Then "/stats" should be the current path
+    And I click "View details"
+    Then the path should be "/stats"
 ```
 
-**How It Works:** The widget refresh re-renders that part of the DOM, replacing the old nodes. The defence is that webship-js never holds a node reference across steps -- every action re-resolves its locator at the moment it runs, against the live DOM. So `I click "View details"` looks up the button fresh, after the refresh, and clicks whatever node currently matches -- there is no stale handle to go bad. On top of that, the AfterStep `smartSettle` lets the re-render's mutations and any in-flight fetch settle before the click resolves. The recipe proves a stable property: an action that fires *after* a mutation lands on the new element, not a ghost of the old one.
+**How It Works:** `I refresh the widget "stats"` is a custom step that triggers the widget's own refresh, which re-renders that part of the DOM, replacing the old nodes. The defence is that webship-js never holds a node reference across steps -- every action re-resolves its locator at the moment it runs, against the live DOM. So `I click "View details"` looks up the button fresh, after the refresh, and clicks whatever node currently matches -- there is no stale handle to go bad. On top of that, the AfterStep `smartSettle` lets the re-render's mutations and any in-flight fetch settle before the click resolves. The recipe proves a stable property: an action that fires *after* a mutation lands on the new element, not a ghost of the old one.
 
 **At scale:** Self-refreshing widgets -- live stats, notification bells, ticker tapes -- are everywhere in modern dashboards, and they are the number-one source of "works alone, flakes in the suite" reports. Make this guard a template across your dashboard-heavy projects so the re-resolution behaviour is tested, not assumed, and so a genuinely stale-prone custom step gets caught here instead of in a 2 a.m. CI run.
 
@@ -856,7 +857,7 @@ Tag-driven:
     Then exactly 1 POST request to "/api/save" should have been made
 ```
 
-**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion then counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
+**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion, a second custom step, then counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
 
 **At scale:** Double-submit protection is a property every form with a side effect needs and almost none get tested for. Standardize the custom step and the recording pattern across projects so any checkout, any "create" form, any irreversible action carries the same guard. One shared step, audited once, beats discovering per project which forms forgot to disable on submit.
 
@@ -866,12 +867,12 @@ Tag-driven:
 
 ```gherkin
   Scenario: Slow widget doesn't block first paint
-    Given the URL "/api/slow-widget" is delayed by 5000 ms
+    Given the URL "**/api/slow-widget" is delayed by 5000 ms
     When I am on "/"
     Then "h1" should be visible within 2 seconds
 ```
 
-**How It Works:** `Given the URL "/api/slow-widget" is delayed by 5000 ms` installs a `page.route()` handler that holds responses to the widget endpoint for five seconds before fulfilling them -- a deterministic slow dependency you control, no real network throttling needed. The assertion then demands the `h1` is visible within two seconds, a window that closes well before the widget can possibly arrive. If the page architecture renders the shell independently and hydrates the widget asynchronously, the header paints fast and the test passes; if the main content is gated behind that one slow call, the two-second budget expires and it fails. The deliberate gap between the 5s delay and the 2s budget is the whole design -- it forces the answer.
+**How It Works:** `Given the URL "**/api/slow-widget" is delayed by 5000 ms` installs a `page.route()` handler that holds requests to the widget endpoint for five seconds before letting them continue -- a deterministic slow dependency you control, no real network throttling needed. The assertion then demands the `h1` is visible within two seconds, a window that closes well before the widget can possibly arrive. If the page architecture renders the shell independently and hydrates the widget asynchronously, the header paints fast and the test passes; if the main content is gated behind that one slow call, the two-second budget expires and it fails. The deliberate gap between the 5s delay and the 2s budget is the whole design -- it forces the answer.
 
 **At scale:** Pick the one genuinely-slow-able dependency on each critical page and guard its independence. Across a portfolio this is how you stop "fast on staging, slow in production" surprises -- the failure tells you precisely which project coupled its first paint to a dependency it should have deferred, before a real user on a real phone finds out.
 
@@ -881,14 +882,14 @@ Tag-driven:
 
 ```gherkin
   Scenario: Component error renders boundary
-    Given the URL "/api/widget" returns status 500
+    Given the URL "**/api/widget" returns status 500
     When I am on "/dashboard"
     Then ".widget" should have class "error" within 5 seconds
     And ".widget" should contain text "couldn't load"
-    But ".widget" should not contain text "TypeError"
+    But I should not see "TypeError" in the ".widget" element
 ```
 
-**How It Works:** The mock forces the widget's data endpoint to return a 500, simulating a real backend failure deterministically. The three assertions then test the full contract of a good error boundary. `should have class "error"` confirms the boundary actually caught the failure and entered its error state. `should contain text "couldn't load"` confirms the user gets a human message instead of a blank box. And the `But ... should not contain text "TypeError"` is the assertion most teams forget: it proves the raw error did not leak into the UI -- no stack trace, no internal symbol names, nothing that exposes the implementation or alarms the reader. Each is web-first, polling up to its budget while the boundary renders. The boundary catches the error, the user sees a friendly message, and the raw error stays hidden.
+**How It Works:** The mock forces the widget's data endpoint to return a 500, simulating a real backend failure deterministically. The three assertions then test the full contract of a good error boundary. `should have class "error"` confirms the boundary actually caught the failure and entered its error state. `should contain text "couldn't load"` confirms the user gets a human message instead of a blank box. And the `But I should not see "TypeError" ...` line is the assertion most teams forget: it proves the raw error did not leak into the UI -- no stack trace, no internal symbol names, nothing that exposes the implementation or alarms the reader. The first two are web-first, polling up to their budget while the boundary renders; the negative check reads the widget once it has rendered. The boundary catches the error, the user sees a friendly message, and the raw error stays hidden.
 
 **At scale:** Every component that fetches its own data needs a boundary, and "no raw error text leaks to the user" is a portfolio-wide security and trust rule, not a per-widget nicety. Standardize the negative assertion -- never show `TypeError`, `undefined`, a stack frame -- across projects, and you catch the day a refactor strips a boundary and starts spilling internals into the page.
 
@@ -1049,7 +1050,7 @@ HEADLESS=false SLOW_MO=250 cucumber-js features/login.feature
 
 **How It Works:** `HEADLESS=false` tells `playwright.config.ts` to launch a real, visible browser window instead of the invisible headless one CI uses, so you actually see the page. `SLOW_MO=250` inserts a 250ms pause before each Playwright action, slowing the run to human-watchable speed -- without it the browser flashes through every step faster than you can follow. Run a single feature file, not the whole suite, so you are watching the one failure and not waiting through four hundred passing scenarios. Nine times out of ten the cause is obvious the instant you see it: the banner, the wrong tab, the element that was not there yet. This is the first tool to reach for, before any log-reading.
 
-**Pro Tip:** The default `SLOW_MO` is already 300ms in headed mode, so launching headed alone slows things down; bump or drop the value to taste. For a stubborn case, escalate to the inspector in Recipe 663 -- headed mode shows you *what* happens, the inspector lets you stop time and poke at *why*.
+**Pro Tip:** The default `SLOW_MO` is already 800ms in headed mode (300ms headless), so launching headed alone slows things down; bump or drop the value to taste. For a stubborn case, escalate to the inspector in Recipe 663 -- headed mode shows you *what* happens, the inspector lets you stop time and poke at *why*.
 
 ### Recipe 662: The Snippet-Generation Mode
 
@@ -1059,7 +1060,7 @@ HEADLESS=false SLOW_MO=250 cucumber-js features/login.feature
 cucumber-js --dry-run --format usage-json:snippets.json
 ```
 
-**How It Works:** `--dry-run` resolves and matches every step against the step definitions without launching a browser or executing anything -- pure parsing, near-instant. The `usage-json:snippets.json` formatter writes a report of which steps matched which definitions and, crucially, generates ready-to-paste snippet stubs for every step that matched nothing. Instead of discovering undefined steps one failed run at a time, you get the complete gap as a single file: here is every step the feature needs that the project does not yet have. Most of those gaps are usually covered by one of webship-js's 411 built-in steps once you adjust the phrasing -- so check the step reference before writing a custom definition you do not need.
+**How It Works:** `--dry-run` resolves and matches every step against the step definitions without launching a browser or executing anything -- pure parsing, near-instant. The `usage-json:snippets.json` formatter writes a report of which steps matched which definitions and, crucially, generates ready-to-paste snippet stubs for every step that matched nothing. Instead of discovering undefined steps one failed run at a time, you get the complete gap as a single file: here is every step the feature needs that the project does not yet have. Most of those gaps are usually covered by one of webship-js's 428 built-in steps once you adjust the phrasing -- so check the step reference before writing a custom definition you do not need.
 
 **At scale:** When a product owner authors scenarios in shared business language, this is how engineering measures the gap on day one -- run it, count the undefined steps, and you know the implementation cost before committing. Across projects that share a step package, the dry-run also tells you instantly which scenarios a given repo can already run unchanged versus which need new glue, which is exactly the question that decides whether a scenario is portable.
 
@@ -1102,7 +1103,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Administration"
 ```
 
-**How It Works:** `Given I am a logged in user with the "Webmaster" user` is the Drupal-flavoured authentication step -- it establishes a session for that named user before navigation, the same role-based shortcut the storage-state recipes earlier built by hand, here expressed in Drupal's own terms. The remaining two lines are plain webship-js: navigate to `/admin`, assert the admin landing text is present. The pattern is that the auth step carries the platform-specific knowledge and the rest stays universal, so the scenario reads the same shape whether the stack is Drupal, WordPress, or Laravel -- only the login line changes.
+**How It Works:** `Given I am a logged in user with the "Webmaster" user` is a custom Drupal-flavoured authentication step (Recipe 162 defines it) -- it establishes a session for that named user before navigation, the same role-based shortcut the storage-state recipes earlier built by hand, here expressed in Drupal's own terms. The remaining two lines are plain webship-js: navigate to `/admin`, assert the admin landing text is present. The pattern is that the auth step carries the platform-specific knowledge and the rest stays universal, so the scenario reads the same shape whether the stack is Drupal, WordPress, or Laravel -- only the login line changes.
 
 **At scale:** This is the lived reality behind this whole book -- one team maintaining the same admin smoke across an entire distribution's worth of Drupal sites. Standardize the role name (`Webmaster`, or whatever your distribution blesses) and the `/admin` smoke across every Drupal project, and onboarding a new site starts with a scenario you already trust rather than one you write from zero.
 
@@ -1117,7 +1118,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Dashboard"
 ```
 
-**How It Works:** `Given I am a logged in WordPress user with the "administrator" role` is the WordPress authentication step, establishing a session for that role before navigation -- the WordPress counterpart to the Drupal `Webmaster` step in the previous recipe. Notice the deliberate symmetry: the auth line absorbs everything platform-specific (role vocabulary, session mechanics), and the next two lines -- navigate, assert landing text -- are byte-for-byte the same pattern as Drupal's. The platform difference lives in exactly one step; the rest is portable.
+**How It Works:** `Given I am a logged in WordPress user with the "administrator" role` is a custom WordPress authentication step, establishing a session for that role before navigation -- the WordPress counterpart to the Drupal `Webmaster` step in the previous recipe. Notice the deliberate symmetry: the auth line absorbs everything platform-specific (role vocabulary, session mechanics), and the next two lines -- navigate, assert landing text -- are byte-for-byte the same pattern as Drupal's. The platform difference lives in exactly one step; the rest is portable.
 
 **At scale:** That symmetry is the point for a mixed-stack shop. When the Drupal smoke and the WordPress smoke differ only in the auth line, a QA engineer reads any project's admin scenario at a glance regardless of platform, and the cross-project reports line up cleanly -- "admin reachable" means the same thing and reports the same way whether the site runs WordPress, Drupal, or Laravel.
 
@@ -1132,7 +1133,7 @@ cucumber-js --retry 1 features/flaky.feature
     Then I should see "Horizon"
 ```
 
-**How It Works:** `Given I am authenticated as user 1` establishes a session for the user with that id before navigation -- Laravel apps identify users by record rather than by CMS role, so the step takes a user id instead of a role name. Same job as the Drupal and WordPress auth steps, different identifier. The remaining two lines are the identical universal pattern: navigate to the protected route, assert its landing text. Across all three stack recipes the structure holds -- one platform-specific auth line, then navigate-and-assert -- which is exactly what makes a single team's scenarios readable across wildly different backends.
+**How It Works:** `Given I am authenticated as user 1` is a custom step that establishes a session for the user with that id before navigation -- Laravel apps identify users by record rather than by CMS role, so the step takes a user id instead of a role name. Same job as the Drupal and WordPress auth steps, different identifier. The remaining two lines are the identical universal pattern: navigate to the protected route, assert its landing text. Across all three stack recipes the structure holds -- one platform-specific auth line, then navigate-and-assert -- which is exactly what makes a single team's scenarios readable across wildly different backends.
 
 **At scale:** For an agency or platform team running Drupal, WordPress, and Laravel side by side, this three-recipe set is the template: pick the auth step that matches the stack, keep everything below it identical. The protected-route smoke then means the same thing in every report regardless of framework, and a new project inherits a working admin scenario the moment you swap in the right login line.
 
@@ -1251,6 +1252,6 @@ Build for the long term. Cover what matters. Delete what doesn't -- a suite full
 
 ---
 
-That closes the recipe library. Six hundred and seventy-five recipes across forty-nine chapters. Each one is a small tool. Together they form a toolkit large enough to test almost anything a modern web application can throw at you.
+That closes the recipe library. Six hundred and nine recipes, numbered up to 675, across forty-nine chapters. Each one is a small tool. Together they form a toolkit large enough to test almost anything a modern web application can throw at you.
 
 Build the test suite you wish you'd inherited.

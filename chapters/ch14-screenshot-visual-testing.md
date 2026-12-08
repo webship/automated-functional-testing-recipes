@@ -155,7 +155,7 @@ Feature: Page Screenshots
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     And I take a screenshot named "product-listing"
     Then I should see "Products"
 ```
@@ -362,14 +362,14 @@ Feature: Visual Regression
   @visual
   Scenario: Homepage looks correct
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "homepage" baseline
 
   @visual
   Scenario: Login page looks correct
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "login-page" baseline
 
   @visual
@@ -377,7 +377,7 @@ Feature: Visual Regression
     Given I am a logged in user with the "admin" user
     When I go to "/admin/dashboard"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should match the "admin-dashboard" baseline
 ```
 

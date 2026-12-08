@@ -65,7 +65,7 @@ Scenario: Apply a coupon
 
 The scenario is the executable specification. The development task is "make it green."
 
-One detail makes red trustworthy in webship-js: there are no static sleeps anywhere in its 411 built-in steps. `eventually I should see ... within 5 seconds` polls the page's text every 100ms until the deadline, and after every state-changing step an AfterStep hook runs `smartSettle(page, 1500)` -- waiting until pending fetch/XHR calls hit zero, pending timers hit zero, and the DOM has been quiet for at least 250ms. So when this scenario goes red, it is because the behaviour is missing, not because the assertion fired while an AJAX call was still in flight. An honest red is what makes green mean something.
+One detail makes red trustworthy in webship-js: there are no static sleeps anywhere in its 428 built-in steps. `eventually I should see ... within 5 seconds` polls the page's text every 100ms until the deadline, and after every state-changing step an AfterStep hook runs `smartSettle(page, 1500)` -- waiting until pending fetch/XHR calls hit zero, pending timers hit zero, and the DOM has been quiet for at least 250ms. So when this scenario goes red, it is because the behaviour is missing, not because the assertion fired while an AJAX call was still in flight. An honest red is what makes green mean something.
 
 ---
 
@@ -116,7 +116,7 @@ Feature: Coupon discounts
 
 The header section is North's "user story" -- role, action, value. The scenario is the example that proves the story.
 
-Webship-js bakes the same translation into its step engine. `When I fill in "code" with "SAVE10"` resolves "code" label-first -- the step looks for the visible label before falling back to id, name, or placeholder. You write the word the shopper sees on the screen; the step finds the input behind it. That is North's idea running at selector depth: the scenario speaks user, the framework speaks DOM, and the translation happens in the one place equipped to do it.
+Webship-js bakes the same translation into its step engine. `When I fill in "code" with "SAVE10"` resolves "code" label-first -- the step looks for the visible label before falling back to placeholder or name. You write the word the shopper sees on the screen; the step finds the input behind it. That is North's idea running at selector depth: the scenario speaks user, the framework speaks DOM, and the translation happens in the one place equipped to do it.
 
 ### Recipe
 Keep the user-language tier in feature files. Never let implementation vocabulary leak in. If you write `When I post to /api/coupons/apply`, you've lost the user lens. Rewrite as `When I click "Apply"`.
@@ -206,22 +206,22 @@ Watch a new hire's first PR. They need a logged-in user, find a feature file tha
 # Imperative (avoid in scenarios)
 Scenario: User logs in
   Given I am on "/user/login"
-  When I fill in "username" with "alice"
+  When I fill in "username" with "editor1"
   And I fill in "password" with "secret"
   And I click "Submit"
   Then I should see "Welcome"
 
 # Declarative (prefer)
 Scenario: User logs in
-  When I log in as "alice"
+  When I log in as "editor1"
   Then I should see "Welcome"
 ```
 
 The declarative version reads like a spec. The imperative click-by-click belongs inside the custom step `When I log in as "X"`.
 
-Webship-js's 411 built-in steps are deliberately imperative -- fill, click, select, check, assert. They are the assembly language. Custom steps are the domain language you compile down to it. The discipline is keeping each tier pure: scenarios say *what* in product words; custom steps say *how* in built-ins.
+Webship-js's 428 built-in steps are deliberately imperative -- fill, click, select, check, assert. They are the assembly language. Custom steps are the domain language you compile down to it. The discipline is keeping each tier pure: scenarios say *what* in product words; custom steps say *how* in built-ins.
 
-**At scale:** declarative steps are what make a step library portable across a portfolio. `When I log in as "alice"` reads identically on every product, even when one login is a modal and another is a dedicated page -- the per-project step definition absorbs the difference. Teams that share declarative vocabulary across twenty suites can review each other's scenarios in minutes; teams that share imperative click-lists share nothing.
+**At scale:** declarative steps are what make a step library portable across a portfolio. `When I log in as "editor1"` reads identically on every product, even when one login is a modal and another is a dedicated page -- the per-project step definition absorbs the difference. Teams that share declarative vocabulary across twenty suites can review each other's scenarios in minutes; teams that share imperative click-lists share nothing.
 
 ### Recipe
 When a sequence of steps occurs more than three times in your feature files, declarativise it -- extract the imperatives into a named custom step. The scenario reads better; the implementation hides where it should.
@@ -234,7 +234,7 @@ When a sequence of steps occurs more than three times in your feature files, dec
 Cucumber originated as RSpec's "Story Runner" in 2008 (Aslak Hellesøy). It became `cucumber-ruby`, then `cucumber-jvm`, then `cucumber-js`. Each port preserved the Gherkin syntax but adapted to its host language. The Cucumber Book (Wynne, Hellesøy, 2012; second edition 2017) codified the practice: features as documentation, steps as code, tags as configuration.
 
 ### Webship-js translation
-Webship-js builds on cucumber-js v10 -- the latest JavaScript port. Most of *The Cucumber Book*'s advice carries over verbatim: write declarative scenarios, share setup via Background, parameterise with Scenario Outlines, use tags for environment-aware runs.
+Webship-js builds on cucumber-js v12 -- the latest JavaScript port. Most of *The Cucumber Book*'s advice carries over verbatim: write declarative scenarios, share setup via Background, parameterise with Scenario Outlines, use tags for environment-aware runs.
 
 The lineage is worth citing when someone on your team calls Gherkin "the new thing we're trying". The syntax has been earning its keep in production suites since 2008. The tools underneath kept changing -- Ruby to JVM to JavaScript, Selenium to Playwright -- but a feature file written in 2010 still reads exactly like one written today. That tells you which part was the durable idea: the language, not the runner.
 
@@ -265,7 +265,7 @@ It tests almost nothing. But it proves: the test framework runs, the fixture ser
 
 In webship-js terms, that one scenario proves more than it reads. The browser launched with your `BROWSER` and `HEADLESS` settings. `LAUNCH_URL` points at a server that actually answers. The smart-wait init scripts installed cleanly. The JSON report landed in `tests/reports/`. The CI runner has every system dependency Playwright needs. Each of those fails loudly and cheaply now -- or mysteriously and expensively later, underneath your fiftieth scenario.
 
-**At scale:** turn the skeleton into a template repository. A new project means clone, set `LAUNCH_URL`, pick the matching pipeline from the thirteen CI configs webship-js ships (GitHub Actions through Bamboo), and be green in CI inside an hour. Track that hour -- time-to-first-green is the most honest onboarding metric a multi-project team has. When project number seven takes three days, your scaffold needs work, not your people.
+**At scale:** turn the skeleton into a template repository. A new project means clone, set `LAUNCH_URL`, pick the matching pipeline from the fifteen CI configs webship-js ships (GitHub Actions through Bamboo), and be green in CI inside an hour. Track that hour -- time-to-first-green is the most honest onboarding metric a multi-project team has. When project number seven takes three days, your scaffold needs work, not your people.
 
 ### Recipe
 First scenario of a new project: write the walking skeleton, get it green in CI, then everything else.
@@ -312,7 +312,7 @@ The five aren't synonyms. Each fits a different testing problem.
 ### Webship-js translation
 Teams blur these words daily -- someone says "mock the API" and means stub it; someone else builds a true mock with expectations and wonders why it breaks on every refactor. The five names matter because each one fails differently when the system changes.
 
-In acceptance tests, you primarily use **stubs** (`the URL "/api/x" returns the JSON: """{"data":"..."}"""`)  and **spies** (`I start recording network requests` + `Then a POST request to "/api/y" should have been made`). Fakes happen at the fixture-server level. Mocks are rare in browser tests -- you usually want stubs and assertions, not pre-programmed expectations.
+In acceptance tests, you primarily use **stubs** (`the URL "**/api/x" returns the JSON: """{"data":"..."}"""`) and **spies** (`I start recording network requests` + `Then a POST request to "/api/y" should have been made`). Fakes happen at the fixture-server level. Mocks are rare in browser tests -- you usually want stubs and assertions, not pre-programmed expectations.
 
 Under the hood, the stub steps register a `page.route()` interception with glob matching -- a pattern like `**/api/x` catches the call wherever it originates -- and answer from your canned JSON without the request ever leaving the browser. The spy steps record traffic as it happens so you can assert on it afterwards. The same family covers the network conditions themselves: `is blocked`, `is delayed by 2000 ms`, `the network is offline` -- doubles for the wire, not just the responses.
 
@@ -371,7 +371,7 @@ Don't dogmatically follow the pyramid. If your unit tests are mostly testing you
 ## Recipe 715: The Honeycomb (Schaffer, 2018)
 
 ### Idea
-Andre Schaffer's **honeycomb** is yet another shape: a small core of integration tests, with a thin shell of unit tests around individual modules and a thin top of end-to-end tests. Used at Spotify and similar microservices shops.
+Andre Schaffer's **honeycomb** is yet another shape: a small core of integration tests, with a thin shell of unit tests around individual modules and a thin top of end-to-end tests. Used at large microservices shops.
 
 ### Webship-js translation
 For a microservices architecture, your webship-js suite tests the user-facing surface only; service-level integration tests live in each service's own repo; pure unit tests cover algorithmic complexity. The shape is per-team and per-architecture, not universal.

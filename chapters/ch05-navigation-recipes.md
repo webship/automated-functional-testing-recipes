@@ -192,7 +192,7 @@ Feature: Page Reload Behavior
 
     When I reload the page
     And wait for AJAX to finish
-    Then I should see "Jane" value in the "Display Name" input element
+    Then the "Display Name" field should contain "Jane"
 ```
 
 **How It Works:**
@@ -398,7 +398,7 @@ A `#fragment` in the URL never reaches the server -- the browser loads `/faq`, t
 
 ## Recipe 41: Clicking Links
 
-**Problem:** A new hire writes their first scenario, uses `When I click "Submit"` on a button, and watches it fail with "element not found" while the button sits right there on the screen. The click/press distinction trips up everyone exactly once. Meanwhile, the seasoned mistake is different: clicking by CSS class, which works until the next theme update renames everything. You want link clicks that read like English and survive a redesign.
+**Problem:** A new hire writes their first scenario, uses `When I click "Submit"` on a button that reads "Submit order", and watches it fail with "element not found" while the button sits right there on the screen. Whole-text matching trips up everyone exactly once. Meanwhile, the seasoned mistake is different: clicking by CSS class, which works until the next theme update renames everything. You want link clicks that read like English and survive a redesign.
 
 **Solution:**
 
@@ -429,18 +429,18 @@ Feature: Link Interactions
 
 **How It Works:**
 
-`When I click "About Us"` finds an `<a>` element with the text "About Us" and clicks it. The selector strategy:
+`When I click "About Us"` finds a link or button whose visible text is "About Us" and clicks it. The selector strategy:
 
 ```
-Priority order for finding the element:
-1. Link text content: <a>About Us</a>
-2. Link title attribute: <a title="About Us">...</a>
-3. Link aria-label: <a aria-label="About Us">...</a>
+Elements searched, first match wins:
+1. Links: <a>About Us</a>
+2. Buttons: <button>, [role="button"], <input type="button|submit">
+The whole visible text must match (case-sensitive, white space collapsed)
 ```
 
 **Important distinction:**
-- `When I click "Text"` -- for links (`<a>` elements)
-- `When I press "Text"` -- for buttons (`<button>`, `<input type="submit">`)
+- `When I click "Text"` -- reads best for links (`<a>` elements); it reaches buttons too
+- `When I press "Text"` -- reads best for buttons (`<button>`, `<input type="submit">`); it reaches links too
 
 webship-js 2.0 also gives you role-based clicks built on Playwright's `getByRole`:
 
@@ -629,6 +629,6 @@ The `Background` logs in and lands on `/admin` before each scenario, so the menu
 - Test redirects by checking page content first; pin the address with `Then I should be on "/path"` when the URL itself is the behaviour
 - Test error pages (404s) to ensure good user experience
 - Use `wait for AJAX to finish` after dynamic page transitions
-- `click` is for links, `press` is for buttons
+- `click` reads best for links, `press` for buttons; both match the whole visible text
 
 Next chapter: Form Testing -- the most recipe-rich chapter in the book.

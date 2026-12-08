@@ -416,7 +416,7 @@ Feature: Product Search
     And I press "Search"
     And wait for AJAX to finish
     Then I should see "Search results for: laptop"
-    And I should see "MacBook Pro"
+    And I should see "ShopDemo Laptop"
 
   Scenario: Search with no results
     Given I am on homepage
@@ -609,7 +609,7 @@ flowchart TD
 
 1. **Describe the behavior in plain text.** Write a Gherkin feature file with one or more scenarios. This is the specification.
 
-2. **Write step definitions.** Connect the plain-text steps to code. With webship-js, most steps are already written for you -- 411 built-in steps across 36 step files cover navigation, forms, web-first assertions, API calls, cookies, accessibility audits, network mocking, and more. For a typical web project, you reach for custom step definitions only when your domain demands it.
+2. **Write step definitions.** Connect the plain-text steps to code. With webship-js, most steps are already written for you -- 428 built-in steps across 36 step files cover navigation, forms, web-first assertions, API calls, cookies, accessibility audits, network mocking, and more. For a typical web project, you reach for custom step definitions only when your domain demands it.
 
 3. **Run it and watch it fail.** The test should fail because the feature does not exist yet. This is the "RED" state. If it passes without any code, either the test is wrong or the feature already exists.
 
@@ -621,7 +621,7 @@ flowchart TD
 
 ### The Cucumber Execution Flow
 
-When Cucumber runs, each step results in one of four outcomes:
+When Cucumber runs, each step results in one of five outcomes:
 
 ```
 ┌──────────────┬──────────┬──────────────────────────────────────┐
@@ -667,7 +667,7 @@ Cucumber sits at the far right of this spectrum. It is the **least technical** B
 
 2. **It is actively maintained.** Cucumber has been an active open-source project since 2008 with regular releases.
 
-3. **It supports multiple languages.** Gherkin can be written in 47 human languages. Step definitions can be written in Ruby, Java, JavaScript, Python, .NET, and more.
+3. **It supports multiple languages.** Gherkin can be written in more than 70 human languages. Step definitions can be written in Ruby, Java, JavaScript, Python, .NET, and more.
 
 4. **The audience is everyone.** Feature files are read by customers and developers. They are maintained by product owners and developers. They serve both as specification and as tests.
 
@@ -761,7 +761,7 @@ Building effective BDD tests requires skills from both the testing world and the
 
 **Support code and automation libraries** are at the bottom. They require software design skill -- clean architecture, good abstractions, maintainable code. Developers own this layer.
 
-**webship-js dramatically simplifies this pyramid** by providing the middle and bottom layers out of the box. The 411 built-in step definitions are the middle layer, written once and battle-tested; Playwright 1.58 plus the PlaywrightWorld support code is the bottom. Your team only needs to focus on the top: writing great Gherkin features.
+**webship-js dramatically simplifies this pyramid** by providing the middle and bottom layers out of the box. The 428 built-in step definitions are the middle layer, written once and battle-tested; Playwright 1.58 plus the PlaywrightWorld support code is the bottom. Your team only needs to focus on the top: writing great Gherkin features.
 
 **At scale:** This pyramid is also a staffing model. If every project carries its own middle and bottom layers, every project needs a developer who maintains glue code -- multiply that by 20 projects and you have a hidden engineering team doing nothing but step-definition upkeep. When the layers below Gherkin are shared (one framework version, one selector convention, one upgrade path), a QA engineer who learns the step vocabulary on one project is productive on all of them the same day. That is the real argument for a common framework across your portfolio: not elegance, headcount.
 
@@ -770,7 +770,7 @@ Building effective BDD tests requires skills from both the testing world and the
 ## Chapter Summary
 
 - Testing after development is expensive. BDD moves testing to the beginning.
-- BDD = TDD + DDD. It combines test-first discipline with shared domain language.
+- BDD = TDD + DDD + ATDD. It combines test-first discipline, shared domain language, and acceptance tests written before code.
 - Given-When-Then maps to Arrange-Act-Assert but is readable by everyone.
 - The Three Amigos (PO + Dev + Tester) collaborate on scenarios before coding.
 - Feature files serve as living documentation that cannot go stale.

@@ -94,7 +94,7 @@ shopdemo-tests/
 └── .github/workflows/test.yml       ← CI configuration
 ```
 
-The layout works with webship-js's defaults instead of against them: Cucumber discovers step definitions from `tests/step-definitions/**/*.js` and features from `tests/features/**/*.feature`, so the structure is convention, not configuration. Features are foldered by business domain -- auth, cart, checkout -- never by test type, because when checkout breaks you want every checkout scenario in one place, whether it drives a browser or the API. Custom step files stay thin; webship-js's 411 built-in steps carry most scenarios, and `support/builders.js` is where test-data construction lives -- which will matter shortly. When selector complexity grows, add a `tests/selectors/` folder with named-selector JSON files so features speak in names and markup churn gets absorbed in one file instead of fifty.
+The layout works with webship-js's defaults instead of against them: Cucumber discovers step definitions from `tests/step-definitions/**/*.js` and features from `tests/features/**/*.feature`, so the structure is convention, not configuration. Features are foldered by business domain -- auth, cart, checkout -- never by test type, because when checkout breaks you want every checkout scenario in one place, whether it drives a browser or the API. Custom step files stay thin; webship-js's 428 built-in steps carry most scenarios, and `support/builders.js` is where test-data construction lives -- which will matter shortly. When selector complexity grows, add a `tests/selectors/` folder with named-selector JSON files so features speak in names and markup churn gets absorbed in one file instead of fifty.
 
 **At scale:** This tree is your template repository. New project: clone it, change `LAUNCH_URL`, delete the features that do not apply, and the new suite inherits the structure, the CI workflow, and the conventions on day one. Twenty projects with the same skeleton means any QA engineer can navigate any suite. The alternative -- twenty hand-grown layouts -- is how teams end up with suites only their original author can maintain.
 
@@ -141,7 +141,7 @@ Feature: User Login
     Then I should see "Email is required"
 ```
 
-Look at what the steps are quietly doing for you. `I fill in "Email"` resolves the field label-first -- it finds the label with that text and follows it to the input, falling back to id, name, and placeholder -- so the scenario survives the markup refactor that renames `#edit-email` to `#login-email`. After `I press "Sign In"`, webship-js's settle hook waits for the login request to drain and the DOM to go quiet before the next step fires, and the explicit `wait for AJAX to finish` adds a checkpoint a reader can see. The three scenarios are the three things that actually happen at a login form: right password, wrong password, empty submit. And the negative assertion in the first scenario matters -- `I should not see "Sign In"` proves the page genuinely changed state, which the positive assertion alone cannot.
+Look at what the steps are quietly doing for you. `I fill in "Email"` resolves the field label-first -- it finds the label with that text and follows it to the input, falling back to placeholder and name -- so the scenario survives the markup refactor that renames `#edit-email` to `#login-email`. After `I press "Sign In"`, webship-js's settle hook waits for the login request to drain and the DOM to go quiet before the next step fires, and the explicit `wait for AJAX to finish` adds a checkpoint a reader can see. The three scenarios are the three things that actually happen at a login form: right password, wrong password, empty submit. And the negative assertion in the first scenario matters -- `I should not see "Sign In"` proves the page genuinely changed state, which the positive assertion alone cannot.
 
 **Pro Tip:** This feature tests login. The rest of the suite just needs to *be* logged in, which is a different requirement. webship-js ships auth-state steps that save, restore, and clear the browser's storage state: drive the form once, save the state, and let every later scenario restore it instead of re-typing credentials (Chapter 10 covers the pattern). With thirty scenarios needing a customer session, that is minutes off every single run.
 
@@ -290,7 +290,7 @@ Feature: Products API
     # Admin endpoints require admin auth, which we have
 ```
 
-These scenarios never launch a browser. The API steps drive HTTP requests directly through axios, which is why this whole feature finishes in seconds and makes a perfect early pipeline stage: if `POST /api/products` is broken, you want to know before spending browser minutes watching the admin form fail for the same reason. The `Background` applies to every scenario in the feature -- and that is exactly the trap in the last one. Its name says unauthenticated access fails, but the Background has already authenticated as admin, so 200 is all it can ever see; a genuine unauthenticated check has to live in a feature file without that Background. Scenario names are documentation. When the name and the assertion disagree, the next reader inherits the confusion -- treat that mismatch as a bug in the test, even when the run is green.
+These scenarios never load a page. The API steps drive HTTP requests directly through Playwright's request API, which is why this whole feature finishes in seconds and makes a perfect early pipeline stage: if `POST /api/products` is broken, you want to know before spending browser minutes watching the admin form fail for the same reason. The `Background` applies to every scenario in the feature -- and that is exactly the trap in the last one. Its name says unauthenticated access fails, but the Background has already authenticated as admin, so 200 is all it can ever see; a genuine unauthenticated check has to live in a feature file without that Background. Scenario names are documentation. When the name and the assertion disagree, the next reader inherits the confusion -- treat that mismatch as a bug in the test, even when the run is green.
 
 ### Accessibility
 
@@ -300,20 +300,20 @@ These scenarios never launch a browser. The API steps drive HTTP requests direct
 Feature: Accessibility
   Scenario: Homepage is accessible
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Login page is accessible
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Product listing is accessible
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 
@@ -359,7 +359,7 @@ module.exports = {
 };
 ```
 
-Two profiles, one shared `common` block. The `require` array is what wires webship-js in: the first path loads the framework's 411 built-in steps out of `node_modules`, the next two load your custom steps and hooks -- delete that first line and every built-in step suddenly "does not exist". `minWaitTime.page: 3000` is the per-navigation settle budget: after each page load, webship-js gives the application up to three seconds to finish its AJAX, drain its timers, and stop mutating the DOM before the next step runs. The `ci` profile changes exactly two things: it adds a JSON formatter -- the input that `bin/generate-reports.js` later turns into HTML and PDF reports -- and it reads `LAUNCH_URL` from the environment instead of hard-coding localhost. That second change is the important one.
+Two profiles, one shared `common` block. The `require` array is what wires webship-js in: the first path loads the framework's 428 built-in steps out of `node_modules`, the next two load your custom steps and hooks -- delete that first line and every built-in step suddenly "does not exist". `minWaitTime.page: 3000` is the per-navigation settle budget: after each page load, webship-js gives the application up to three seconds to finish its AJAX, drain its timers, and stop mutating the DOM before the next step runs. The `ci` profile changes exactly two things: it adds a JSON formatter -- the input that `bin/generate-reports.js` later turns into HTML and PDF reports -- and it reads `LAUNCH_URL` from the environment instead of hard-coding localhost. That second change is the important one.
 
 **At scale:** `LAUNCH_URL` as an environment variable is the difference between one suite that tests every environment and four diverging copies that each test one. The pipeline sets `LAUNCH_URL=https://staging.example.com` for the staging job and the production URL for the post-deploy smoke job -- same repo, same features, zero edits. Apply the rule everywhere: base URLs and secrets live in CI variables, never in committed config. Across twenty projects, that single convention is what lets a platform engineer rewire an environment without opening twenty repos.
 
@@ -380,7 +380,7 @@ npx cucumber-js --tags "@api"
 # Accessibility audit
 npx cucumber-js --tags "@a11y"
 
-# Full suite, all browsers, parallel
+# Full suite on Chromium, parallel
 BROWSER=chromium npx cucumber-js --parallel 4 --profile ci
 ```
 

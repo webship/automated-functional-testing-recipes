@@ -2,7 +2,7 @@
 
 ---
 
-The framework behind every recipe in this book ships with **411 built-in steps** across 36 step files. They cover navigation, forms, modals, tables, iframes, the clock, the network, downloads, video, XML, YAML, pointer gestures, advanced field types, console health, and a hundred other concerns. For most tests you write, the right answer is to pick a built-in step and move on.
+The framework behind every recipe in this book ships with **428 built-in steps** across 36 step files. They cover navigation, forms, modals, tables, iframes, the clock, the network, downloads, video, XML, YAML, pointer gestures, advanced field types, console health, and a hundred other concerns. For most tests you write, the right answer is to pick a built-in step and move on.
 
 But not always. Sometimes the right answer is to write a custom step -- a step the built-in vocabulary cannot express cleanly. And sometimes the right answer is to write a custom step that **violates** the built-in patterns, because your domain is different from the average and the conventional pattern is the anti-pattern *for you*.
 
@@ -18,7 +18,7 @@ We use the **`webshipco-automated-testing`** suite -- the tests that ship at `gi
 
 The temptation in any test framework is to treat the official patterns as gospel and call everything else an anti-pattern. That framing is wrong. Both are important.
 
-A **pattern** is a default that pays off most of the time. Use `When I fill in "X" with "Y"` instead of writing `await page.fill('input[name=X]', 'Y')` in raw Playwright. The built-in is not just shorter -- it resolves the field by its visible label first, then falls back to id, name, and placeholder, and after it runs, the AfterStep hook settles the page (in-flight AJAX at zero, pending timers drained, DOM quiet) before the next step fires. The pattern is the right answer 95% of the time. The remaining 5% is the danger zone for newcomers who don't yet see when the pattern breaks down.
+A **pattern** is a default that pays off most of the time. Use `When I fill in "X" with "Y"` instead of writing `await page.fill('input[name=X]', 'Y')` in raw Playwright. The built-in is not just shorter -- it resolves the field by its visible label first, then falls back to placeholder and name, and after it runs, the AfterStep hook settles the page (in-flight AJAX at zero, pending timers drained, DOM quiet) before the next step fires. The pattern is the right answer 95% of the time. The remaining 5% is the danger zone for newcomers who don't yet see when the pattern breaks down.
 
 An **anti-pattern** is a default that's wrong **in a specific context**. Putting business-logic assertions in a feature file is an anti-pattern -- features should describe behaviour, not enforce invariants. But hand-rolling a custom step to wrap a 12-line repetition is **not** an anti-pattern. It's the right tool. The mistake is using a custom step for something a built-in would cover -- duplicate vocabulary, harder to maintain, harder for newcomers to find.
 
@@ -81,27 +81,27 @@ Three lines, three assertions: page reachable, header working, footer working. I
   Scenario: Check services (without custom steps)
     Given I am on "/services"
      Then I should see "Services"
-      And I should see "Services" in the "header" region
-      And I should see "Docs" in the "header" region
-      And I should see "Blog" in the "header" region
-      And I should see "Contact" in the "footer" region
-      And I should see "About us" in the "footer" region
-      And I should see "Privacy" in the "footer" region
-      And I should see "Copyright" in the "footer" region
-      And I should see "Webship" in the "footer" region
-      And I should see "Github" in the "footer" region
-      And I should see "Gitlab" in the "footer" region
-      And I should see "Bitbucket" in the "footer" region
-      And I should see "X" in the "footer" region
-      And I should see "Linkedin" in the "footer" region
-      And I should see "Youtube" in the "footer" region
+      And I should see "Services" in the "header" element
+      And I should see "Docs" in the "header" element
+      And I should see "Blog" in the "header" element
+      And I should see "Contact" in the "footer" element
+      And I should see "About us" in the "footer" element
+      And I should see "Privacy" in the "footer" element
+      And I should see "Copyright" in the "footer" element
+      And I should see "Webship" in the "footer" element
+      And I should see "Github" in the "footer" element
+      And I should see "Gitlab" in the "footer" element
+      And I should see "Bitbucket" in the "footer" element
+      And I should see "X" in the "footer" element
+      And I should see "Linkedin" in the "footer" element
+      And I should see "Youtube" in the "footer" element
 ```
 
-Sixteen lines vs three. Across ten feature files, that's a hundred lines of repetition saved -- and replaced with two domain sentences that read like spec language.
+Fifteen assertion lines vs three. Across ten feature files, that's a hundred lines of repetition saved -- and replaced with two domain sentences that read like spec language.
 
 That's the case for custom steps. It's also the case against custom steps when the saving is small. If you only run a check once, copy-paste two lines and move on. The custom step pays off when the repetition crosses a threshold -- our rule is **three uses or more**. Two uses, copy-paste. Three uses, extract.
 
-**At scale:** the two-step ratio is the number to copy, not the steps themselves. When you run suites across twenty projects, audit each project's custom-step file the way you audit dependencies: every custom step is vocabulary the next engineer has to learn and your team has to maintain. A suite with two custom steps and 411 built-ins transfers to a new QA engineer in an afternoon. A suite with eighty custom steps is a private dialect -- nobody arrives fluent, and every move between projects costs a week of relearning.
+**At scale:** the two-step ratio is the number to copy, not the steps themselves. When you run suites across twenty projects, audit each project's custom-step file the way you audit dependencies: every custom step is vocabulary the next engineer has to learn and your team has to maintain. A suite with two custom steps and 428 built-ins transfers to a new QA engineer in an afternoon. A suite with eighty custom steps is a private dialect -- nobody arrives fluent, and every move between projects costs a week of relearning.
 
 ---
 
@@ -122,7 +122,7 @@ The homepage scenario uses only built-ins:
 ```gherkin
 Scenario: Check newsletter in homepage
   Given I am on the homepage
-   When I fill in "Email" with "wspowage5@gmail.com"
+   When I fill in "Email" with "user@example.com"
     And I press "Submit"
     And I wait max of 3 seconds
     And I click "Privacy"
@@ -132,11 +132,11 @@ Scenario: Check newsletter in homepage
 
 Seven steps, seven built-ins. No custom needed. The scenario is readable, runnable, and maintainable by anyone -- no need to grep the step definitions to understand what's happening.
 
-There is more machinery here than the surface shows. `I fill in "Email"` resolves the field by its visible label first, then falls back to id, name, and placeholder -- so a markup refactor that keeps the label keeps the test green. And the `I wait max of 3 seconds` lines are max-waits, not sleeps: in webship-js 2.0 they return the moment smartSettle reports the page quiet (in-flight fetch/XHR at zero, pending timers drained, DOM unchanged for 250ms), and the AfterStep hook already runs the same settle after every press and click. The waits cost almost nothing on a fast page and save the scenario on a slow one.
+There is more machinery here than the surface shows. `I fill in "Email"` resolves the field by its visible label first, then falls back to placeholder and name -- so a markup refactor that keeps the label keeps the test green. And the `I wait max of 3 seconds` lines are max-waits, not sleeps: in webship-js 2.0 they return the moment smartSettle reports the page quiet (in-flight fetch/XHR at zero, pending timers drained, DOM unchanged for 250ms), and the AfterStep hook already runs the same settle after every press and click. The waits cost almost nothing on a fast page and save the scenario on a slow one.
 
 ### Recipe
 
-Reach for a built-in first. Only consider a custom step when you find yourself repeating the same 3-5 line block in many features. The built-in vocabulary is large -- 411 steps, 750 recipes across this book. Most flows you'll write are already covered.
+Reach for a built-in first. Only consider a custom step when you find yourself repeating the same 3-5 line block in many features. The built-in vocabulary is large -- 428 steps, 684 recipes across this book. Most flows you'll write are already covered.
 
 **At scale:** the built-ins are the only vocabulary guaranteed identical on every project you own. A QA engineer who reads `When I fill in "Email"` on project one reads the same step, with the same behaviour, on project forty -- custom steps never make that promise. Teams that hold the built-ins-first line can move people between products without a relearning tax, and their feature files stay reviewable by whoever happens to be on call.
 
@@ -144,7 +144,7 @@ Reach for a built-in first. Only consider a custom step when you find yourself r
 
 ## Recipe 677: When a Custom Step Wins
 
-Now the opposite moment. You are onboarding the third site this quarter, and for the third time you paste the same fifteen `I should see ... in the ... region` lines into every page-check feature. The week after, marketing adds a "Pricing" link to the header, and you spend an afternoon updating thirty feature files across three repos. That afternoon is the argument for a custom step.
+Now the opposite moment. You are onboarding the third site this quarter, and for the third time you paste the same fifteen `I should see ... in the ... element` lines into every page-check feature. The week after, marketing adds a "Pricing" link to the header, and you spend an afternoon updating thirty feature files across three repos. That afternoon is the argument for a custom step.
 
 ### Use a custom step when
 
@@ -187,7 +187,7 @@ Then(/^I should have a working <thing>$/, async function () {
 
 Three moving parts: the region selector, the required-texts list, and the friendly failure message. Lift them into the step. Reuse forever.
 
-One honest caveat about the implementation: `textContent()` is a point-in-time read. The built-in web-first assertions poll every 100ms for up to 5 seconds before giving up; a raw `assert.ok` does not. You get away with it here because the step runs after navigation has already settled -- each page load gets a smartSettle budget of up to 3 seconds (body attached, then domcontentloaded, then network-idle probes, AJAX and timers at zero, DOM quiet for 250ms) before your `Then` fires. If your header hydrates late through a path smartSettle cannot see, assert through the built-in web-first steps inside the region instead of one big `textContent` grab.
+One honest caveat about the implementation: `textContent()` is a point-in-time read. The built-in web-first assertions poll every 100ms for up to 5 seconds before giving up; a raw `assert.ok` does not. You get away with it here because the step runs after navigation has already settled -- each page load gets a smartSettle budget of up to 10 seconds (body attached, then domcontentloaded, then network-idle probes, AJAX and timers at zero, DOM quiet for 250ms) before your `Then` fires. If your header hydrates late through a path smartSettle cannot see, assert through the built-in web-first steps inside the region instead of one big `textContent` grab.
 
 **At scale:** keep the shape, swap the ingredients. The region selector and the required-texts list are the only two things that differ between projects, so a shared implementation plus a per-project fixture file (Recipe 694) gives you one tested loop and twenty small data files -- not twenty diverging copies of the loop.
 
@@ -259,7 +259,7 @@ Scenario: Place a valid order
   Given I am on "/products/42"
   When I click "Add to cart"
   And I am on "/checkout"
-  And I fill in "address" with "10 Downing St"
+  And I fill in "address" with "1 Example Street"
   ...
   Then I should see "Order confirmed"
 ```
@@ -334,7 +334,7 @@ Then(/^the order should be marked paid$/, async function () {
 
 The World is per-scenario. No leakage. No mystery failures.
 
-Why this works: Cucumber constructs a fresh World object for every scenario and binds it to `this` in your step functions and hooks -- the same object the 411 built-in steps use for `this.page` and `this.launchUrl`, which is why your transient state belongs there too. A module-level variable, by contrast, lives as long as the Node process: it survives across scenarios within a run and resets between runs, which is exactly the half-life that produces order-dependent results.
+Why this works: Cucumber constructs a fresh World object for every scenario and binds it to `this` in your step functions and hooks -- the same object the 428 built-in steps use for `this.page` and `this.launchUrl`, which is why your transient state belongs there too. A module-level variable, by contrast, lives as long as the Node process: it survives across scenarios within a run and resets between runs, which is exactly the half-life that produces order-dependent results.
 
 **At scale:** order dependence is the flake you cannot reproduce on demand, and it gets worse the moment you parallelise CI -- different workers run different scenario subsets, so the "order" changes per run, per shard, per retry. If one suite in your portfolio only fails when run in full on Tuesdays, grep its step definitions for module-level `let` declarations before you blame the environment.
 
@@ -456,7 +456,7 @@ When in doubt about extraction, apply the **three-line test**:
 
 If any of the three trips, the custom step is worth the small overhead. If none trips, inline is fine.
 
-The webshipco "working header" step trips all three: used in 9 features, the inline version would be 4 lines, and the team had standardised on the "working" vocabulary in stand-ups.
+The webshipco "working header" step trips all three: used in 9 features, the inline version would be 3 lines, and the team had standardised on the "working" vocabulary in stand-ups.
 
 ---
 
@@ -484,7 +484,7 @@ A team that just learned about custom steps will often re-implement built-ins. *
 
 The webshipco features use only `I fill in...`, `I press...`, `I click...`, `I should see...`. They never re-spell the same built-in. That discipline keeps the vocabulary small and learnable.
 
-The duplicate also tends to be *worse* than the original. The built-in `I fill in` resolves fields label-first with id, name, and placeholder fallbacks, and the AfterStep hook settles the page after it runs; a hand-rolled `I enter ... into ...` usually pins one selector strategy and skips the settle. You pay twice -- once in vocabulary, once in reliability.
+The duplicate also tends to be *worse* than the original. The built-in `I fill in` resolves fields label-first with placeholder and name fallbacks, and the AfterStep hook settles the page after it runs; a hand-rolled `I enter ... into ...` usually pins one selector strategy and skips the settle. You pay twice -- once in vocabulary, once in reliability.
 
 **At scale:** duplicate vocabulary is a portfolio tax. If project A says `I enter` and project B says `I fill in` for the same behaviour, every engineer who moves between them mistypes steps for a week, and AI-assisted scenario generation (Chapter 29) inherits the confusion. Adopt one rule everywhere: before any new step merges, the author greps the step reference (Chapter 33) for the behaviour. Five minutes of reading routinely deletes the PR.
 
@@ -521,12 +521,29 @@ Then import in the step file. The World stays small; the fixtures live where the
 
 ## Recipe 693: The Pattern -- Step Composition
 
-When you have several useful small steps, compose them into a larger one. The Cucumber runtime exposes `this.runStep('step text')`:
+When you have several useful small steps, compose them into a larger one. Cucumber-js has no way to run one step from inside another, so the small steps and the composed one share plain helper functions:
 
 ```js
+// tests/support/chrome-checks.js
+async function assertWorkingHeader(page) { /* the header checks */ }
+async function assertWorkingFooter(page) { /* the footer checks */ }
+module.exports = { assertWorkingHeader, assertWorkingFooter };
+
+// tests/step-definitions/chrome.steps.js
+const { Then } = require('@cucumber/cucumber');
+const { assertWorkingHeader, assertWorkingFooter } = require('../support/chrome-checks');
+
+Then(/^I should have a working header$/, async function () {
+  await assertWorkingHeader(this.page);
+});
+
+Then(/^I should have a working footer$/, async function () {
+  await assertWorkingFooter(this.page);
+});
+
 Then(/^I should see a working brand page$/, async function () {
-  await this.runStep('I should have a working header');
-  await this.runStep('I should have a working footer');
+  await assertWorkingHeader(this.page);
+  await assertWorkingFooter(this.page);
 });
 ```
 
@@ -562,7 +579,7 @@ When you write a custom step that performs an action, **wait the built-in way**:
 When(/^I subscribe to the newsletter with "([^"]+)"$/, async function (email) {
   await this.page.fill('#email', email);
   await this.page.click('button[type=submit]');
-  await this.smartSettle();   // <-- reuse the BBR smart-wait
+  await this.smartSettle();   // <-- reuse the built-in smart-wait
 });
 ```
 
@@ -579,14 +596,16 @@ A custom step that *does* something and a built-in assertion that *verifies* it 
     Given I am on the homepage
     When I fill in "Email" with "test@example.com"
     And I press "Submit"
-    Then I should see "Subscribed"   # built-in assertion
+    # built-in assertion
+    Then I should see "Subscribed"
 ```
 
 If "subscribe" were too complex for built-ins, you'd custom-step it:
 
 ```gherkin
     When I subscribe to the newsletter with "test@example.com"
-    Then I should see "Subscribed"   # still a built-in
+    # still a built-in
+    Then I should see "Subscribed"
 ```
 
 Custom for the **doing**, built-in for the **checking**. The asymmetry is intentional -- assertions should read like a spec, and the built-ins were designed for that.
@@ -604,7 +623,7 @@ Then(/^I should have a broken header$/, ...);
 Just to mirror the working-header positive. **Use the existing built-in negation:**
 
 ```gherkin
-Then I should not see "Services" in the "header" region
+Then I should not see "Services" in the "header" element
 ```
 
 Negation is rare enough that built-ins cover it. Custom steps for negatives clutter the vocabulary.

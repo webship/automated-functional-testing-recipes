@@ -6,13 +6,13 @@ A lot of webship-js's design did not come from a whiteboard. It came from years 
 
 Below are the lessons distilled into recipes.
 
-### Three Principles From the Practice
+### Two Principles From the Practice
 
 Much of how the distribution's suite is written traces back to a couple of rules of thumb Mohammed Razem pressed on the team early, and which the suite then proved out release after release:
 
 > **Test the scenario, not the configuration.** Assert what a user can do, not what a settings form contains, and do not walk the configuration checkbox by checkbox. Configuration drifts and gets refactored; the behaviour it is supposed to produce is the contract worth pinning. A scenario that logs in and creates an article survives a dozen config refactors that a "the checkbox is checked" assertion would break on.
 
-> **One basic scenario exercises the whole stack.** A single plain path, log in, create, save, see it published, runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. The distribution was built on exactly this, which is why its suite stays fast enough to run on every release.
+> **One basic scenario exercises the whole stack.** A single plain path -- log in, create, save, see it published -- runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. The distribution was built on exactly this, which is why its suite stays fast enough to run on every release.
 
 These two show up throughout the recipes below.
 
@@ -44,7 +44,7 @@ The early suite shipped five numbered groups. A fresh install of the current rel
 
 Every scenario carries environment tags: `@local @development @staging @production`. The tag set determines where the scenario runs. The smoke tests run everywhere; the destructive admin tests run only on `@local` and `@development`.
 
-The matrix grew because the product did, AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five, but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on that distribution. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one such suite can navigate all fifteen groups without a map.
+The matrix grew because the product did -- AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five -- but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on that distribution. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one such suite can navigate all fifteen groups without a map.
 
 ---
 
@@ -217,7 +217,7 @@ Scenario: Article workflow end-to-end
   And I select "Unpublished" from "Status"
   And I press "Save"
   Then I should see "has been updated"
-  And the path should be "/node/X/edit"
+  And the url should match "/node/[0-9]+$"
 ```
 
 The scenario is long, but it covers a real lifecycle: create → edit → unpublish.
@@ -255,7 +255,7 @@ Feature: Admin content management
     Then I should see articles authored by "webmaster"
 ```
 
-`Background:` runs before every scenario in the file. Two scenarios, one shared setup, no repetition.
+`Background:` runs before every scenario in the file. Two scenarios, one shared setup, no repetition. (`I should see at least one published article` and `I should see articles authored by "webmaster"` are the distribution's own custom steps, like the login step.)
 
 ### Recipe
 
@@ -331,9 +331,9 @@ Everything else is project-specific.
 
 ### Recipe
 
-Don't over-architect. Three top-level config files, one step-definitions directory, one features directory organised by area. That's it. Any extra directory layer past the second adds friction for new contributors.
+Don't over-architect. Two top-level config files and one `tests/` directory: one step-definitions directory, one features directory organised by area. That's it. Any extra directory layer past the second adds friction for new contributors.
 
-This layout is not just convention -- it is what webship-js's defaults already expect. The stock `cucumber.js` profile loads steps from `tests/step-definitions/**/*.js`, features from `tests/features/**/*.feature`, and writes the JSON report to `tests/reports/cucumber_report.json`, with a 45-second step timeout. The stock `playwright.config.ts` reads `BROWSER`, `HEADLESS`, and `SLOW_MO` from the environment. Keep the standard shape and your per-project configuration shrinks to a handful of env vars; fight the shape and every project grows a bespoke config somebody has to maintain forever.
+This layout is not just convention -- it is what webship-js's defaults already expect. The stock `cucumber.js` profile loads steps from `tests/step-definitions/**/*.js` (add `tests/hooks/**/*.js` to its `require` list if you keep hooks apart, as above), features from `tests/features/**/*.feature`, and writes the JSON report to `tests/reports/cucumber_report.json`, with a 45-second step timeout. The stock `playwright.config.ts` reads `BROWSER`, `HEADLESS`, and `SLOW_MO` from the environment. Keep the standard shape and your per-project configuration shrinks to a handful of env vars; fight the shape and every project grows a bespoke config somebody has to maintain forever.
 
 **At scale:** identical layout is an onboarding feature. Across our projects, anyone who has touched one suite can open any other repo and know where the features, steps, and reports live before the clone finishes. Project differences are expressed in env vars -- `LAUNCH_URL`, `BROWSER`, credentials -- never in moved directories. When something genuinely must differ structurally, write down why, because that difference will tax every engineer who visits the repo after you.
 
@@ -379,7 +379,7 @@ A deploy goes out with a broken template on the search page. Every test passes -
 Scenario Outline: Page <path> renders without errors
   Given I am on "<path>"
   Then there should be no JavaScript errors
-  And I should not see "Drupal\\Core\\Database\\DatabaseExceptionWrapper"
+  And I should not see "Drupal\Core\Database\DatabaseExceptionWrapper"
   And I should not see "Fatal error"
   And I should not see "PHP Fatal Error"
 
@@ -459,7 +459,7 @@ Scenario: Failed admin login is recorded
   When I am a logged in user with the "Webmaster" user
   And I am on "/admin/reports/audit-trail"
   Then I should see "Authentication failure"
-  And I should see "webmaster" in the most recent audit row
+  And I should see "webmaster" in the "Authentication failure" row
 ```
 
 The first half creates an audit event; the second half asserts the event was recorded.
@@ -487,14 +487,14 @@ Scenario: JSON-API exposes articles
   Then the API response code should be 200
   And the JSON response should have property "data"
   And the JSON response should have property "links.self"
-  And the JSON response should not contain "errors"
+  And the API response should not contain "errors"
 ```
 
 ### Recipe
 
 For every JSON-API resource, write a contract test that asserts: response code, the presence of `data`, the presence of canonical `links`, and the absence of `errors`. If the contract drifts, the test fails. Stakeholders who depend on the API get a heads-up before they file a bug.
 
-The block above shows the Behat-era phrasing from the distribution suite; webship-js 2.0 runs API scenarios through axios with no browser involved, which makes them the fastest tests you own. The modern shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
+The block above keeps the phrasing of the distribution suite, which webship-js 2.0 still accepts; it runs API scenarios through Playwright's request client with no browser page involved, which makes them the fastest tests you own. The other shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
 
 **At scale:** contract tests are the cheapest cross-team insurance you can buy. Tag them `@api`, run them on every backend deploy -- no browser, so they cost seconds -- and publish the report where the consuming teams can see it. In our projects, the JSON-API contract checks are what let a distribution update roll out to client sites without a round of "did this break your integration?" emails.
 
@@ -521,13 +521,13 @@ Scenario: Admin tour runs end-to-end
   ...
 ```
 
-Note `click next button in tour` is a custom step -- it knows the tour-library's selector pattern.
+Note `click next button in tour` and `I should see "..." in the tour` are custom steps -- they know the tour library's selector pattern.
 
 ### Recipe
 
 If your product ships a tour, add a tour test. The cost is low; the value spikes the day a designer reorders the page and the tour starts pointing at the wrong element.
 
-The custom step is the load-bearing decision here. `click next button in tour` hides the tour library's selector pattern inside exactly one step definition -- so when you swap tour libraries, or the library renames its CSS classes, you fix one line in one file and every tour scenario keeps reading the same. And write the assertions against the tooltip *text* the user reads, not the library's DOM structure: the text is the part your product team actually owns.
+The custom steps are the load-bearing decision here. `click next button in tour` hides the tour library's selector pattern inside exactly one step definition -- so when you swap tour libraries, or the library renames its CSS classes, you fix one line in one file and every tour scenario keeps reading the same. And write the assertions against the tooltip *text* the user reads, not the library's DOM structure: the text is the part your product team actually owns.
 
 ---
 
@@ -549,7 +549,8 @@ Scenario: Persistent login survives session expiry
   Then I should see "Welcome"
   When the cookie "session" is removed
   And I reload the page
-  Then I should still see "Welcome"   # persistent cookie holds the session
+  # The persistent cookie holds the session.
+  Then I should see "Welcome"
 ```
 
 ### Recipe
@@ -604,17 +605,17 @@ Scenario: Editor preserves content across save and edit
   Given I am a logged in user with the "Content editor" user
   And I am on "/node/add/article"
   When I fill in the field "Title" with "My Article"
-  And I fill in the WYSIWYG field "Body" with the "Paragraph one.\n\nParagraph two."
+  And I fill in the WYSIWYG field "Body" with the "Paragraph one.</p><p>Paragraph two."
   And I press "Save and publish"
   Then I should see "My Article"
   And I should see "Paragraph one."
   And I should see "Paragraph two."
   When I click "Edit"
-  Then the WYSIWYG field "Body" should contain "Paragraph one."
-  And the WYSIWYG field "Body" should contain "Paragraph two."
+  Then the ".ck-editor__editable" element should contain "Paragraph one."
+  And the ".ck-editor__editable" element should contain "Paragraph two."
 ```
 
-The second half is the kicker: the editor must round-trip content through save and re-edit. Many editors lose newlines or convert paragraph tags on save.
+The WYSIWYG step wraps the value in `<p>`, so the closing and opening tags in the middle make two paragraphs. The second half is the kicker: the editor must round-trip content through save and re-edit. Many editors lose newlines or convert paragraph tags on save.
 
 ### Recipe
 
@@ -638,7 +639,7 @@ Scenario: Image upload generates derivatives
   And I fill in "Name" with "Test Image"
   And I press "Save"
   Then I should see "Test Image"
-  And the path should match "/media/[0-9]+"
+  And the url should match "/media/[0-9]+"
   When I am on "/admin/content/media"
   Then I should see "Test Image"
   And I should see "test-image.jpg"
@@ -752,7 +753,7 @@ Scenario: Update from 10.0 to 10.1 preserves content
   And I should not see "There was an error executing the update"
 ```
 
-The first two `Given` steps are custom -- they shell out to install a known version, then load fixture content.
+The version and article-count steps are custom -- they shell out to install a known version, load fixture content, run the update, and count the published articles.
 
 ### Recipe
 

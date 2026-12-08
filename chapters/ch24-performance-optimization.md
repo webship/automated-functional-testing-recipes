@@ -48,7 +48,7 @@ node -e "
 
 **How It Works:** Cucumber's JSON formatter records a nanosecond duration on every step result, and the snippet above just sums them per scenario and sorts. webship-js already writes this report on every run -- the default profile sends JSON to `tests/reports/cucumber_report.json` -- so on most projects you can point the script at the file you already have instead of re-running anything. Suite time almost always follows a power law: the top ten scenarios carry a third of the runtime. That top-ten list is your work queue for the rest of this chapter -- and it tells you which fix applies, because a 90-second scenario is usually either a UI journey that belongs at the API level (Recipe 218) or a login repeated through the form forty times.
 
-**At scale:** the same JSON feeds `bin/generate-reports.js`, which stamps reports with `--app-version`, `--env`, `--browser`, `--executed`, and arbitrary `--metadata Key=Value` pairs. Add a project identifier and collect the JSON files centrally, and you get the chart your delivery managers actually want: suite duration per project, per night, trending over a quarter. A suite that doubled its runtime in three months is a maintenance conversation you want to have *before* the nightly window overflows -- and the data makes it a planning item instead of an argument.
+**At scale:** the same JSON feeds `bin/generate-reports.js`, which stamps reports with `--app-version`, `--env`, `--browser`, `--platform`, and `--executed`, and names the project with `--name`. Collect the JSON files centrally, and you get the chart your delivery managers actually want: suite duration per project, per night, trending over a quarter. A suite that doubled its runtime in three months is a maintenance conversation you want to have *before* the nightly window overflows -- and the data makes it a planning item instead of an argument.
 
 ---
 
@@ -69,7 +69,7 @@ web-first assertions     │ poll 100ms, up to 5s        │ Only cost time when
 minWaitTime.page         │ worldParameters (3000ms)    │ Lower only if the
                          │                             │ app is genuinely fast
 before/after step delays │ worldParameters minWaitTime │ Set to 0 in CI
-SLOW_MO                  │ 0 CI / 300 headless /       │ Keep 0 in CI; it
+SLOW_MO                  │ 300 headless /              │ Set 0 in CI; it
                          │ 800 headed (defaults)       │ exists for humans
 wait Ns (static sleeps)  │ legacy suites               │ Delete -- never
                          │                             │ needed in 2.0
@@ -100,7 +100,7 @@ module.exports = {
 SLOW_MO=0 npx cucumber-js --profile ci
 ```
 
-**How It Works:** the key distinction is budgets versus delays. smartSettle's numbers -- 3000ms per navigation, 1500ms after each state-changing step -- are *budgets*: it polls the AJAX counter, pending timers, and DOM-mutation timestamp every 50ms and returns the instant the page is quiet, so a fast page pays 300ms, not 3000ms. Cutting those buys you nothing on a healthy app and flake on a slow one. The `minWaitTime` values and `SLOW_MO`, by contrast, are *delays* -- unconditional pauses that exist so a human can watch -- and CI has no humans, so they go to zero. webship-js already defaults `SLOW_MO` to 0 in CI; the profile above makes the rest explicit. One thing not to do: do not reach for `WEBSHIP_AUTO_SETTLE=off` to save milliseconds. The settle cycle is what lets the suite run without a single static sleep -- switching it off trades a rounding error of speed for the entire flake category Chapter 21 exists to fix.
+**How It Works:** the key distinction is budgets versus delays. smartSettle's numbers -- 3000ms per navigation, 1500ms after each state-changing step -- are *budgets*: it polls the AJAX counter, pending timers, and DOM-mutation timestamp every 50ms and returns the instant the page is quiet, so a fast page pays 300ms, not 3000ms. Cutting those buys you nothing on a healthy app and flake on a slow one. The `minWaitTime` values and `SLOW_MO`, by contrast, are *delays* -- unconditional pauses that exist so a human can watch -- and CI has no humans, so they go to zero. Set `SLOW_MO=0` in CI (it defaults to 300ms headless); the profile above makes the rest explicit. One thing not to do: do not reach for `WEBSHIP_AUTO_SETTLE=off` to save milliseconds. The settle cycle is what lets the suite run without a single static sleep -- switching it off trades a rounding error of speed for the entire flake category Chapter 21 exists to fix.
 
 **At scale:** keep one `ci` profile shape in a shared template and configure differences through env vars (`LAUNCH_URL`, `BROWSER`, `SLOW_MO`) rather than editing `cucumber.js` per project. The day someone discovers a better timing setting, it rolls out by updating the template -- not by twenty pull requests, of which seventeen get merged and three are forgotten until their pipelines mysteriously run slow.
 
@@ -126,7 +126,7 @@ Save: 19.5 seconds per test
 
 **Rule of thumb:** If the test does not need to verify visual behavior or user workflow, use an API test.
 
-**How It Works:** the API steps live in the same webship-js suite and the same report -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422`, `Then the API response should contain "valid email"`. Under the hood they are axios calls: no browser launch, no page render, no settle cycle -- which is where the 20s-to-0.5s drop comes from. Migrate by class, not by scenario: all field validation moves down, all permission-by-role checks move down, and you *keep one* browser scenario per form to prove the error actually renders where a user can see it. The server saying 422 and the user seeing "Please enter a valid email" are two different behaviors; test each once, at its own level.
+**How It Works:** the API steps live in the same webship-js suite and the same report -- `Given the API base URL is "..."`, `When I send a POST request to "/api/users" with values:`, `Then the API response code should be 422`, `Then the API response should contain "valid email"`. Under the hood they are Playwright request calls: no page load, no page render -- which is where the 20s-to-0.5s drop comes from. Migrate by class, not by scenario: all field validation moves down, all permission-by-role checks move down, and you *keep one* browser scenario per form to prove the error actually renders where a user can see it. The server saying 422 and the user seeing "Please enter a valid email" are two different behaviors; test each once, at its own level.
 
 **At scale:** this is the cheapest CI capacity you will ever add. Thirty validation scenarios going from browser to API saves roughly ten minutes per project per run -- across twenty projects running nightly, that is more than three hours of runner time a night, bought with a refactor instead of a hardware budget. It also splits your reports along an ownership line a PMO can use: API failures mean the contract broke, browser failures mean the experience broke.
 

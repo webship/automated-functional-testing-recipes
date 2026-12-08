@@ -28,7 +28,7 @@ The good news: webship-js handles SPAs well because Playwright understands clien
 │ DOM is fully fresh                   Previous state may persist  │
 │                                                                  │
 │ Wait strategy:                       Wait strategy:              │
-│ wait for the page to load            wait for AJAX to finish     │
+│ wait for the load event              wait for AJAX to finish     │
 │ (document.readyState)                (content updates via API)   │
 │                                                                  │
 └──────────────────────────────────────────────────────────────────┘
@@ -86,7 +86,7 @@ Feature: SPA Navigation
 
 ## Recipe 231: Handling Client-Side Routing
 
-**Problem:** A test flakes right after navigation, so the new hire does the intuitive thing on their first PR and adds `wait for the page to load`. It passes on their laptop -- the dev server is slow enough to mask the race -- and fails in CI, where everything resolves instantly. The confusing part: the wait is not waiting. In an SPA the load event fired once, minutes ago, on the first page; every later "page" is a DOM update, and a step that watches load state has nothing left to watch.
+**Problem:** A test flakes right after navigation, so the new hire does the intuitive thing on their first PR and adds `await this.page.waitForLoadState('load')` to a custom step. It passes on their laptop -- the dev server is slow enough to mask the race -- and fails in CI, where everything resolves instantly. The confusing part: the wait is not waiting. In an SPA the load event fired once, minutes ago, on the first page; every later "page" is a DOM update, and a step that watches load state has nothing left to watch.
 
 **Solution:**
 
@@ -108,11 +108,11 @@ When I go to "/dashboard"
 And wait for AJAX to finish     ← API calls made on route change
 Then I should see "Dashboard"
 
-# NOT this (only works for full page loads):
-# And wait for the page to load    ← May resolve immediately in SPA
+# NOT this in a custom step (only works for full page loads):
+# await this.page.waitForLoadState('load')  ← May resolve immediately in SPA
 ```
 
-**How It Works:** `wait for the page to load` watches document readiness -- `document.readyState` and the load event. Those signals fire on real navigations, and in an SPA there is exactly one of those: the first. Every later route change resolves the step immediately, which is why it "passes" while the view is still half-rendered. `wait for AJAX to finish` waits on actual work instead: before any application script runs, webship-js injects wrappers around `fetch` and `XMLHttpRequest` (via Playwright's `addInitScript`), so `window.__webshipAjaxCount` tracks every in-flight request, and the step holds until that count reaches zero. A route change that fetches data keeps the count above zero for exactly as long as it matters. And here is the part that surprises people: most of the time you need neither step. Every navigation gets a settle budget of up to 3000ms, every state-changing step is followed by an automatic settle check -- requests at zero, timers at zero, DOM quiet for at least 250ms, polled every 50ms -- and web-first assertions like `Then "sel" should be visible` poll on their own for up to 5 seconds. Keep the explicit AJAX wait for the heavy transitions where you want a named, visible checkpoint in the scenario; a reader should be able to see where the app breathes.
+**How It Works:** `waitForLoadState('load')` watches document readiness -- `document.readyState` and the load event. Those signals fire on real navigations, and in an SPA there is exactly one of those: the first. Every later route change resolves the call immediately, which is why it "passes" while the view is still half-rendered. `wait for AJAX to finish` waits on actual work instead: before any application script runs, webship-js injects wrappers around `fetch` and `XMLHttpRequest` (via Playwright's `addInitScript`), so `window.__webshipAjaxCount` tracks every in-flight request, and the step holds until that count reaches zero. (The built-in `wait until the page is loaded` runs the same settle check, so it is safe in an SPA too.) A route change that fetches data keeps the count above zero for exactly as long as it matters. And here is the part that surprises people: most of the time you need neither step. Every navigation gets a settle budget of up to 3000ms, every state-changing step is followed by an automatic settle check -- requests at zero, timers at zero, DOM quiet for at least 250ms, polled every 50ms -- and web-first assertions like `Then "sel" should be visible` poll on their own for up to 5 seconds. Keep the explicit AJAX wait for the heavy transitions where you want a named, visible checkpoint in the scenario; a reader should be able to see where the app breathes.
 
 ---
 
@@ -265,7 +265,7 @@ Feature: API-Driven Components
 ## Chapter Summary
 
 - SPAs update the DOM via JavaScript, not full page reloads
-- Use `wait for AJAX to finish` instead of `wait for the page to load` for SPAs
+- Use `wait for AJAX to finish` instead of a raw load-event wait (`waitForLoadState('load')`) for SPAs
 - Test browser history (back/forward) -- a common SPA bug
 - Test direct URL navigation (deep linking)
 - Test state persistence across route changes

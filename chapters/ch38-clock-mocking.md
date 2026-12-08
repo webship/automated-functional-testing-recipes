@@ -55,7 +55,7 @@ Feature: Sale countdown
     Then ".countdown" should contain text "23 hours" within 2 seconds
 ```
 
-`the system time is "X"` accepts any ISO-8601 timestamp and installs the fake clock at that instant -- which is why it comes *before* `I am on "/sale"`. Install happens via an init script, so by the time the countdown code calls `Date.now()`, it already sees December 25th, midnight UTC. The clock is frozen there until you advance it explicitly. Notice the assertion says "23 hours", not "24": with exactly 24 hours remaining, a floor-based formatter displays 23 -- the off-by-one you only catch when you can pin the clock to the boundary. Network requests still happen in real time; only the in-page clock is mocked.
+`the system time is "X"` accepts any ISO-8601 timestamp and installs the fake clock at that instant -- which is why it comes *before* `I am on "/sale"`. Install happens via an init script, so by the time the countdown code calls `Date.now()`, it already sees December 25th, midnight UTC. From there the fake clock runs on at the normal rate; pause it (Recipe 369) when an assertion must not drift. Notice the assertion says "23 hours", not "24": with exactly 24 hours remaining, a floor-based formatter displays 23 -- the off-by-one you only catch when you can pin the clock to the boundary. Network requests still happen in real time; only the in-page clock is mocked.
 
 **At scale:** pick one canonical frozen instant for the whole organization -- mid-quarter, midday UTC, nowhere near a DST switch or a month boundary -- and use it as the default in every suite. When twenty projects each invent their own "today", a date-formatting bug reproduces on three of them and the triage call wastes an hour discovering the difference was the fixture, not the code. One shared timestamp makes failures comparable across the portfolio.
 
@@ -146,7 +146,7 @@ A relative-time label reads "5 seconds ago" when the page renders -- and "6 seco
     Then ".comment .relative-time" should contain text "1 minute" within 1 second
 ```
 
-With the clock paused, `Date.now()` returns the same value no matter how slowly the CI runner grinds through the steps -- the "5 seconds ago" assertion cannot drift into "6 seconds ago", because in-page time literally does not pass between steps. The label then changes *only* in response to `advance the clock`, which is the behaviour under test: the page recomputes relative times from the clock, and the test owns the clock. `pause the clock` is implicit after `set the system time` -- listing it explicitly costs one line and makes the intent obvious to whoever reads the scenario next. One more thing to notice: `the active comment timestamp is ...` is not a webship-js step. It is an app-specific fixture step you write yourself (Chapter 17 territory) to seed the data the page renders -- the clock steps control time, but your fixtures still control state.
+With the clock paused, `Date.now()` returns the same value no matter how slowly the CI runner grinds through the steps -- the "5 seconds ago" assertion cannot drift into "6 seconds ago", because in-page time literally does not pass between steps. The label then changes *only* in response to `advance the clock`, which is the behaviour under test: the page recomputes relative times from the clock, and the test owns the clock. `pause the clock` is not implicit: after `the system time is`, the fake clock keeps running from that instant, so the explicit pause is what holds the label still. One more thing to notice: `the active comment timestamp is ...` is not a webship-js step. It is an app-specific fixture step you write yourself (Chapter 17 territory) to seed the data the page renders -- the clock steps control time, but your fixtures still control state.
 
 ---
 
@@ -161,7 +161,7 @@ You froze time to get the dashboard into a known state -- "yesterday's data, 24 
   Scenario: Resume real time for network assertions
     Given the system time is "2026-01-01T00:00:00Z"
     And I am on "/dashboard"
-    When I advance the clock by 24 hours
+    When I advance the clock by 1440 minutes
     And I resume the clock
     And I click "Refresh data"
     Then ".data-loaded" should be visible within 5 seconds
@@ -174,20 +174,19 @@ Resuming releases the page back to wall time: timers tick on their own again and
 ## Recipe 371: Settling Pending Timers
 
 ### Problem
-The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next sprint they retune the timings, because that is what animation teams do. The test that advanced the clock by exactly 1000ms breaks on every retune, and the review thread fills with the eternal question: "how long should we advance?" You want a step that means "fire everything that is queued, whatever the delays happen to be this week."
+The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next sprint they retune the timings, because that is what animation teams do. The test that advanced the clock by exactly 1000ms breaks on every retune, and the review thread fills with the eternal question: "how long should we advance?" You want a step that means "wait for everything that is queued, whatever the delays happen to be this week."
 
 ### Solution
 
 ```gherkin
   Scenario: All pending timers fire
-    Given the system time is "2026-01-01T00:00:00Z"
-    And I am on "/"
+    Given I am on "/"
     When I click "Start all animations"
     And I wait until pending timers settle
     Then ".animation-done" should have a count of 3 within 1 second
 ```
 
-`wait until pending timers settle` advances the fake clock just far enough to run every queued callback, in scheduled order, regardless of what the delays are -- fast-forward-everything semantics. It is the clock-mock sibling of the smart-wait machinery: where `smartSettle` *observes* `window.__webshipPendingTimers` and waits for the count to reach zero in real time, this step actively drains the queue by moving time itself. The decision rule between this recipe and the previous three: advance by an exact amount when the delay *is* the contract you are testing (a 60-second lockout must be 60 seconds); settle everything when the delays are incidental (animation polish that retunes every sprint).
+`wait until pending timers settle` waits, in real time and for up to 10 seconds, until every queued callback has run, regardless of what the delays are. It reads the same `window.__webshipPendingTimers` counter that `smartSettle` watches after every step, with a longer budget of its own. It refuses to run under a fake clock -- there the page's timers move only when the clock does, so the step fails with a hint to advance the clock instead. The decision rule between this recipe and the previous three: advance a fake clock by an exact amount when the delay *is* the contract you are testing (a 60-second lockout must be 60 seconds); settle everything on the real clock when the delays are incidental (animation polish that retunes every sprint).
 
 **At scale:** adopt that decision rule as a written convention and the "how long should we advance?" review argument disappears across all your projects. Hardcoded advance values in feature files should always trace to a documented product number -- if a reviewer cannot find where the spec says 60 seconds, the scenario should be settling timers instead. That single convention keeps twenty suites from breaking every time a front-end team retunes its easing curves.
 
@@ -196,7 +195,7 @@ The animations team staggers three callbacks -- 100ms, 500ms, 1000ms -- and next
 ## Recipe 372: Testing a Daily Cron Boundary
 
 ### Problem
-The daily quota resets at midnight UTC, which means your users in Auckland hit the rollover during their workday and find the bugs first -- while your developers, asleep nine timezones away, never see the boundary at all. "Wait until tomorrow and check" is not a test plan. You need to stand at 23:59:50 and step across midnight on demand, as many times per day as the suite runs.
+The daily quota resets at midnight UTC, which means your users far ahead of UTC hit the rollover during their workday and find the bugs first -- while your developers, asleep nine timezones away, never see the boundary at all. "Wait until tomorrow and check" is not a test plan. You need to stand at 23:59:50 and step across midnight on demand, as many times per day as the suite runs.
 
 ### Solution
 
@@ -279,8 +278,8 @@ The lesson is simple: any time you reach for `I wait for N seconds`, ask whether
 |------|---------|
 | Freeze for a deterministic page snapshot | `Given the system time is "X"` |
 | Fire scheduled callback now | `When I advance the clock by N ms` |
-| Cross a calendar boundary | `When I advance the clock by N hours` |
-| Fast-forward everything queued | `When I wait until pending timers settle` |
+| Cross a calendar boundary | `When I advance the clock by N minutes` |
+| Wait out everything queued (real clock only) | `When I wait until pending timers settle` |
 | Stop the in-page clock from drifting | `And I pause the clock` |
 | Hand back to real time | `When I resume the clock` |
 

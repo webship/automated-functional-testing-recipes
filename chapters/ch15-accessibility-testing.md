@@ -229,7 +229,7 @@ Feature: ARIA Compliance
     Given I am on homepage
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then all images should have alt text
 
   Scenario: Interactive elements are labeled
@@ -252,7 +252,19 @@ The landmark step accepts both spellings of the same semantics -- explicit `role
 
 **Solution:**
 
-webship-js has a built-in CSS assertion step that can verify computed styles:
+A small custom step can verify computed styles:
+
+```javascript
+// tests/step-definitions/custom-css.js
+const { Then } = require('@cucumber/cucumber');
+const assert = require('assert');
+
+Then('the element {string} should have CSS {string} of {string}', async function (selector, property, expected) {
+  const value = await this.page.locator(selector).first()
+    .evaluate((el, prop) => getComputedStyle(el).getPropertyValue(prop), property);
+  assert.strictEqual(value, expected, `Expected ${property} "${expected}", got "${value}"`);
+});
+```
 
 ```gherkin
 Feature: Color Contrast
@@ -319,14 +331,14 @@ Feature: Accessibility Audit
   @a11y
   Scenario: Homepage passes accessibility checks
     Given I am on homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should pass an accessibility audit at level "AA"
 
   @a11y
   Scenario: Login page has no critical issues
     Given I am on homepage
     When I go to "/login"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   @a11y
@@ -334,7 +346,7 @@ Feature: Accessibility Audit
     Given I am a logged in user with the "admin" user
     When I go to "/admin/dashboard"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 

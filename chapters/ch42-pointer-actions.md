@@ -89,7 +89,7 @@ Power users read search results the same way everywhere: middle-click five of th
     Then a GET request to "**/articles/playwright-101" should have been made
 ```
 
-Middle-click is browser convention for "open in new tab/window." The step fires the native auxiliary-button event; webship-js doesn't switch tabs automatically -- if you need to interact with the new tab, see the tab-switching family in Chapter 12. That's why this scenario asserts on the *network* instead of the new tab: `I start recording network requests` arms the request log before anything loads, and the final step checks that the middle-click actually produced a navigation request for the article. The `**/` glob matches the full URL whatever host it ran against, so the same scenario passes on local, staging, and production via `LAUNCH_URL`. The ordering matters -- recording starts first, for the same reason the download steps in Chapter 40 arm their listener before clicking: assert-after-the-fact only works if someone was listening when the fact happened.
+Middle-click is browser convention for "open in new tab/window." The step fires the native auxiliary-button event; webship-js has no tab-switching steps -- if you need to interact with the new tab, write a custom step (Chapter 17) over Playwright's `context.waitForEvent('page')`. That's why this scenario asserts on the *network* instead of the new tab: `I start recording network requests` arms the request log before anything loads, and the final step checks that the middle-click actually produced a navigation request for the article. The `**/` glob matches the full URL whatever host it ran against, so the same scenario passes on local, staging, and production via `LAUNCH_URL`. The ordering matters -- recording starts first, for the same reason the download steps in Chapter 40 arm their listener before clicking: assert-after-the-fact only works if someone was listening when the fact happened.
 
 ---
 
@@ -105,11 +105,11 @@ The help text for the trickiest field on the form lives in exactly one place: a 
     Given I am on "/profile"
     Then "#help-tooltip" should be hidden
     When I hover over "#help-icon"
-    Then "#help-tooltip" should be visible within 500 milliseconds
+    Then "#help-tooltip" should be visible within 1 second
     And "#help-tooltip" should contain text "Your username must be unique"
 ```
 
-`hover over` moves the pointer to the element's centre and leaves it there -- CSS `:hover` rules and JavaScript `mouseenter`/`mouseover` handlers both fire, exactly as they would for a real pointer. Notice the scenario asserts `hidden` *first*: that proves the hover caused the reveal, rather than the tooltip having been visible (or stuck open) all along. The tightened `within 500 milliseconds` budget is deliberate. The web-first assertion polls every 100ms, and a tooltip behind a 300ms CSS transition fits comfortably -- but the default 5 seconds would also pass a tooltip that takes four seconds to appear, which is its own UX bug. Timeout budgets encode expectations; spend them like money. The final `contain text` line is the content regression test -- remember, this tooltip is the only home that sentence has.
+`hover over` moves the pointer to the element's centre and leaves it there -- CSS `:hover` rules and JavaScript `mouseenter`/`mouseover` handlers both fire, exactly as they would for a real pointer. Notice the scenario asserts `hidden` *first*: that proves the hover caused the reveal, rather than the tooltip having been visible (or stuck open) all along. The tightened `within 1 second` budget is deliberate. The web-first assertion polls every 100ms, and a tooltip behind a 300ms CSS transition fits comfortably -- but the default 5 seconds would also pass a tooltip that takes four seconds to appear, which is its own UX bug. Timeout budgets encode expectations; spend them like money. The final `contain text` line is the content regression test -- remember, this tooltip is the only home that sentence has.
 
 **At scale:** tooltips almost always come from one design-system component shared across every product in the portfolio. Test the component's *mechanics* -- reveal, hide, positioning -- deeply in one suite, the design system's own; in the other nineteen suites, assert only the content each product puts inside it. When the design system upgrades and the interaction breaks, one suite goes red with a precise answer instead of twenty suites going red with the same noise.
 
@@ -123,6 +123,7 @@ On the mobile build, the dismiss control listens for `touchstart` -- not `click`
 ### Solution
 
 ```gherkin
+  @touch
   Scenario: Notification dismisses on tap
     Given I am viewing the site on a "mobile" device
     And I am on "/"
@@ -131,7 +132,7 @@ On the mobile build, the dismiss control listens for `touchstart` -- not `click`
     Then ".notification" should be hidden within 1 second
 ```
 
-`tap` fires `touchstart` and `touchend` -- the genuine touch sequence -- rather than a synthesised mouse click, which is exactly what a UI listening to touch events directly needs to hear. The device step before it matters just as much: it gives the page a phone-sized viewport with touch support, the context in which a tap makes sense at all. The assertion pair tells the dismissal story -- visible before, hidden within a 1-second budget after, enough headroom for a slide-out animation without tolerating a hang.
+`tap` fires `touchstart` and `touchend` -- the genuine touch sequence -- rather than a synthesised mouse click, which is exactly what a UI listening to touch events directly needs to hear. The `@touch` tag matters just as much: it opens the scenario's browser context with touch support -- without it the browser cannot tap, and the step falls back to a click and says so. The device step gives the page a phone-sized viewport, the context in which a tap makes sense at all. The assertion pair tells the dismissal story -- visible before, hidden within a 1-second budget after, enough headroom for a slide-out animation without tolerating a hang.
 
 **At scale:** give touch-dependent scenarios their own CI lane. Tag them `@mobile` in every project and run them in a dedicated job where the device emulation is configured once, centrally -- one place to decide which device profile the whole portfolio tests against. Without that convention, mobile coverage decays into whatever each project's author happened to emulate the week they wrote the test, and "works on mobile" means something different in every repo.
 
@@ -152,7 +153,7 @@ The kanban board *is* the product: drag a card to "Done" and the API records the
     And "[data-column='todo'] [data-card='TASK-42']" should not be attached
 ```
 
-The drag-and-drop step is HTML5-DnD aware: it fires `dragstart`, `dragenter`, `dragover`, `dragleave`, `drop`, and `dragend` in the sequence a real drag produces. For libraries that never touch native DnD and listen to pointer events instead (dnd-kit and friends), the step still works -- it dispatches pointer events as a fallback, which is exactly the both-implementations insurance the library-swap problem calls for. The assertions are the both-sides pattern: the Done column *gained* the card and the To-do column *lost* it -- `not be attached` checks actual DOM removal, a stronger claim than `hidden`. The 2-second budget absorbs the drop handler's animation and save call; and since the drag is a state-changing step, the AfterStep `smartSettle` drains the save's XHR (watching `window.__webshipAjaxCount` fall to zero) before the first assertion even starts polling.
+The drag-and-drop step is Playwright's `dragTo`: it moves a real mouse from the source to the target, and the browser turns that into the native HTML5 sequence -- `dragstart`, `dragenter`, `dragover`, `dragleave`, `drop`, and `dragend` -- for pages that use native DnD. Libraries that never touch native DnD and listen to pointer events instead (dnd-kit and friends) hear the pointer events themselves, which is exactly the both-implementations insurance the library-swap problem calls for. The assertions are the both-sides pattern: the Done column *gained* the card and the To-do column *lost* it -- `not be attached` checks actual DOM removal, a stronger claim than `hidden`. The 2-second budget absorbs the drop handler's animation and save call; and since the drag is a state-changing step, the AfterStep `smartSettle` drains the save's XHR (watching `window.__webshipAjaxCount` fall to zero) before the first assertion even starts polling.
 
 **At scale:** the selectors here are the real portfolio decision. Agree once -- across every project -- that draggables carry `data-card`-style identity attributes and targets carry `data-column`, then put the names in each project's shared selectors JSON under `tests/selectors/` so feature files reference names while the raw selectors live in one file. When the next board library changes the DOM, you update one JSON file per project, not forty feature files, and the convention survives team turnover because it is written down where the tests load it.
 
@@ -168,7 +169,7 @@ Shift-click range selection is muscle memory from every file manager since the n
 ```gherkin
   Scenario: Shift-click extends selection
     Given I am on "/library"
-    When I click on "li[data-book='1']"
+    When I click on the element "li[data-book='1']"
     And I click on "li[data-book='3']" while holding "Shift"
     Then ".selected-book" should have a count of 3 within 1 second
 ```
@@ -180,7 +181,7 @@ The `while holding` clause presses the modifier down, performs the click, and re
 ## Recipe 416: Pressing a Single Key
 
 ### Problem
-Your docs site copied the `/` shortcut from GitHub: press slash anywhere, land in the search box. Then a navbar refactor re-scopes the global keydown listener, the shortcut dies, and no dashboard ever notices -- shortcut users don't file bugs, they grumble, reach for the mouse, and quietly stop being your fastest users. Keyboard shortcuts are features with no pixels of their own, which makes them the easiest features to break without knowing.
+Your docs site has the familiar `/` shortcut: press slash anywhere, land in the search box. Then a navbar refactor re-scopes the global keydown listener, the shortcut dies, and no dashboard ever notices -- shortcut users don't file bugs, they grumble, reach for the mouse, and quietly stop being your fastest users. Keyboard shortcuts are features with no pixels of their own, which makes them the easiest features to break without knowing.
 
 ### Solution
 
@@ -230,13 +231,13 @@ Ctrl+B must bold text only when the editor owns focus -- the same chord at docum
 ```gherkin
   Scenario: Bold shortcut bolds selected text
     Given I am on "/articles/new"
-    When I fill in the WYSIWYG field "content" with the "Hello world"
-    And I select "Hello" text in "content" field
+    When I fill in the WYSIWYG field "content" with the "Hello"
+    And I press the keys "Control+A" on the element ".ProseMirror"
     And I press the keys "Control+B" on the element ".ProseMirror"
     Then ".ProseMirror strong" should have text "Hello" within 1 second
 ```
 
-The `on the element` variant delivers the key events to that specific node, so the keydown originates *inside* the editor and bubbles up through it -- which is what editor keymaps (ProseMirror plugins, TinyMCE shortcuts) actually listen for. Without the scope, the keystroke originates at the document, never passes through the editor's handler, and the test would fail even though the feature works -- or worse, pass for the wrong reason. The preceding select-text step (its mechanics live in Chapter 43) sets up the selection the chord operates on; the final assertion checks the *semantic result* -- a `strong` element containing exactly "Hello" -- rather than a toolbar button's active state. Markup is the contract a bold command makes; the glowing button is just its reflection.
+The `on the element` variant delivers the key events to that specific node, so the keydown originates *inside* the editor and bubbles up through it -- which is what editor keymaps (ProseMirror plugins, TinyMCE shortcuts) actually listen for. Without the scope, the keystroke originates at the document, never passes through the editor's handler, and the test would fail even though the feature works -- or worse, pass for the wrong reason. The `Control+A` on the same element sets up the selection the chord operates on -- the select-text steps of Chapter 43 work on inputs and textareas, not inside an editor's contenteditable region; the final assertion checks the *semantic result* -- a `strong` element containing exactly "Hello" -- rather than a toolbar button's active state. Markup is the contract a bold command makes; the glowing button is just its reflection.
 
 ---
 
@@ -262,12 +263,12 @@ The bad version targets positions; the good version targets identity.
 
 ## Common Gotchas
 
-**Hover and CSS transitions:** A `:hover` style with a 300ms transition needs `within 500 ms` on the assertion, not the default 5 seconds.
+**Hover and CSS transitions:** A `:hover` style with a 300ms transition needs only `within 1 second` on the assertion, not the default 5 seconds.
 
-**Tap vs click on mobile:** If you test the mobile site with `mobile` viewport but still use `click`, you'll fire mouse events instead of touch events. Pages that listen specifically for `touchstart` won't respond. Use `tap` for mobile-only flows.
+**Tap vs click on mobile:** If you test the mobile site with `mobile` viewport but still use `click`, you'll fire mouse events instead of touch events. Pages that listen specifically for `touchstart` won't respond. Use `tap`, in a scenario tagged `@touch`, for mobile-only flows.
 
 **Modifier keys on Mac vs Linux:** `Control+S` saves on Linux/Windows, `Meta+S` saves on macOS. If your tests run cross-platform, branch on `process.platform`.
 
-**Drag-and-drop in iframes:** The drag must start and end in the same frame. To drag from the parent into an iframe (or vice versa), simulate the gesture with separate pointer-down, pointer-move, and pointer-up steps -- a single `drag X to Y` won't cross frame boundaries.
+**Drag-and-drop in iframes:** The drag must start and end in the same frame. To drag from the parent into an iframe (or vice versa), simulate the gesture in a custom step with Playwright's `page.mouse` (down, move, up) -- a single `drag X to Y` won't cross frame boundaries.
 
 Pointer and keyboard actions are where a test suite goes from "covers the happy path" to "covers what users actually do." Pick the step that matches the user's gesture, not the one that's closest to "click."
