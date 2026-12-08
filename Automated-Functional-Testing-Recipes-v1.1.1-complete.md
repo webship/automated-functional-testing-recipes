@@ -32601,7 +32601,7 @@ Articles & tutorials: [webship.co/blog](https://webship.co/blog)
       <line x1="10" y1="7" x2="230" y2="7" stroke="#fff" stroke-width="1.6"/>
     </svg>
   </div>
-  <p class="back-blurb">Plain-English Gherkin on top of Playwright and Cucumber-js. Write the step, run the suite, ship with confidence -- 700+ recipes covering navigation, forms, APIs, accessibility, CI/CD, and the AI-powered testing ecosystem.</p>
+  <p class="back-blurb">Plain-English Gherkin on top of Playwright and Cucumber-js. Write the step, run the suite, ship with confidence. 700+ recipes covering navigation, forms, APIs, accessibility, CI/CD, and the AI-powered testing ecosystem.</p>
   <p class="back-foot">© Rajab · Tasneem · Shaimaa Natshah</p>
 </div>
 <!--BACKCOVER:END-->
