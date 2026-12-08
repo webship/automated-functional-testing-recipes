@@ -8,7 +8,7 @@ Multiply by 50 tests. Then multiply by the eight other projects your team mainta
 
 Webship-js ~2.0 solves this with a **named selector system**. You register long CSS or XPath strings once with a friendly name, then refer to them in tests by that name. You also get spatial assertions (`above`, `below`, `inside`, `over`), viewport breakpoints by name (`xs`, `md`, `xl`), and focus / text-selection steps that work on any labeled field.
 
-The whole family lives in `webship-selectors.js`. It is loaded automatically in the default `cucumber.js`.
+The whole family lives in `selectors.steps.js`. It is loaded automatically in the default `cucumber.js`.
 
 ---
 
@@ -43,7 +43,7 @@ The whole family lives in `webship-selectors.js`. It is loaded automatically in 
 
 Every scenario starts with a fresh copy of the registry. A `Before` hook rebuilds it from `worldParameters.selectors` -- the inline `css` and `xpath` maps first, then every JSON file listed in `files` (read from `filesPath`, which defaults to `./tests/selectors/`), in order. Later entries override earlier ones with the same name -- **last wins**. This lets each scenario tweak selectors without leaking to the next.
 
-The same `selectors` block carries two more settings you will meet later in this chapter: a scroll offset (60px by default, tunable with `WEBSHIP_SELECTORS_OFFSET` -- headroom for sticky headers when elements get scrolled into position) and the named viewport breakpoints (`WEBSHIP_SELECTORS_BREAKPOINTS`).
+The same `selectors` block carries one more setting you will meet later in this chapter: the named viewport breakpoints (`WEBSHIP_SELECTORS_BREAKPOINTS`).
 
 ---
 
@@ -244,7 +244,7 @@ Each assertion measures real geometry. The step scrolls the element into view if
 | `A to the right of B`     | A.left >= B.right                                           |
 | `A inside of B`           | A's box fully contained in B's box                          |
 | `A outside of B`          | A's box fully contains B's box                              |
-| `A over B`                | A and B overlap AND A has lower (or equal) z-index than B   |
+| `A over B`                | A and B overlap AND A has higher (or equal) z-index than B  |
 | `A not over B`            | A and B do not overlap OR z-indexes do not satisfy `over`   |
 
 ### Multi-subject dispatch
@@ -325,7 +325,7 @@ Now `Given I am viewing the site on a phone screen` works. Override via env:
 export WEBSHIP_SELECTORS_BREAKPOINTS='{"phone":{"width":360,"height":640}}'
 ```
 
-Two mechanics worth knowing. First, the step works because webship-js ships `viewport: null` in `playwright.config.ts` -- no fixed window size -- so when the step resolves the name and calls `page.setViewportSize()`, it is the single authority over the window. Ask for a name that is not defined and you get a friendly error pointing at `worldParameters.selectors.breakpoints`, not a silent fallback. Second, the env var **replaces** the whole breakpoint map -- it is parsed as one JSON object, not merged. The export above leaves you with only `phone` defined; include every breakpoint your features mention.
+Two mechanics worth knowing. First, the step works because webship-js ships `viewport: null` in `playwright.config.ts` -- no fixed window size -- so when the step resolves the name and calls `page.setViewportSize()`, it is the single authority over the window. Ask for a name that is not defined and you get a friendly error pointing at `worldParameters.selectors.breakpoints`, not a silent fallback. Second, the env var is merged over the map name by name: each name it gives replaces that size, and every other name stays. The export above redefines `phone` and keeps the rest.
 
 **At scale:** stop letting each project pick its own numbers. Define the breakpoint map once, export `WEBSHIP_SELECTORS_BREAKPOINTS` at the CI level, and every suite in the organization tests identical widths without touching a single `cucumber.js`. The payoff is an answer your QA lead can give in one sentence: "every project is tested at 375, 768, and 1200." Device-lab debates end, and a "broken on mobile" report maps to a breakpoint name the whole team shares.
 
@@ -378,6 +378,7 @@ A screen-reader user reports that focus lands in the wrong field after the page 
 ```gherkin
 Scenario: Keyboard input
   Given I am on "/register"
+  And I add "Email" selector for "#email" css selector
   When I move focus to "Email" field
   Then I see Email has focus
 
@@ -550,7 +551,7 @@ Feature: Complete homepage contract
   Scenario Outline: <bp> viewport renders all sections correctly
     Given I am viewing the site on a <bp> screen
     And I am on homepage
-    When I wait page is loaded
+    When I wait until the page is loaded
 
     # Visibility
     Then I see visible site header, primary nav, hero, cta, site footer
@@ -572,7 +573,7 @@ Feature: Complete homepage contract
       | xl  |
 ```
 
-Five named selectors. Three breakpoints. Eight assertions. Zero raw CSS in the Gherkin. Hand this feature to a product owner and they can read every line. Hand it to a new QA engineer and they can extend it without learning your DOM first.
+Six named selectors. Three breakpoints. Six assertions. Zero raw CSS in the Gherkin. Hand this feature to a product owner and they can read every line. Hand it to a new QA engineer and they can extend it without learning your DOM first.
 
 ---
 
@@ -588,10 +589,10 @@ And on teams that maintain many projects at once, names do one more job: they ma
 
 ## Chapter Summary
 
-- `webship-selectors.js` ships in webship-js ~2.0 and is loaded by default.
+- `selectors.steps.js` ships in webship-js ~2.0 and is loaded by default.
 - Register named selectors inline (`When I add "..." selector for "..." css selector`), in bulk (`Given I define css selectors:`), or from JSON files (`When I add selectors from "file.json" file`). Files use the `{"css": {...}, "xpath": {...}}` shape and live in `tests/selectors/` by default.
 - Spatial assertions: `above`, `below`, `left of`, `right of`, `inside of`, `outside of`, `over`, `not over`.
-- Built-in breakpoints: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`, `xxxl` (`xl` is the default). Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAKPOINTS` -- remember the env JSON replaces the whole map. Scroll offset: 60px default, via `WEBSHIP_SELECTORS_OFFSET`.
+- Built-in breakpoints: `xs`, `sm`, `md`, `lg`, `xl`, `xxl`, `xxxl` (`xl` is the default). Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAKPOINTS` -- the env JSON is merged over the map, name by name.
 - `I see <name> has focus`, `I move focus to "<field>" field`, and text-range selection steps drive keyboard-first flows.
 - Click any named selector with `When I click <name>`.
 - Layer your registry: shared file -> feature area -> scenario overrides. Last write wins.

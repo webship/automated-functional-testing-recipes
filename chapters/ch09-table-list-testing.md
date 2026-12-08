@@ -179,7 +179,7 @@ Feature: Table Row Actions
 `When I click "Edit" in the "john@example.com" row` does the following:
 
 1. Finds the `<tr>` that contains "john@example.com"
-2. Within that row, searches for `<a>`, `<button>`, `[role="button"]`, `.btn`, or `<input type="submit">` elements
+2. Within that row, searches for `<a>`, `<button>`, `[role="button"]`, `<input type="submit">`, or `<input type="button">` elements
 3. Filters to the one with text matching "Edit"
 4. Clicks it
 
@@ -197,7 +197,7 @@ Search Strategy:
 │ </tr>                                                         │
 └───────────────────────────────────────────────────────────────┘
 
-Priority: a > button > [role="button"] > .btn > input[type="submit"]
+Priority: a > button > [role="button"] > input[type="submit"] > input[type="button"]
 If no clickable element matches, falls back to getByText exact match.
 ```
 
@@ -445,7 +445,7 @@ The filter step triggers either:
 Either way, "wait for AJAX to finish" handles the timing.
 ```
 
-`I fill in "Search" with "john"` resolves the field label-first -- it looks for a `<label>` reading "Search", then falls back to id, name, and placeholder attributes. That matters for filters because filter inputs are often placeholder-only ("Search users..."); the step still finds them without a CSS selector. After typing, the smart-wait machinery takes over: whether the app debounces and fires an AJAX request or filters rows with pure JavaScript, the settle check (no pending fetch/XHR, no pending timers, DOM quiet for 250ms) holds the next step until the table has finished re-rendering.
+`I fill in "Search" with "john"` resolves the field label-first -- it looks for a `<label>` reading "Search", then falls back to placeholder and name attributes. That matters for filters because filter inputs are often placeholder-only ("Search users..."); the step still finds them without a CSS selector. After typing, the smart-wait machinery takes over: whether the app debounces and fires an AJAX request or filters rows with pure JavaScript, the settle check (no pending fetch/XHR, no pending timers, DOM quiet for 250ms) holds the next step until the table has finished re-rendering.
 
 **Tip:** When testing filters, always verify both what SHOULD appear and what SHOULD NOT appear. Just checking "I should see John" does not prove the filter worked -- John might have been visible anyway. The `should not see` assertion for excluded items is what proves the filter is actually filtering. The "fails open" bug in the Problem above passes every positive assertion and fails only the negative one.
 
@@ -638,7 +638,7 @@ Feature: Bulk Table Actions
 
 **How It Works:**
 
-`When I check "Laptop Pro"` uses the same label-first resolution as form fields: it looks for a checkbox whose associated label (or nearby text) matches "Laptop Pro". Most row-selection checkboxes are wired to the row's title through a label or aria-label, so this works without selectors. If your table's checkboxes are anonymous (`<input type="checkbox">` with no label), ask the developers to add aria-labels -- it fixes your tests and their accessibility audit in one change.
+`When I check "Laptop Pro"` uses the same label-first resolution as form fields: it looks for a checkbox whose associated label (or id, name, or value) matches "Laptop Pro". Most row-selection checkboxes are wired to the row's title through a label or aria-label, so this works without selectors. If your table's checkboxes are anonymous (`<input type="checkbox">` with no label), ask the developers to add aria-labels -- it fixes your tests and their accessibility audit in one change.
 
 The real assertions in these scenarios are the counts. `"Delete 10 products?"` in the modal and `"10 products deleted"` afterward verify two different things: the first proves the selection state was correct *before* the destructive action, the second proves the backend acted on exactly that selection. The checkbox-desync bug from the Problem statement fails the first assertion -- which is the one that fires before any data is harmed. And note the Cancel scenario: proving that Cancel does nothing is as important as proving Confirm does something.
 
@@ -825,7 +825,7 @@ Feature: Inline Table Editing
 
 **How It Works:**
 
-When the Edit click swaps the cell into edit mode, the new `<input>` is inserted by JavaScript -- and `I fill in "Price"` finds it by label-first resolution the same as any form field, falling back to id, name, and placeholder. Inline editors frequently skip visible labels, so check what the input actually carries; a `placeholder="Price"` is enough for the step to resolve it. After Save, the AfterStep settle waits for the PATCH/POST to complete before the row assertion runs.
+When the Edit click swaps the cell into edit mode, the new `<input>` is inserted by JavaScript -- and `I fill in "Price"` finds it by label-first resolution the same as any form field, falling back to placeholder and name. Inline editors frequently skip visible labels, so check what the input actually carries; a `placeholder="Price"` is enough for the step to resolve it. After Save, the AfterStep settle waits for the PATCH/POST to complete before the row assertion runs.
 
 To close the optimistic-UI gap from the Problem statement, do not stop at asserting the cell text after Save. Add a `When I reload the page` followed by the same row assertion: the reload forces a fresh read from the backend, so the test verifies what persisted rather than what the JavaScript painted. It costs one extra page load and converts a cosmetic check into a data-integrity check.
 
@@ -839,7 +839,7 @@ The Cancel scenario deserves its place: it asserts both that the old value survi
 
 **Solution:**
 
-Drag-and-drop requires a custom step definition since webship-js does not include a built-in drag step:
+webship-js's built-in `When I drag "source" to "target"` step takes CSS selectors (Recipe 414 in Chapter 42); dragging rows by their text needs a custom step definition:
 
 ```gherkin
 Feature: Table Row Reordering
@@ -871,7 +871,7 @@ Feature: Table Row Reordering
 // tests/step-definitions/custom-drag.js
 const { When } = require('@cucumber/cucumber');
 
-When('I drag {string} to {string}', async function (source, target) {
+When('I drag the row {string} to the row {string}', async function (source, target) {
   const sourceEl = this.page.getByText(source).first();
   const targetEl = this.page.getByText(target).first();
 

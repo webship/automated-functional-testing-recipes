@@ -2,7 +2,7 @@
 
 ---
 
-A test suite that doesn't run on every commit is a museum piece. The whole point of automated testing is to run automatically, in the background, on a machine that is always paying attention even when humans are not. Webship-js 2.0 ships ready-to-use CI configuration for **thirteen** providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, and Bamboo. This chapter covers all thirteen, plus six more environments teams keep asking about (TeamCity, Woodpecker, Forgejo, Harness, Octopus, Codeship) where the same pattern ports in minutes.
+A test suite that doesn't run on every commit is a museum piece. The whole point of automated testing is to run automatically, in the background, on a machine that is always paying attention even when humans are not. Webship-js 2.0 ships ready-to-use CI configuration for **fifteen** providers -- GitHub Actions, GitLab CI, Bitbucket Pipelines, Azure Pipelines, CircleCI, Travis, Jenkins, Drone, Semaphore, AWS CodeBuild, Google Cloud Build, Codefresh, Bamboo, TeamCity, and Harness. This chapter covers all fifteen, plus four more environments teams keep asking about (Woodpecker, Forgejo, Octopus, Codeship) where the same pattern ports in minutes.
 
 This chapter is a recipe per provider. Each recipe shows: the moment you reach for it, the config file, the badge, the smallest possible setup, how the pieces fit, and the gotchas. Pick the one you actually use; skim the rest anyway -- the day your company migrates providers, the skim pays for itself.
 
@@ -14,7 +14,7 @@ This chapter is a recipe per provider. Each recipe shows: the moment you reach f
 
 Every shipped config follows the same shape:
 
-1. Install Node 20 (webship-js requires Node >= 20)
+1. Install Node 24 (webship-js requires Node >= 24)
 2. Install Playwright + Chromium with system deps
 3. Background the app under test (the shipped examples run a fixture server on port 8080 -- the default `launchUrl` of `http://localhost:8080`)
 4. Run `npm test`
@@ -39,17 +39,17 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '20'
+          node-version: '24'
       - run: npm install
       - run: npx playwright install --with-deps chromium
       - run: npm start &
       - run: sleep 3 && npm test
         env:
           FORCE_COLOR: 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: cucumber-report
@@ -61,9 +61,9 @@ jobs:
 [![Tests](https://github.com/USER/REPO/actions/workflows/github-actions.yml/badge.svg)](https://github.com/USER/REPO/actions)
 ```
 
-**How It Works:** Each `- run:` line gets its own shell, but background processes survive between steps inside the same job -- that is why `npm start &` in one step is still alive when `sleep 3 && npm test` runs in the next. `actions/setup-node@v4` pins Node 20 regardless of what the runner image happens to ship. `FORCE_COLOR: 1` makes cucumber-js emit ANSI colours into the log so failures are scannable. The artifact step uses `if: always()` because the report matters most when the job fails -- artifacts are kept 90 days by default, tunable per step with `retention-days`.
+**How It Works:** Each `- run:` line gets its own shell, but background processes survive between steps inside the same job -- that is why `npm start &` in one step is still alive when `sleep 3 && npm test` runs in the next. `actions/setup-node@v7` pins Node 24 regardless of what the runner image happens to ship. `FORCE_COLOR: 1` makes cucumber-js emit ANSI colours into the log so failures are scannable. The artifact step uses `if: always()` because the report matters most when the job fails -- artifacts are kept 90 days by default, tunable per step with `retention-days`.
 
-**Gotcha:** Earlier `@v3` action versions emit Node-20 deprecation warnings. Bump to `@v4` to silence them. And remember `ubuntu-latest` is a moving target -- it re-points to a newer OS image every couple of years, and the system libraries move with it. `--with-deps` is what carries Playwright through those migrations without you noticing.
+**Gotcha:** Older action majors run on a Node runtime GitHub has deprecated and emit deprecation warnings. Keep them on the current major -- `@v7` in the shipped workflow. And remember `ubuntu-latest` is a moving target -- it re-points to a newer OS image every couple of years, and the system libraries move with it. `--with-deps` is what carries Playwright through those migrations without you noticing.
 
 **At scale:** Push every difference into `env:`, not into the YAML. A matrix over `BROWSER: [chromium, firefox, webkit]` triples coverage without a second workflow file, and `LAUNCH_URL` per environment lets the same workflow test staging on PRs and run production smoke checks after deploy. When you own dozens of repos, promote this file to an org-level reusable workflow (`workflow_call`) -- one fix to the template updates forty pipelines, instead of forty near-identical PRs.
 
@@ -76,7 +76,7 @@ jobs:
 **File:** `.gitlab-ci.yml`. 400 compute-minutes/month on shared runners; unlimited on self-hosted. Strong for organisations already on GitLab.
 
 ```yaml
-image: node:20
+image: node:24
 stages: [test]
 test:
   stage: test
@@ -99,11 +99,11 @@ test:
 [![pipeline](https://gitlab.com/USER/REPO/badges/main/pipeline.svg)](https://gitlab.com/USER/REPO/-/pipelines)
 ```
 
-**How It Works:** `image: node:20` runs the entire job inside a Node container, so `before_script` installs dependencies and the Chromium binary into that container fresh on every run. The `script` block shares one shell, which is why a plain `npm start &` survives until `npm test` finishes. `artifacts: when: always` uploads `tests/reports/` on success and failure alike -- and on gitlab.com, artifacts expire after 30 days by default, so set `expire_in` explicitly when your audit window is longer than your CI's memory.
+**How It Works:** `image: node:24` runs the entire job inside a Node container, so `before_script` installs dependencies and the Chromium binary into that container fresh on every run. The `script` block shares one shell, which is why a plain `npm start &` survives until `npm test` finishes. `artifacts: when: always` uploads `tests/reports/` on success and failure alike -- and on gitlab.com, artifacts expire after 30 days by default, so set `expire_in` explicitly when your audit window is longer than your CI's memory.
 
 **Gotcha:** Shared runners on GitLab.com are slower than GitHub's. For heavy suites, register a runner on your own hardware.
 
-**At scale:** `node:20` is a floating tag -- a routine image rebuild can move one project to a new Node minor overnight while its sibling projects stay behind, and suddenly "identical" suites disagree. Pin the image (`node:20.20` or a digest) and let `package-lock.json` pin Playwright, so every project tests on the same browser build. Then move this whole job into a CI template repository and `include:` it from each project's `.gitlab-ci.yml`: the env vars carry the per-project differences, and a fleet-wide change is one commit in one repo.
+**At scale:** `node:24` is a floating tag -- a routine image rebuild can move one project to a new Node minor overnight while its sibling projects stay behind, and suddenly "identical" suites disagree. Pin the image (an exact `node:24.x.y` tag or a digest) and let `package-lock.json` pin Playwright, so every project tests on the same browser build. Then move this whole job into a CI template repository and `include:` it from each project's `.gitlab-ci.yml`: the env vars carry the per-project differences, and a fleet-wide change is one commit in one repo.
 
 ---
 
@@ -114,7 +114,7 @@ test:
 **File:** `bitbucket-pipelines.yml`. Free for small teams; 50 build-minutes/month on the free tier. Strong for Atlassian shops.
 
 ```yaml
-image: node:20
+image: node:24
 pipelines:
   default:
     - step:
@@ -145,14 +145,14 @@ pipelines:
 
 **Problem:** Your suite takes long enough on slow shared runners that the team has stopped waiting for it -- they merge first and check the result later, which quietly defeats the entire point of CI. CircleCI's fast container start and generous free tier are the draw; a config that doesn't fight its execution model is the price of admission.
 
-**File:** `.circleci/config.yml`. 6,000 build-minutes/month free. The shipped config uses `cimg/node:20.20` -- the lightweight image dropped `apt upgrade` and unused tools for faster start.
+**File:** `.circleci/config.yml`. 6,000 build-minutes/month free. The shipped config uses `cimg/node:24` -- the lightweight image dropped `apt upgrade` and unused tools for faster start.
 
 ```yaml
 version: 2.1
 jobs:
   test:
     docker:
-      - image: cimg/node:20.20
+      - image: cimg/node:24
     steps:
       - checkout
       - run: npm install
@@ -173,11 +173,11 @@ workflows:
 [![CircleCI](https://circleci.com/gh/USER/REPO.svg?style=shield)](https://circleci.com/gh/USER/REPO)
 ```
 
-**How It Works:** CircleCI runs every `run` step in its own shell and does not let stray processes drift across steps -- that is why the fixture server uses CircleCI's native `background: true` instead of a bare `&`, which would die with its step's shell. The `cimg/node:20.20` image is pinned to an exact Node minor, which is the quiet hero of this config: the runtime cannot drift under you between Tuesday and Thursday. `store_artifacts` exposes `tests/reports` in the job UI, retained for 30 days.
+**How It Works:** CircleCI runs every `run` step in its own shell and does not let stray processes drift across steps -- that is why the fixture server uses CircleCI's native `background: true` instead of a bare `&`, which would die with its step's shell. The `cimg/node:24` image is pinned to one Node major, which is the quiet hero of this config: the runtime cannot jump to a new major under you between Tuesday and Thursday. `store_artifacts` exposes `tests/reports` in the job UI, retained for 30 days.
 
 **Gotcha:** The `cimg/node` image includes browsers system deps -- no `--with-deps` needed. The shipped config still passes the flag for safety on custom images.
 
-**At scale:** That pinned image tag is the policy worth copying to every provider you run: pin the image, pin Playwright (1.58 in webship-js 2.0), and upgrade both deliberately, on your schedule, across all projects in one coordinated wave. Unpinned images are how "nothing changed but three suites started flaking" arrives at 2 a.m. -- a fresh browser build alters a focus or scroll behaviour, and the diff you are hunting for does not exist in any of your repos.
+**At scale:** That pinned image tag is the policy worth copying to every provider you run: pin the image, pin Playwright (webship-js 2.0 asks for `^1.58.2`), and upgrade both deliberately, on your schedule, across all projects in one coordinated wave. Unpinned images are how "nothing changed but three suites started flaking" arrives at 2 a.m. -- a fresh browser build alters a focus or scroll behaviour, and the diff you are hunting for does not exist in any of your repos.
 
 ---
 
@@ -189,7 +189,7 @@ workflows:
 
 ```yaml
 language: node_js
-node_js: [20]
+node_js: [24]
 addons:
   chrome: stable
 script:
@@ -204,7 +204,7 @@ script:
 [![Build Status](https://app.travis-ci.com/USER/REPO.svg?branch=main)](https://app.travis-ci.com/USER/REPO)
 ```
 
-**How It Works:** `language: node_js` provisions the Node 20 toolchain before your scripts run. The `addons: chrome: stable` line predates Playwright bundling its own browsers and is harmless but redundant -- `npx playwright install --with-deps chromium` is what actually provides the browser the tests drive. All `script` lines share one shell, so the standard background-server pattern works unchanged.
+**How It Works:** `language: node_js` provisions the Node 24 toolchain before your scripts run. The `addons: chrome: stable` line predates Playwright bundling its own browsers and is harmless but redundant -- `npx playwright install --with-deps chromium` is what actually provides the browser the tests drive. All `script` lines share one shell, so the standard background-server pattern works unchanged.
 
 **Gotcha:** Travis's free tier was discontinued for open source in 2021. Most projects migrate off. The shipped config exists for legacy reasons; new projects should pick GitHub Actions. If you maintain a portfolio, treat every `.travis.yml` you find as a migration ticket waiting to be filed, not a system to extend.
 
@@ -219,7 +219,7 @@ script:
 ```groovy
 pipeline {
   agent any
-  tools { nodejs '20' }
+  tools { nodejs '24' }
   stages {
     stage('Install') { steps { sh 'npm install' } }
     stage('Browsers') { steps { sh 'npx playwright install --with-deps chromium' } }
@@ -240,9 +240,9 @@ pipeline {
 
 **Badge:** Jenkins doesn't expose a public badge by default. Install the Jenkins Build Status plugin and point a shields.io endpoint at it.
 
-**How It Works:** Each `sh` step runs in its own shell on the agent. The declarative `post { always { archiveArtifacts ... } }` block is Jenkins' answer to `if: always()` -- the report is attached to the build page whether the suite passed or not, and retention follows the job's build-discarder policy, which (unlike SaaS providers) you control completely. `tools { nodejs '20' }` resolves Node from a Global Tool Configuration entry at runtime, so agents don't need Node baked into their images.
+**How It Works:** Each `sh` step runs in its own shell on the agent. The declarative `post { always { archiveArtifacts ... } }` block is Jenkins' answer to `if: always()` -- the report is attached to the build page whether the suite passed or not, and retention follows the job's build-discarder policy, which (unlike SaaS providers) you control completely. `tools { nodejs '24' }` resolves Node from a Global Tool Configuration entry at runtime, so agents don't need Node baked into their images.
 
-**Gotcha:** Jenkins agents need Node 20 installed (via NodeJS plugin). The `tools { nodejs '20' }` block references a Global Tool configuration -- set it up in `Manage Jenkins → Global Tool Configuration`. One more Jenkins-specific trap: a bare `sh 'npm start &'` can leave the step waiting on the open log pipe, or get the server reaped by Jenkins' process cleanup. If the Test stage hangs or hits connection-refused, launch the server with `nohup`, redirect its output, and set `JENKINS_NODE_COOKIE=dontKillMe` on it.
+**Gotcha:** Jenkins agents need Node 24 installed (via NodeJS plugin). The `tools { nodejs '24' }` block references a Global Tool configuration -- set it up in `Manage Jenkins → Global Tool Configuration`. One more Jenkins-specific trap: a bare `sh 'npm start &'` can leave the step waiting on the open log pipe, or get the server reaped by Jenkins' process cleanup. If the Test stage hangs or hits connection-refused, launch the server with `nohup`, redirect its output, and set `JENKINS_NODE_COOKIE=dontKillMe` on it.
 
 **At scale:** Forty projects means forty Jenkinsfiles drifting apart unless you stop it early. Put this pipeline in a Jenkins Shared Library, reduce each repo to a one-line `webshipPipeline()` call, and pass the per-project differences -- `LAUNCH_URL`, the tag expression to run -- as parameters. Agent hygiene is the other half: label the agents that have browser system libraries and pin webship jobs to that label, or `--with-deps` will fail on the one agent in the pool that's missing a package, and it will always be the 3 a.m. run that lands there.
 
@@ -260,7 +260,7 @@ pool:
   vmImage: 'ubuntu-latest'
 steps:
 - task: NodeTool@0
-  inputs: { versionSpec: '20.x' }
+  inputs: { versionSpec: '24.x' }
 - script: npm install
 - script: npx playwright install --with-deps chromium
 - script: npm start &
@@ -278,7 +278,7 @@ steps:
 [![Build](https://dev.azure.com/ORG/PROJECT/_apis/build/status/REPO)](https://dev.azure.com/ORG/PROJECT/_build)
 ```
 
-**How It Works:** `NodeTool@0` resolves Node 20.x at runtime, so the suite is not hostage to whatever the `ubuntu-latest` image happens to carry this quarter. Each `- script:` step gets its own shell, but they all run on the same hosted agent, so the backgrounded fixture server from one step is still listening when the next step runs the tests -- the same model as GitHub Actions. `PublishPipelineArtifact@1` with `condition: always()` is the piece teams forget: without it, a red run uploads nothing, and a red run is precisely when you need `tests/reports/` the most.
+**How It Works:** `NodeTool@0` resolves Node 24.x at runtime, so the suite is not hostage to whatever the `ubuntu-latest` image happens to carry this quarter. Each `- script:` step gets its own shell, but they all run on the same hosted agent, so the backgrounded fixture server from one step is still listening when the next step runs the tests -- the same model as GitHub Actions. `PublishPipelineArtifact@1` with `condition: always()` is the piece teams forget: without it, a red run uploads nothing, and a red run is precisely when you need `tests/reports/` the most.
 
 **Gotcha:** First-time setup requires creating an Azure DevOps organisation. The free parallel job request takes 2-3 business days to be approved by Microsoft.
 
@@ -296,7 +296,7 @@ steps:
 version: 0.2
 phases:
   install:
-    runtime-versions: { nodejs: 20 }
+    runtime-versions: { nodejs: 24 }
     commands:
       - npm install
       - npx playwright install --with-deps chromium
@@ -310,7 +310,7 @@ artifacts:
 
 **Badge:** AWS CodeBuild does not ship native badges. Wire a CloudWatch alarm to an SNS topic and surface via a shields.io endpoint or a custom dashboard.
 
-**How It Works:** `runtime-versions: nodejs: 20` in the install phase selects the managed Node runtime -- no setup task, no curl-pipe-bash. Each command in a buildspec gets a fresh shell, but every command shares the same build container, so the backgrounded `npm start` keeps serving while `sleep 3 && npm test` runs as the next command. The `artifacts` block hands `tests/reports/**/*` to the S3 bucket configured on the CodeBuild project -- which means report retention is not a CI setting here at all, it is whatever lifecycle policy you put on that bucket. For VPC-internal staging, attach the project to the VPC and point `LAUNCH_URL` at the internal hostname; the suite neither knows nor cares that no public route exists.
+**How It Works:** `runtime-versions: nodejs: 24` in the install phase selects the managed Node runtime -- no setup task, no curl-pipe-bash. Each command in a buildspec gets a fresh shell, but every command shares the same build container, so the backgrounded `npm start` keeps serving while `sleep 3 && npm test` runs as the next command. The `artifacts` block hands `tests/reports/**/*` to the S3 bucket configured on the CodeBuild project -- which means report retention is not a CI setting here at all, it is whatever lifecycle policy you put on that bucket. For VPC-internal staging, attach the project to the VPC and point `LAUNCH_URL` at the internal hostname; the suite neither knows nor cares that no public route exists.
 
 **Gotcha:** CodeBuild has no built-in scheduler. Trigger from EventBridge (cron) or from a webhook on your source provider (CodeCommit, GitHub, Bitbucket).
 
@@ -326,7 +326,7 @@ artifacts:
 
 ```yaml
 steps:
-- name: 'node:20'
+- name: 'node:24'
   entrypoint: 'bash'
   args:
     - '-c'
@@ -344,7 +344,7 @@ artifacts:
 
 **Badge:** Not native. Use a shields.io endpoint that queries Cloud Build's REST API.
 
-**How It Works:** The whole job is one step running the `node:20` container with a `bash` entrypoint, and the `|` block hands bash a single multi-line script -- one shell, so `npm start &` survives until `npm test` exits, no provider-specific background mechanism needed. The `artifacts.objects` block copies `tests/reports/**` straight into a GCS bucket, which (like CodeBuild's S3 pattern) moves retention out of the CI tool and into a bucket lifecycle rule you control. Pin the image to a digest rather than the floating `node:20` tag when you need build-to-build reproducibility.
+**How It Works:** The whole job is one step running the `node:24` container with a `bash` entrypoint, and the `|` block hands bash a single multi-line script -- one shell, so `npm start &` survives until `npm test` exits, no provider-specific background mechanism needed. The `artifacts.objects` block copies `tests/reports/**` straight into a GCS bucket, which (like CodeBuild's S3 pattern) moves retention out of the CI tool and into a bucket lifecycle rule you control. Pin the image to a digest rather than the floating `node:24` tag when you need build-to-build reproducibility.
 
 **Gotcha:** Cloud Build's default machine type is small. For Playwright-heavy suites, set `options.machineType: 'E2_HIGHCPU_8'`.
 
@@ -385,7 +385,7 @@ project {
 
 **Badge:** TeamCity exposes a status URL but no SVG. Wrap via shields.io endpoint.
 
-**How It Works:** The Kotlin DSL is configuration-as-code in the literal sense -- the build definition lives in the repo, so a change to how tests run is a reviewable diff instead of a click someone made in the admin UI last spring. `scriptContent` is one script in one shell, which is why the plain `npm start &` background pattern works unmodified. `artifactRules = "tests/reports => cucumber-report"` publishes the report directory under a stable artifact name; retention follows the server's clean-up rules, which on-prem means *your* rules. The build agent must have Node 20 available -- TeamCity will not provision it for you the way `setup-node` does.
+**How It Works:** The Kotlin DSL is configuration-as-code in the literal sense -- the build definition lives in the repo, so a change to how tests run is a reviewable diff instead of a click someone made in the admin UI last spring. `scriptContent` is one script in one shell, which is why the plain `npm start &` background pattern works unmodified. `artifactRules = "tests/reports => cucumber-report"` publishes the report directory under a stable artifact name; retention follows the server's clean-up rules, which on-prem means *your* rules. The build agent must have Node 24 available -- TeamCity will not provision it for you the way `setup-node` does.
 
 **Gotcha:** The Kotlin DSL needs the TeamCity server to be on a recent version (2019.2+). Older on-prem instances may need the XML format instead.
 
@@ -445,7 +445,7 @@ type: docker
 name: webship-js
 steps:
 - name: test
-  image: node:20
+  image: node:24
   commands:
   - npm install
   - npx playwright install --with-deps chromium
@@ -455,11 +455,11 @@ steps:
 
 **Badge:** Use a shields.io endpoint pointed at the Drone server's status API.
 
-**How It Works:** `type: docker` means every step is a container; the `test` step pulls `node:20`, runs all four commands in one shell inside it, and throws the container away. That is the cleanest isolation model in this chapter -- nothing persists between runs except what you cache deliberately -- and it is also why the background-server pattern works: server and tests share one container, one shell, one lifetime.
+**How It Works:** `type: docker` means every step is a container; the `test` step pulls `node:24`, runs all four commands in one shell inside it, and throws the container away. That is the cleanest isolation model in this chapter -- nothing persists between runs except what you cache deliberately -- and it is also why the background-server pattern works: server and tests share one container, one shell, one lifetime.
 
 **Gotcha:** Drone has been quiet on releases since the Harness acquisition. Many users have moved to Woodpecker (a Drone fork; see next recipe). The same `.drone.yml` works in both.
 
-**At scale:** self-hosting puts you on the other side of the image-supply problem. Forty repos each pulling `node:20` from Docker Hub on every run will meet the rate limiter at the worst possible hour -- mirror the image in an internal registry and pin it by digest, so every project tests on the byte-identical runtime and the 2 a.m. run cannot be broken by an upstream rebuild. The portability is the other payoff: the same `.drone.yml` runs under Woodpecker verbatim, so the migration path off a stagnating server is a DNS change, not a rewrite.
+**At scale:** self-hosting puts you on the other side of the image-supply problem. Forty repos each pulling `node:24` from Docker Hub on every run will meet the rate limiter at the worst possible hour -- mirror the image in an internal registry and pin it by digest, so every project tests on the byte-identical runtime and the 2 a.m. run cannot be broken by an upstream rebuild. The portability is the other payoff: the same `.drone.yml` runs under Woodpecker verbatim, so the migration path off a stagnating server is a DNS change, not a rewrite.
 
 ---
 
@@ -475,7 +475,7 @@ when:
   branch: [main]
 steps:
   test:
-    image: node:20
+    image: node:24
     commands:
       - npm install
       - npx playwright install --with-deps chromium
@@ -508,7 +508,7 @@ jobs:
   test:
     runs-on: docker
     container:
-      image: node:20
+      image: node:24
     steps:
       - uses: https://code.forgejo.org/actions/checkout@v4
       - run: npm install && npx playwright install --with-deps chromium
@@ -521,7 +521,7 @@ jobs:
 [![status](https://FORGEJO_HOST/USER/REPO/actions/workflows/main.yml/badge.svg)](https://FORGEJO_HOST/USER/REPO/actions)
 ```
 
-**How It Works:** The Forgejo runner speaks the GitHub Actions protocol, so the workflow syntax -- jobs, steps, `uses:`, `run:` -- carries over unmodified. Two deliberate differences in the file above: `runs-on: docker` with an explicit `container.image: node:20` replaces GitHub's hosted `ubuntu-latest` (you own the runner, so you own the image), and the checkout action is pinned to its full `code.forgejo.org` URL so the runner never silently reaches out to a registry you did not choose. Everything below the YAML -- the install, the backgrounded server, `npm test`, the report -- is byte-for-byte the GitHub Actions recipe.
+**How It Works:** The Forgejo runner speaks the GitHub Actions protocol, so the workflow syntax -- jobs, steps, `uses:`, `run:` -- carries over unmodified. Two deliberate differences in the file above: `runs-on: docker` with an explicit `container.image: node:24` replaces GitHub's hosted `ubuntu-latest` (you own the runner, so you own the image), and the checkout action is pinned to its full `code.forgejo.org` URL so the runner never silently reaches out to a registry you did not choose. Everything below the YAML -- the install, the backgrounded server, `npm test`, the report -- is byte-for-byte the GitHub Actions recipe.
 
 **Gotcha:** Forgejo's action runner uses the same protocol as GitHub but pulls action images from `code.forgejo.org` by default. Pin actions explicitly if you mix runners.
 
@@ -549,7 +549,7 @@ pipeline:
               name: Test
               spec:
                 connectorRef: docker-hub
-                image: node:20
+                image: node:24
                 command: |-
                   npm install
                   npx playwright install --with-deps chromium
@@ -559,7 +559,7 @@ pipeline:
 
 **Badge:** Harness offers status badges via its API; configure a public dashboard or embed via shields.io.
 
-**How It Works:** The nesting is deep -- pipeline, stage, execution, step -- but the working core is one `Run` step: pull `node:20` through the `connectorRef` (Harness's named credential for Docker Hub), run the familiar four commands in one shell. The `command: |-` block is the same single-shell pattern as Cloud Build, so the backgrounded server needs no special handling. The execution itself happens on a *delegate* -- an agent you run in your own cluster or VM -- which is why the suite can reach internal staging URLs the SaaS control plane never sees.
+**How It Works:** The nesting is deep -- pipeline, stage, execution, step -- but the working core is one `Run` step: pull `node:24` through the `connectorRef` (Harness's named credential for Docker Hub), run the familiar four commands in one shell. The `command: |-` block is the same single-shell pattern as Cloud Build, so the backgrounded server needs no special handling. The execution itself happens on a *delegate* -- an agent you run in your own cluster or VM -- which is why the suite can reach internal staging URLs the SaaS control plane never sees.
 
 **Gotcha:** Harness pipelines bind tightly to its delegate model -- you'll need a delegate running in the cluster or VM that executes the build.
 
@@ -597,7 +597,7 @@ stages:
 
 **Badge:** Bamboo exposes a JSON status endpoint -- wire to shields.io.
 
-**How It Works:** Bamboo Specs is Bamboo's configuration-as-code: the YAML maps to a project (`WS`), a plan (`TEST`), and a script task whose multi-line block runs in one shell -- background-server pattern intact. The `artifacts` entry publishes `tests/reports` with pattern `'**'` so the whole report directory (HTML, JSON, screenshots) attaches to each build result; retention follows the plan's expiry settings, which on Data Center are yours to set as generously as the audit window demands. As with TeamCity and Jenkins, the agent must already have Node 20 -- provision it in the agent image, not in the plan.
+**How It Works:** Bamboo Specs is Bamboo's configuration-as-code: the YAML maps to a project (`WS`), a plan (`TEST`), and a script task whose multi-line block runs in one shell -- background-server pattern intact. The `artifacts` entry publishes `tests/reports` with pattern `'**'` so the whole report directory (HTML, JSON, screenshots) attaches to each build result; retention follows the plan's expiry settings, which on Data Center are yours to set as generously as the audit window demands. As with TeamCity and Jenkins, the agent must already have Node 24 -- provision it in the agent image, not in the plan.
 
 **Gotcha:** Atlassian deprecated Bamboo Cloud years ago. Only the Data Center / Server editions remain. Any new project should consider Bitbucket Pipelines instead, which is the modern Atlassian CI offering.
 
@@ -615,14 +615,14 @@ stages: [prepare, test]
 steps:
   install:
     title: Install dependencies
-    image: node:20
+    image: node:24
     stage: prepare
     commands:
       - npm install
       - npx playwright install --with-deps chromium
   test:
     title: Run tests
-    image: node:20
+    image: node:24
     stage: test
     commands:
       - npm start &
@@ -631,7 +631,7 @@ steps:
 
 **Badge:** Native badge support via project settings.
 
-**How It Works:** Every step is a container, but -- unlike Drone, where each step's container is disposable and isolated -- Codefresh mounts one shared volume across all steps in the pipeline. That is the trick that makes this two-step layout work: the `install` step's `node_modules` and browser download are still on disk when the `test` step starts in a fresh `node:20` container. Within the `test` step, both commands share a shell, so the backgrounded fixture server lives exactly as long as the tests need it.
+**How It Works:** Every step is a container, but -- unlike Drone, where each step's container is disposable and isolated -- Codefresh mounts one shared volume across all steps in the pipeline. That is the trick that makes this two-step layout work: the `install` step's `node_modules` and browser download are still on disk when the `test` step starts in a fresh `node:24` container. Within the `test` step, both commands share a shell, so the backgrounded fixture server lives exactly as long as the tests need it.
 
 **Gotcha:** Codefresh's free tier removed unlimited builds in 2023 -- check current pricing for non-OSS use.
 
@@ -712,10 +712,10 @@ The shipped configs already handle all six. If you adapt them for a provider not
 Every provider config above uploads `tests/reports/` as a build artefact. Inside that directory you'll find:
 
 - `cucumber_report.html` -- human-readable report with embedded screenshots
-- `cucumber_report.pdf` -- print-friendly version
+- `cucumber_report.pdf` -- print-friendly version (when the report is generated with `--format pdf` or `all`)
 - `cucumber_report.json` -- machine-readable (parse for dashboards)
-- `screenshots/` -- failure screenshots
-- `videos/` -- (if recording enabled)
+
+Failure screenshots and videos land beside it, not inside it: `./screenshots` and `./videos` at the project root by default (`WEBSHIP_SCREENSHOT_DIR`, `WEBSHIP_VIDEO_DIR`), so add both to the artefact paths.
 
 Point your post-CI tools at the JSON file. Push the HTML to S3, GCS, or a static-hosting service for browser-friendly access. The report is the most valuable artefact your suite produces -- preserve it.
 
@@ -723,4 +723,4 @@ One more habit that pays off across a portfolio: stamp the report with run metad
 
 ---
 
-CI/CD is the bridge between writing tests and trusting them. With thirteen ready-to-use configs shipped in the repo and six more environments mapped in this chapter, the bridge is already built. Pick the one that matches the runners you have, push, and watch the green.
+CI/CD is the bridge between writing tests and trusting them. With fifteen ready-to-use configs shipped in the repo and four more environments mapped in this chapter, the bridge is already built. Pick the one that matches the runners you have, push, and watch the green.

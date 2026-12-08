@@ -4,7 +4,7 @@
 
 A test suite that hits real APIs is at the mercy of real APIs. The payment gateway times out at 3am. The third-party search backend returns a 500 because someone deployed bad config. The stock-data provider returns yesterday's data because a cache hasn't refreshed. None of these are your bugs, but every one of them turns your green build red.
 
-Webship-js ~2.0 ships a **network mocking** family that lets you control exactly what the browser sees over the wire. You can block requests, delay them, force them to return specific status codes, or return arbitrary JSON. Combined with the **network recording** family, you can also assert what requests the page actually fired -- useful for tracking analytics, GTM events, or back-end RPC calls.
+Webship-js ~2.0 ships a **network mocking** family that lets you control exactly what the browser sees over the wire. You can block requests, delay them, force them to return specific status codes, or return arbitrary JSON. Combined with the **network recording** family, you can also assert what requests the page actually fired -- useful for tracking analytics, tag-manager events, or back-end RPC calls.
 
 This chapter covers the two halves: shaping what the page receives, and observing what the page sends.
 
@@ -215,7 +215,7 @@ A search page makes a JSON request to `/api/search?q=...`. You want predictable 
 
 ```gherkin
   Scenario: Autocomplete shows top results
-    Given the URL "/api/search" returns the JSON:
+    Given the URL "**/api/search**" returns the JSON:
       """
       {
         "results": [
@@ -231,7 +231,7 @@ A search page makes a JSON request to `/api/search?q=...`. You want predictable 
     And ".autocomplete .result" should contain text "Playwright in Practice"
 ```
 
-A `q=...` query string variant matches the exact path; webship-js matches against the URL substring by default, so any request whose URL includes `/api/search` is served the mock.
+The pattern is a glob, not a substring: the leading `**/` matches any host, and the trailing `**` matches the `q=...` query string, so every request to `/api/search` is served the mock.
 
 ---
 
@@ -244,8 +244,8 @@ Your page calls a primary API and a fallback API. You want to force the fallback
 
 ```gherkin
   Scenario: Fallback path serves response when primary fails
-    Given the URL "/api/v2/items" is blocked
-    And the URL "/api/v1/items" returns the JSON:
+    Given the URL "**/api/v2/items" is blocked
+    And the URL "**/api/v1/items" returns the JSON:
       """
       {"items": [{"id": "legacy", "name": "Legacy Item"}]}
       """
@@ -289,11 +289,10 @@ A single page-load should fire exactly one POST to `/api/track`. Two POSTs would
     Given I start recording network requests
     When I am on "/article/42"
     Then a POST request to "/api/track" should have been made
-    When I am on "/article/42"
-    Then a POST request to "/api/track" should have been made
+    And exactly 1 POST request to "/api/track" should have been made
 ```
 
-Each navigation triggers a fresh check. The recording is per-scenario; switching scenarios resets the recorder.
+The built-in step proves at least one POST went out; it cannot tell one from two. Webship-js has no count step for recorded requests, so the last line is a custom step of your own (Chapter 17) that counts the matching entries in the log the recorder keeps on the World (`this._requestLog`, one `{ url, method, resourceType }` per request). The log grows for the whole scenario, so count after the one navigation under test. The recording is per-scenario; switching scenarios resets the recorder.
 
 > **Tip:** Network mocking is per-scenario. If you mock `/api/x` in scenario A, scenario B starts with the real URL again. Use a `Background:` block to share mocks across scenarios in a feature.
 

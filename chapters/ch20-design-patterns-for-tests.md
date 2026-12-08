@@ -333,9 +333,9 @@ When('I complete the checkout with standard shipping', async function () {
   const checkout = new CheckoutPage(this.page);
   await checkout.fillShippingAddress({
     street: '123 Test St',
-    city: 'Austin',
-    state: 'TX',
-    zip: '78701',
+    city: 'Sample City',
+    state: 'ST',
+    zip: '12345',
   });
   await checkout.selectShippingMethod('Standard Shipping');
   await checkout.placeOrder();
@@ -359,7 +359,7 @@ When('I complete the checkout with standard shipping', async function () {
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** Page Objects were invented to solve a Selenium-era problem: raw `driver.findElement` calls scattered through tests, so selectors needed a home. webship-js already gives selectors two homes. The built-in steps resolve fields label-first (`When I fill in "Email"` finds the input by its label, then falls back to id, name, placeholder), and the named-selectors registry maps stable names to selectors in JSON files under `tests/selectors/` -- auto-loaded, referenced by name in any step, changeable without touching code. That covers most of what a Page Object class used to do, with less machinery. What remains is genuinely multi-step *choreography*: a checkout page where address, shipping method, and order placement always travel together. The `CheckoutPage` class bundles that choreography behind methods, and the step definition stays one readable paragraph. The honest test for whether you need one: if the class would only rename Playwright calls one-to-one, it is indirection, not abstraction -- skip it.
+**How It Works:** Page Objects were invented to solve a Selenium-era problem: raw `driver.findElement` calls scattered through tests, so selectors needed a home. webship-js already gives selectors two homes. The built-in steps resolve fields label-first (`When I fill in "Email"` finds the input by its label, then falls back to placeholder and name), and the named-selectors registry maps stable names to selectors in JSON files under `tests/selectors/` -- loaded through `worldParameters.selectors`, referenced by name in any step, changeable without touching code. That covers most of what a Page Object class used to do, with less machinery. What remains is genuinely multi-step *choreography*: a checkout page where address, shipping method, and order placement always travel together. The `CheckoutPage` class bundles that choreography behind methods, and the step definition stays one readable paragraph. The honest test for whether you need one: if the class would only rename Playwright calls one-to-one, it is indirection, not abstraction -- skip it.
 
 **At scale:** Whatever you decide, decide it once and write it down. The expensive outcome across twenty projects is not "Page Objects" or "no Page Objects" -- it is ten projects that wrap everything and ten that wrap nothing, so no engineer's instincts transfer between them. A two-paragraph convention ("built-in steps and named selectors by default; a page class only for widgets with multi-step lifecycles") in your shared testing guide settles every future PR debate before it starts.
 

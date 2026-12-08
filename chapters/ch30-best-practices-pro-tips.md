@@ -17,6 +17,7 @@ This chapter distills everything so far into actionable rules. After more than t
 ```gherkin
 # DAMP: Self-contained, clear
 Scenario: Customer completes checkout
+  # Custom login step (Recipe 162)
   Given I am a logged in user with the "customer" user
   When I go to "/cart"
   And wait for AJAX to finish
@@ -80,7 +81,7 @@ Scenario: New customer discovers and purchases a product
   Then I should see "Added to cart"
 ```
 
-**How It Works:** Every line is written in the user's vocabulary -- search, see the price, add to cart -- yet every line executes. `I fill in "Search"` finds the field by its visible label first, exactly the way the user does; `I should see "$49.99"` polls the page's visible text the way a human eyeballs it. There is no translation layer between the acceptance criteria and the test, so there is nothing to drift. A green run of this scenario is evidence a product owner can read without an engineer interpreting -- which is what turns sign-off from a trust exercise into a reading exercise. Write acceptance criteria in this shape from day one, and QA stops rewriting them from scratch.
+**How It Works:** Every line is written in the user's vocabulary -- search, see the price, add to cart -- yet every line executes. `I fill in "Search"` finds the field by its visible label first, exactly the way the user does; `I should see "$49.99"` polls the page's text the way a human eyeballs it. There is no translation layer between the acceptance criteria and the test, so there is nothing to drift. A green run of this scenario is evidence a product owner can read without an engineer interpreting -- which is what turns sign-off from a trust exercise into a reading exercise. Write acceptance criteria in this shape from day one, and QA stops rewriting them from scratch.
 
 ---
 
@@ -97,6 +98,7 @@ Scenario: New customer discovers and purchases a product
 Given the system is fully set up with admin user and products and orders
 
 # GOOD: Specific, composable steps
+# Custom login step (Recipe 162)
 Given I am a logged in user with the "admin" user
 And I go to "/admin/products"
 And wait for AJAX to finish
@@ -123,6 +125,7 @@ Scenario: Edit the product
 
 # GOOD: Each scenario creates its own data
 Scenario: Edit a product
+  # Custom steps: login (Recipe 162) and project data setup
   Given I am a logged in user with the "admin" user
   And there is a product named "Test Widget"
   When I click "Edit" in the "Test Widget" row
@@ -149,7 +152,7 @@ Then I should see "Dashboard"
 And I should see "Welcome, Jane"
 ```
 
-**How It Works:** Behavior assertions survive refactors because they pin down the contract, not the mechanism. `I should see "Dashboard"` polls the page's visible text for up to five seconds -- the same check a human makes, indifferent to whether the session lives in a JWT, a cookie, or carrier pigeons. The flip side: when a requirement genuinely lives below the UI -- a compliance rule that a session cookie must exist, say -- assert it at that level deliberately. webship-js ships twelve cookie matchers (`Then a cookie with the name "session" should exist`) for exactly those cases. The rule is not "never look under the hood." It is "assert at the level where the requirement lives."
+**How It Works:** Behavior assertions survive refactors because they pin down the contract, not the mechanism. `I should see "Dashboard"` polls the page's text for up to five seconds -- the same check a human makes, indifferent to whether the session lives in a JWT, a cookie, or carrier pigeons. The flip side: when a requirement genuinely lives below the UI -- a compliance rule that a session cookie must exist, say -- assert it at that level deliberately. webship-js ships twelve cookie matchers (`Then a cookie with the name "session" should exist`) for exactly those cases. The rule is not "never look under the hood." It is "assert at the level where the requirement lives."
 
 **At scale:** Implementation-coupled suites punish platform upgrades portfolio-wide: upgrade the framework under twenty sites and watch tests fail on markup no user ever sees. Behavior-level suites are how a small team re-validates dozens of sites after every core update -- the suites assert what visitors and editors experience, so they keep passing while the internals churn. That is the difference between an upgrade week and an upgrade quarter.
 

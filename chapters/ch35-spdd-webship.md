@@ -229,7 +229,7 @@ Scenario: Reset email passes SPF / DKIM / DMARC
   When I fill in "Email" with "user@example.com"
   And I press "Send reset link"
   And I wait for AJAX to finish
-  Then the API response status code should be 200
+  Then the response status code should be 200
   And the most recent email to "user@example.com" should pass SPF
   And the most recent email to "user@example.com" should pass DKIM
   And the most recent email to "user@example.com" should pass DMARC
@@ -430,8 +430,8 @@ jobs:
 
       - name: Run SPDD generator (dry-run)
         run: |
-          npx claude-code --headless \
-            --prompt "Read every tests/features/*.feature file. Confirm the implementation in src/ matches every scenario. List any divergences."
+          npx @anthropic-ai/claude-code -p \
+            "Read every tests/features/*.feature file. Confirm the implementation in src/ matches every scenario. List any divergences."
 
       - name: Run webship-js suite
         run: npx cucumber-js --tags "@critical"

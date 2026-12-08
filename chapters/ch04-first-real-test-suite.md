@@ -95,7 +95,7 @@ This scenario tests the complete happy path:
 
 The defensive check in the middle (`Then I should see "Sign In"`) catches a common problem: the test navigates to `/login` but the page did not load correctly. Without this check, the test would try to fill in fields that do not exist and give a confusing error. With it, a broken login PAGE fails at step three with "Sign In not found", while broken login LOGIC fails at the dashboard assertion -- two different bugs, immediately distinguishable in the report.
 
-A few things happen between the lines. The fill steps resolve "Email" and "Password" label-first -- the visible label, then id, name, and placeholder -- so the scenario survives markup changes that keep the labels. After `I press "Sign In"`, webship-js's auto-settle hook is already waiting out the form submission; the explicit `wait for AJAX to finish` adds a larger budget and, just as importantly, documents in plain text that a server round-trip happens here. And the closing trio matters as a set: "Dashboard" proves navigation, "Welcome" proves the page rendered user content, and `I should not see "Sign In"` proves the app did not silently bounce back to the form -- the failure mode where login "works" but the session never sticks.
+A few things happen between the lines. The fill steps resolve "Email" and "Password" label-first -- the visible label, then placeholder and name -- so the scenario survives markup changes that keep the labels. After `I press "Sign In"`, webship-js's auto-settle hook is already waiting out the form submission; the explicit `wait for AJAX to finish` adds a larger budget and, just as importantly, documents in plain text that a server round-trip happens here. And the closing trio matters as a set: "Dashboard" proves navigation, "Welcome" proves the page rendered user content, and `I should not see "Sign In"` proves the app did not silently bounce back to the form -- the failure mode where login "works" but the session never sticks.
 
 **At scale:** This scenario is deliberately shaped so it can be identical on every project you run -- only the labels and landing-page text vary. Make `login.feature` the first file in your starter template, tag it `@smoke`, and wire `--tags @smoke` into every deploy pipeline. When login coverage is a template inherited on day one rather than a task on a backlog, the weekend-outage story above stops being possible anywhere in the portfolio.
 
@@ -416,8 +416,8 @@ Output (if the feature does not exist yet):
 4 steps (2 passed, 1 failed, 1 skipped)
 
 Failing step:
-  When I go to "/profile"
-  Error: Navigation to http://localhost:8080/profile failed: 404
+  Then I should see "My Profile"
+  Error: Expected to find "My Profile" on the page
 ```
 
 This is RED. The `/profile` page does not exist yet. That is expected and correct.
@@ -505,7 +505,7 @@ Skipped (`-`) is the one that protects you. The moment a step fails, Cucumber ab
 npx cucumber-js --format progress-bar
 
 # Detailed output (shows each step)
-npx cucumber-js --format progress
+npx cucumber-js --format @cucumber/pretty-formatter
 
 # Summary only (just pass/fail counts)
 npx cucumber-js --format summary
@@ -527,7 +527,7 @@ npx cucumber-js \
 
 Reporters are independent consumers of the same run -- you are not re-running tests to get a second format, you are attaching another listener to the one execution. That is why you can stack `--format` flags: the progress bar prints to your terminal for a human watching, while `json:reports/results.json` writes the machine-readable record to disk in the same pass. The JSON file is the important one for teams. It is the canonical artifact webship-js's own report generator (`bin/generate-reports.js`) reads to build the HTML and PDF, and it carries every step, status, timing, and attached screenshot, so it is the single source everything downstream is derived from.
 
-The default `progress-bar` is deliberately terse because CI logs are read by machines and skimmed by humans -- one character per step keeps a thousand-step run to a few screens. The verbose `progress` format is for the moment you are debugging a specific scenario locally and want to see each step's text scroll by.
+The default `progress-bar` is deliberately terse because CI logs are read by machines and skimmed by humans -- one character per step keeps a thousand-step run to a few screens. The verbose `@cucumber/pretty-formatter` format (the default in the `cucumber.js` webship-js ships) is for the moment you are debugging a specific scenario locally and want to see each step's text scroll by.
 
 **At scale:** Standardize on writing the JSON report at a fixed path in every project, even the ones nobody has wired a dashboard to yet. The terminal format is a personal preference that can vary by developer; the JSON artifact is a contract. Once every suite across the portfolio emits `reports/results.json` in the same place, one CI template can collect them, one script can roll them into a cross-project quality dashboard, and a new project joins the dashboard for free the day it lands -- no per-project reporting code to write.
 
@@ -548,8 +548,7 @@ module.exports = {
     format: [
       'progress-bar',
       'html:reports/cucumber-report.html'
-    ],
-    publishQuiet: true
+    ]
   }
 };
 ```
@@ -698,7 +697,7 @@ Feature: Create Blog Post
   @smoke
   Scenario: Create a simple blog post
     When I fill in "Title" with "Getting Started with BDD"
-    And I fill the rich text editor field "Body" with "<p>BDD is a powerful approach to software development.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>BDD is a powerful approach to software development.</p>"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published successfully"
@@ -706,25 +705,25 @@ Feature: Create Blog Post
   @regression
   Scenario: Create post with all fields
     When I fill in "Title" with "Complete Guide to webship-js"
-    And I fill the rich text editor field "Body" with "<p>Learn automated testing with webship-js.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Learn automated testing with webship-js.</p>"
     And I fill in "Excerpt" with "A comprehensive guide"
     And I select "Technology" from "Category"
     And I fill in "Tags" with "bdd, testing, automation"
-    And I attach the file "test-image.png" to "Featured Image"
+    And I attach the file "test-image.png" to "input[name=featured_image]"
     And I press "Publish"
     And wait for AJAX to finish
     Then I should see "Post published successfully"
 
   @regression
   Scenario: Cannot create post without title
-    And I fill the rich text editor field "Body" with "<p>Some content</p>"
+    When I fill in the WYSIWYG field "Body" with the "<p>Some content</p>"
     And I press "Publish"
     Then I should see "Title is required"
 
   @regression
   Scenario: Create post as draft
     When I fill in "Title" with "Draft Post"
-    And I fill the rich text editor field "Body" with "<p>Work in progress.</p>"
+    And I fill in the WYSIWYG field "Body" with the "<p>Work in progress.</p>"
     And I press "Save as Draft"
     And wait for AJAX to finish
     Then I should see "Draft saved"

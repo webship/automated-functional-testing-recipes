@@ -4,7 +4,7 @@
 
 Your web application is an iceberg. The browser-facing UI is the tip -- what users see and click. Below the surface sits the API layer: REST endpoints, JSON payloads, authentication headers, status codes, and data contracts. When the UI breaks, users notice. When the API breaks, everything breaks.
 
-webship-js includes a complete API testing toolkit built on axios. You can test REST APIs without writing a single line of JavaScript -- every HTTP method, header, authentication scheme, and response assertion is available as a Gherkin step. This means your API tests sit in the same test suite as your UI tests, run with the same command, and speak the same BDD language.
+webship-js includes a complete API testing toolkit built on Playwright's request API. You can test REST APIs without writing a single line of JavaScript -- every HTTP method, header, authentication scheme, and response assertion is available as a Gherkin step. This means your API tests sit in the same test suite as your UI tests, run with the same command, and speak the same BDD language.
 
 This chapter covers every API testing pattern you need.
 
@@ -19,7 +19,7 @@ This chapter covers every API testing pattern you need.
 │ API Request/Response Lifecycle                                   │
 │                                                                  │
 │  ┌──────────────────┐    HTTP Request    ┌──────────────────┐   │
-│  │ Test (axios)     │   ──────────────►  │ Server           │   │
+│  │ Test (request)   │   ──────────────►  │ Server           │   │
 │  │                  │                    │                  │   │
 │  │ Method: POST     │                    │ Route: /api/users│   │
 │  │ URL: /api/users  │                    │ Controller       │   │
@@ -37,8 +37,8 @@ This chapter covers every API testing pattern you need.
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-webship-js API tests use axios (not the browser) to make HTTP requests directly. This means:
-- No browser is needed (faster execution)
+webship-js API tests use Playwright's request API (not a browser page) to make HTTP requests directly. This means:
+- No page is rendered (faster execution)
 - You test the API contract directly (not through the UI)
 - You can test endpoints that have no UI at all
 - Request/response data is precise and inspectable
@@ -48,7 +48,7 @@ UI Test vs API Test:
 ┌──────────────────────────────────┬──────────────────────────────┐
 │ UI Test                          │ API Test                     │
 │                                  │                              │
-│ Browser → UI → API → Database   │ axios → API → Database       │
+│ Browser → UI → API → Database   │ request → API → Database     │
 │                                  │                              │
 │ Slow (renders page)              │ Fast (no rendering)          │
 │ Tests UI + API together          │ Tests API in isolation       │
@@ -95,7 +95,7 @@ The base URL step accepts three syntax variants:
 - `Given I set the API base URL to "URL"`
 - `Given the base URL is "URL"`
 
-If the URL starts with `http://` or `https://`, it is used as-is. Otherwise, it is appended to the `LAUNCH_URL` environment variable.
+If the URL starts with `http://` or `https://`, it is used as-is. Otherwise, it is appended to the launch URL of the run (`worldParameters.launchUrl`, which the `LAUNCH_URL` environment variable sets).
 
 ```
 URL Resolution:
@@ -152,19 +152,18 @@ Feature: GET API Requests
 
 **How It Works:**
 
-`When I send a GET request to "/posts/1"` makes an HTTP GET request using axios:
+`When I send a GET request to "/posts/1"` makes an HTTP GET request using Playwright's request API:
 
 ```javascript
 // What webship-js does internally
-apiResponse = await axios({
+const response = await request.fetch(baseURL + '/posts/1', {
   method: 'GET',
-  url: baseURL + '/posts/1',
   headers: apiHeaders,
-  validateStatus: () => true  // Don't throw on any status
+  failOnStatusCode: false  // Don't throw on any status
 });
 ```
 
-The `validateStatus: () => true` is crucial -- it means axios will NOT throw an error for 4xx or 5xx status codes. This lets you assert the status code in your Then step instead of catching exceptions. The practical consequence: a 404 is not a test failure unless you say it is. That is what makes the fourth scenario possible -- `Then the API response code should be 404` treats the error response as the expected, assertable outcome, which is exactly how you pin down "missing resources return 404, not 200-with-empty-body" as a contract guarantee.
+The `failOnStatusCode: false` is crucial -- it means the request will NOT throw an error for 4xx or 5xx status codes. This lets you assert the status code in your Then step instead of catching exceptions. The practical consequence: a 404 is not a test failure unless you say it is. That is what makes the fourth scenario possible -- `Then the API response code should be 404` treats the error response as the expected, assertable outcome, which is exactly how you pin down "missing resources return 404, not 200-with-empty-body" as a contract guarantee.
 
 The response object is held for the rest of the scenario, so you can stack as many assertions as you like against one request -- status, body text, JSON properties -- without re-fetching. One request, many checks, is both faster and kinder to rate-limited APIs.
 
@@ -252,7 +251,7 @@ When to use each:
 └────────────────────────┴───────────────────────────────────┘
 ```
 
-A nuance worth knowing: the data-table forms build a flat object -- every value arrives as a string, and there is no nesting. If the endpoint cares about types (`userId` as a number, `active` as a boolean) or expects nested structures, use the doc string, where you write real JSON and what you see is exactly what is sent. The doc string is also the form a product owner can read in a pull request and recognize as "the payload from the API docs", which is worth something during sign-off.
+A nuance worth knowing: the data-table forms build a flat object with no nesting -- `with values:` sends every value as a string, and `I set the request body with:` turns only "true", "false" and numbers into JSON booleans and numbers. If the endpoint cares about types (`userId` as a number, `active` as a boolean) or expects nested structures, use the doc string, where you write real JSON and what you see is exactly what is sent. The doc string is also the form a product owner can read in a pull request and recognize as "the payload from the API docs", which is worth something during sign-off.
 
 **At scale:** Pick the doc string as the default house style and write it down. The four variants exist because different payloads have different shapes, but a portfolio where every suite freely mixes all four is a portfolio where nobody can grep for "all tests that create a user". One style, documented in your team's testing guideline, makes cross-project review and copy-between-suites cheap.
 
@@ -522,7 +521,7 @@ Internally:
 This header is sent with every subsequent request in the scenario.
 ```
 
-Underneath, this is just a header: the step base64-encodes `username:password` and stores the result in the same `apiHeaders` object as Recipe 122, so it follows every request in the scenario and resets before the next one. Two things trip people up. First, base64 is encoding, not encryption -- anyone who can read the request can recover the credentials, which is why Basic Auth belongs behind HTTPS only. Second, this header authenticates the axios client and nothing else: your browser steps know nothing about it, because the browser and the API client carry separate identities -- the same split Chapter 10 called out.
+Underneath, this is just a header: the step base64-encodes `username:password` and stores the result in the same `apiHeaders` object as Recipe 122, so it follows every request in the scenario and resets before the next one. Two things trip people up. First, base64 is encoding, not encryption -- anyone who can read the request can recover the credentials, which is why Basic Auth belongs behind HTTPS only. Second, this header authenticates the API client and nothing else: your browser steps know nothing about it, because the browser and the API client carry separate identities -- the same split Chapter 10 called out.
 
 ---
 
@@ -554,8 +553,7 @@ Feature: Bearer Token Authentication
     And the JSON response should have property "token"
 
     # Step 2: Use the token for authenticated requests
-    # Note: You would extract the token and set it as a header
-    # This requires a custom step definition (see below)
+    # Save the token as a placeholder and set it as a header (see below)
 
   Scenario: Expired token returns 401
     Given I set header "Authorization" with value "Bearer expired.token.here"
@@ -571,24 +569,11 @@ Feature: Bearer Token Authentication
 
 **How It Works:**
 
-A Bearer token is just an Authorization header with a different prefix, so `Given I set header "Authorization" with value "Bearer ..."` is all the built-in machinery you need -- the header lands in the scenario's `apiHeaders` and rides every request that follows. The interesting question is where the token comes from. The login-then-use scenario shows the shape: POST credentials, receive a token, use it. Out of the box the two halves do not connect, because no built-in step copies a value from a response into a header -- that is the one gap the custom step below closes.
+A Bearer token is just an Authorization header with a different prefix, so `Given I set header "Authorization" with value "Bearer ..."` is all the built-in machinery you need -- the header lands in the scenario's `apiHeaders` and rides every request that follows. The interesting question is where the token comes from. The login-then-use scenario shows the shape: POST credentials, receive a token, use it. The built-in step `I save the JSON property "token" as placeholder "{{token}}"` connects the two halves: it copies a value from the response into a placeholder, and a header value can use that placeholder.
 
-**Custom Step for Token Extraction:**
+**Token Extraction with Built-in Steps:**
 
-To chain a login request with subsequent authenticated requests, add this custom step:
-
-```javascript
-// tests/step-definitions/custom-api-auth.js
-const { Then } = require('@cucumber/cucumber');
-
-Then('I save the response {string} as the auth token', function (propertyPath) {
-  const token = getNestedProperty(apiResponse.data, propertyPath);
-  if (!token) throw new Error(`No value found at "${propertyPath}" in response`);
-  apiHeaders['Authorization'] = 'Bearer ' + token;
-});
-```
-
-Then use it:
+To chain a login request with subsequent authenticated requests, save the token as a placeholder and use it in the header:
 
 ```gherkin
 Scenario: Login and use token
@@ -597,12 +582,13 @@ Scenario: Login and use token
     {"email": "admin@example.com", "password": "AdminPass123"}
     """
   Then the API response code should be 200
-  And I save the response "token" as the auth token
+  And I save the JSON property "token" as placeholder "{{token}}"
+  Given I set header "Authorization" with value "Bearer {{token}}"
   When I send a GET request to "/api/profile"
   Then the API response code should be 200
 ```
 
-**At scale:** Put the token-extraction step in your shared step-definition package, with credentials read from environment variables, and every project gets real token auth without pasting anything. One caution from running this across many suites: a fresh login per scenario, multiplied by hundreds of scenarios and dozens of nightly pipelines, is real load on your identity service. If it starts rate-limiting your CI, log in once per run and cache the token -- the API twin of the storage-state trick from Chapter 10.
+**At scale:** Put the login request in a shared `Background`, with credentials read from environment variables through a small custom step, and every project gets real token auth without pasting anything. One caution from running this across many suites: a fresh login per scenario, multiplied by hundreds of scenarios and dozens of nightly pipelines, is real load on your identity service. If it starts rate-limiting your CI, log in once per run and cache the token -- the API twin of the storage-state trick from Chapter 10.
 
 ---
 
@@ -678,7 +664,7 @@ Feature: Status Code Verification
 
 **How It Works:**
 
-The Scenario Outline runs once per Examples row -- one request, one status assertion, one independent pass/fail line in the report. Because the API steps configure axios with `validateStatus: () => true` (Recipe 117), the 404 row is just another passing test rather than an exception to catch. The real asset is the Examples table itself: method, endpoint, expected status -- a status-code contract in a format anyone can extend without touching a step definition. When a new endpoint ships, covering it costs one row.
+The Scenario Outline runs once per Examples row -- one request, one status assertion, one independent pass/fail line in the report. Because the API steps send their requests with `failOnStatusCode: false` (Recipe 117), the 404 row is just another passing test rather than an exception to catch. The real asset is the Examples table itself: method, endpoint, expected status -- a status-code contract in a format anyone can extend without touching a step definition. When a new endpoint ships, covering it costs one row.
 
 **HTTP Status Code Reference:**
 
@@ -949,7 +935,7 @@ Feature: API CRUD Lifecycle
 
 **How It Works:**
 
-This is one scenario, not five, and that is the point. The steps share one `apiResponse` and one base URL across the whole pickle, so the GET genuinely reads back what the POST wrote, and the assertion after the PUT proves the change persisted rather than just that the PUT returned 200. Each `When` overwrites the stored response and each `Then` asserts against that latest one, so the scenario reads top to bottom like the resource's biography. webship-js drives all of it through axios with no browser involved -- API scenarios skip Playwright entirely, which is why they run in milliseconds and never flake on a slow render.
+This is one scenario, not five, and that is the point. The steps share one `apiResponse` and one base URL across the whole pickle, so the GET genuinely reads back what the POST wrote, and the assertion after the PUT proves the change persisted rather than just that the PUT returned 200. Each `When` overwrites the stored response and each `Then` asserts against that latest one, so the scenario reads top to bottom like the resource's biography. webship-js drives all of it through Playwright's request API with no page involved -- API scenarios never render anything, which is why they run in milliseconds and never flake on a slow render.
 
 The comment markers (`# CREATE`, `# READ`) are free documentation: Cucumber ignores them, but a product owner reading the report sees the lifecycle laid out in plain language. One caveat worth teaching the team -- public sandbox APIs like jsonplaceholder fake their writes, so the "updated" value you read back is the one you sent, not one the server stored. Against a real API the same scenario actually proves persistence; against a mock it proves your test wiring.
 
@@ -1065,7 +1051,7 @@ Feature: API Pagination
 
 The interesting scenarios here are the boundaries, not the first page. "Page beyond available data" pins down a design decision every paginated API has to make -- empty array or 404 -- and freezes it so a future change cannot silently flip the contract and break clients that depend on one or the other. The `X-Total-Count` assertion uses webship-js's response-header step to check the count the UI relies on to draw "Page 1 of 5"; a wrong total there means a correct dataset behind a broken pager. Query strings ride along in the request URL exactly as written, so you are exercising the same parameter parsing a real client hits.
 
-These run as fast as any other API scenario because there is no browser -- you can cover first page, last page, past-the-end, and custom size in the time a single UI test takes to open Chromium. The honest gap: against a mock API the total count and page math are whatever the mock returns, so meaningful pagination tests need either a real environment or a stub seeded with a known number of rows (Recipe in Chapter 39 covers mocking a fixed dataset for exactly this).
+These run as fast as any other API scenario because there is no browser -- you can cover first page, last page, past-the-end, and custom size in the time a single UI test takes to open Chromium. The honest gap: against a mock API the total count and page math are whatever the mock returns, so meaningful pagination tests need either a real environment or a stub seeded with a known number of rows (Recipe 377 in Chapter 39 mocks a fixed dataset for the page's own requests).
 
 **At scale:** Pagination, sorting, and filtering are the parameter-driven features most likely to be copy-pasted between services and least likely to be re-tested after the copy. A shared set of boundary scenarios -- first, last, past-the-end, custom size -- becomes a checklist you apply to every list endpoint across the portfolio, so the off-by-one that one team fixes does not silently reappear in the next service that cloned the code. Pin the empty-vs-404 decision once as an organization-wide API convention and assert it everywhere, so every client team can rely on the same answer.
 
@@ -1123,6 +1109,7 @@ Before(async function () {
   apiResponse = null;    // Clear previous response
   apiRequestData = null; // Clear request body
   apiHeaders = {};       // Clear all headers
+  baseURL = '';          // Clear the base URL
   authorization = '';    // Clear auth
   placeHolders = {};     // Clear placeholders
 });
@@ -1130,7 +1117,7 @@ Before(async function () {
 
 This means:
 - Headers set in one scenario do NOT carry over to the next
-- Authentication must be set up in each scenario (or in a Background)
+- The base URL and authentication must be set up in each scenario (or in a Background)
 - Placeholders are scenario-scoped
 - No state leaks between tests
 
@@ -1204,7 +1191,7 @@ Feature: User API
 
 ## Chapter Summary
 
-- webship-js API testing uses axios, not the browser -- fast and precise
+- webship-js API testing uses Playwright's request API, not a browser page -- fast and precise
 - Every HTTP method is supported: GET, POST, PUT, PATCH, DELETE
 - Four ways to send request bodies: inline JSON, doc string, data table, form data
 - Basic Auth, Bearer Token, and custom headers are all supported

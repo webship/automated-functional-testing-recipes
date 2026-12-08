@@ -2,7 +2,7 @@
 
 ---
 
-webship-js 2.0 ships 411 built-in step definitions across 36 step files, demonstrated by 49 example feature files and 30 example HTML pages in the repo. This chapter walks through every major step pattern, including the attribute-based variants that many teams miss. Consider this the encyclopedia of webship-js steps -- the chapter you keep open in a second tab while you write features.
+webship-js 2.0 ships 428 built-in step definitions across 36 step files, demonstrated by 127 example feature files and 89 example HTML pages in the repo. This chapter walks through every major step pattern, including the attribute-based variants that many teams miss. Consider this the encyclopedia of webship-js steps -- the chapter you keep open in a second tab while you write features.
 
 Every phrasing in this chapter was checked against the 2.0 step sources. Where 1.x habits no longer match 2.0 behavior -- especially around waits -- the text says so explicitly.
 
@@ -45,7 +45,7 @@ When I reload the page
 // 2. Otherwise, prepend launchUrl: http://localhost:8080/about-us
 // 3. Wait for <body> to attach, then run smartSettle:
 //    domcontentloaded -> networkidle -> ajax 0, timers 0, DOM quiet 250ms
-await gotoUrl(this.page, this.launchUrl + url);
+await gotoUrl(this.page, resolveUrl(this.launchUrl, url));
 await this.page.waitForSelector('body', { state: 'attached', timeout: defaultTime });
 await waitForPageLoad(this.page, defaultTime);  // alias for smartSettle
 ```
@@ -107,10 +107,10 @@ The resolution is label-first and exact-match. That is deliberate: an exact `get
 When I fill in "user_email" for "#email-input" by attr
 
 # By specific attribute
-When I fill in "John Smith" for "uname" by its "id" attribute
+When I fill in "Jane Doe" for "uname" by its "id" attribute
 
 # By placeholder attribute
-When I fill in "Dr. Smith" for "Your full name" by its "placeholder" attribute
+When I fill in "Jane Doe" for "Your full name" by its "placeholder" attribute
 ```
 
 **How It Works:** The `by attr` form (no attribute named) runs the value through `buildSelector`, which builds a candidate list covering `#id`, `.class`, `[name]`, and the whole test-attribute family -- `data-testid`, `data-test-id`, `data-test`, and `data-cy` -- plus `aria-label`, `value`, `placeholder`, and `title`. The first match on the page wins. The explicit form (`by its "id" attribute`) is stricter: it builds `[id="value" i]`, with the `i` flag making the match case-insensitive, so `"UName"` and `"uname"` both hit. Note the argument order: the value to type comes first, the target second -- `I fill in "<value>" for "<target>"`.
@@ -132,12 +132,12 @@ When I fill in the following:
 
 # Table fill by attribute
 When I fill in the following: by attr
-  | #uname   | John Smith |
+  | #uname   | Jane Doe   |
   | pwordcss | 1234       |
 
 # Table fill by specific attribute
 When I fill in the following: by its "placeholder" attribute
-  | Your full name | John Smith |
+  | Your full name | Jane Doe   |
   | Your Password  | 1234       |
 ```
 
@@ -191,11 +191,11 @@ And I wait for AJAX to finish
 
 ```gherkin
 # Select from dropdown
-When I select "United States" from "Country"
+When I select "Monthly" from "Billing"
 When I select "Premium Plan" from "Subscription"
 
 # Additionally select (multi-select)
-When I additionally select "Canada" from "Countries"
+When I additionally select "Design" from "Interests"
 
 # Checkboxes
 When I check "I agree to the terms"
@@ -238,7 +238,7 @@ When I click "aboutUsid" by its "id" attribute
 When I click "aboutUs" by "class" attr
 
 # Click within a table row
-When I click "Edit" in the "John Smith" row
+When I click "Edit" in the "Jane Doe" row
 When I click "Delete" in the "Expired Product" row
 When I click "View" in the "john@example.com" row
 
@@ -248,7 +248,7 @@ When I click "Save" button in the modal
 When I close the modal
 ```
 
-**How It Works:** The row-scoped variant (`click "Edit" in the "John Smith" row`) first finds the `<tr>` whose text contains the identifier, then searches for the clickable text inside that row only. Pick the most unique cell value as the identifier -- an email or an ID column beats a first name. The modal-scoped variants do the same trick with the dialog: webship-js resolves the modal container (a named `modal` selector if you registered one, otherwise ARIA `role="dialog"` and native `<dialog>` elements) and clicks within it, so a "Confirm" button in the page background cannot steal the click. For role-based precision there is also the web-first family -- `When I click the "Save" button`, `When I click the "Pricing" link`, and the other `getByRole` variants -- which targets elements by their accessibility role and polls up to 5 seconds for the element to become actionable.
+**How It Works:** The row-scoped variant (`click "Edit" in the "Jane Doe" row`) first finds the `<tr>` whose text contains the identifier, then searches for the clickable text inside that row only. Pick the most unique cell value as the identifier -- an email or an ID column beats a first name. The modal-scoped variants do the same trick with the dialog: webship-js resolves the modal container (a named `modal` selector if you registered one, otherwise ARIA `role="dialog"` and native `<dialog>` elements) and clicks within it, so a "Confirm" button in the page background cannot steal the click. For role-based precision there is also the web-first family -- `When I click the "Save" button`, `When I click the "Pricing" link`, and the other `getByRole` variants -- which targets elements by their accessibility role and polls up to 5 seconds for the element to become actionable.
 
 **At scale:** Row-scoped and modal-scoped clicks are the steps to push hardest in cross-team reviews, because they are the ones that keep table-heavy admin UIs testable without per-project step code. A useful convention for the portfolio: scenario data should always create or reference a uniquely identifiable row (email, reference number), never "the first row" -- ordering is an implementation detail that varies per environment and per dataset.
 
@@ -368,7 +368,7 @@ When I scroll to top of "#content-section"
 When I scroll to bottom of "#content-container"
 ```
 
-**How It Works:** Directional scrolls without a number move one viewport-sized step; with a number they move exactly that many pixels. The element-targeted variants scroll until the element's top or bottom edge enters view -- handy when a sticky header would otherwise cover the thing you are about to click. The part that makes scrolling reliable in 2.0: whatever the scroll triggers -- an IntersectionObserver firing a fetch, a lazy image swap, an infinite-scroll page append -- shows up in `__webshipAjaxCount` and the mutation timestamp, so the auto-settle after the scroll step waits for the loaded content before your next assertion runs. You rarely need `scroll down 500` + `wait 2 seconds` pairs anymore; the settle is built in.
+**How It Works:** Directional scrolls without a number move 350 pixels; with a number they move exactly that many pixels. The element-targeted variants scroll inside a scrollable container, to its top or its bottom -- handy for chat panes, off-canvas menus, and result lists with their own scroll bar. The part that makes scrolling reliable in 2.0: whatever the scroll triggers -- an IntersectionObserver firing a fetch, a lazy image swap, an infinite-scroll page append -- shows up in `__webshipAjaxCount` and the mutation timestamp, so the auto-settle after the scroll step waits for the loaded content before your next assertion runs. You rarely need `scroll down 500` + `wait 2 seconds` pairs anymore; the settle is built in.
 
 ---
 
@@ -394,7 +394,7 @@ Then I should see text matching "Order #[0-9]+"
 Then I should see text matching "\\d{4}-\\d{2}-\\d{2}"
 
 # Text inside a specific element
-Then I should see "John Smith" in the "user-name" element
+Then I should see "Jane Doe" in the "user-name" element
 Then I should see "Active" in the "status" element
 
 # Text inside element by attribute
@@ -402,14 +402,14 @@ Then I should see "user1" in the "uname" element by its "id" attr
 Then I should see "1234" in the "pwordcss" element by attr
 
 # Text inside a table row
-Then I should see "Active" in the "John Smith" row
+Then I should see "Active" in the "Jane Doe" row
 Then I should see "$999.99" in the "Laptop Pro" row
 
 # Text matches pattern inside element
 Then I should see text matching "Total: \\$[0-9.]+" in the "cart-total" element
 ```
 
-**How It Works:** The plain form checks the rendered text of the whole page -- text a user could actually read, not markup. The element-scoped forms narrow the search to one container resolved by `buildSelector`, the row-scoped form narrows it to the matching `<tr>`, and `text matching` compiles your pattern as a JavaScript regex (escape backslashes once for Gherkin, hence `\\d`). Scoping is not just about correctness; it is about failure messages. "Expected 'Active' in the 'status' element" points a reviewer at one element. "Expected 'Active' on the page" points them at the whole DOM. For assertions that should tolerate slow rendering, the web-first family (`Then "sel" should have text "..."` / `should contain text`) polls every 100ms for up to 5 seconds before failing.
+**How It Works:** The plain form checks the text of the whole page -- letter case ignored, hidden elements included, never the markup. The element-scoped forms narrow the search to one container resolved by `buildSelector`, the row-scoped form narrows it to the matching `<tr>`, and `text matching` compiles your pattern as a JavaScript regex (escape backslashes once for Gherkin, hence `\\d`). Scoping is not just about correctness; it is about failure messages. "Expected 'Active' in the 'status' element" points a reviewer at one element. "Expected 'Active' on the page" points them at the whole DOM. For assertions that should tolerate slow rendering, the web-first family (`Then "sel" should have text "..."` / `should contain text`) polls every 100ms for up to 5 seconds before failing.
 
 **At scale:** Page-level `I should see` is fine for smoke tests; element-scoped assertions are the standard to hold in shared suites. The portfolio failure mode is real: sites share headers, footers, cookie banners, and chat widgets full of words like "Error", "Success", and "Submit". A whole-page assertion that passes for the wrong reason on project A gets copied to project B, where it fails for an even more confusing reason. Scope early.
 
@@ -528,18 +528,18 @@ Then I should see "This action cannot be undone" in the modal
 
 # Click inside modal
 When I click "Confirm" in the modal
-When I press "Save Changes" in the modal
-When I click "Cancel" in the modal content
+When I click "Save Changes" button in the modal
+When I click "Cancel" in the modal dialog
 
-# Fill fields inside modal
-When I fill in "Name" with "New Value" in the modal
+# Fill fields inside modal (the regular fill steps reach them)
+When I fill in "Name" with "New Value"
 
 # Close modal
 When I close the modal
 
 # Wait for modal
 And wait for the modal to appear
-And wait for the modal to close
+And wait for the modal to disappear
 ```
 
 ---
@@ -714,16 +714,16 @@ Feature: Dynamic Elements
     Given I am on "/dynamic-page"
     When I scroll down 200
     And I wait 1 second
-    When I click "Load Countries"
+    When I click "Load Categories"
     And I wait 2 seconds
-    When I select "United States" from "country"
-    Then I should see "You selected: United States"
+    When I select "Books" from "category"
+    Then I should see "You selected: Books"
 
   Scenario: Interact with dynamically loaded table
     Given I am on "/dynamic-page"
     When I click "Load Users Table"
     And I wait 2 seconds
-    Then I should see "John Smith" in the "john@example.com" row
+    Then I should see "Jane Doe" in the "john@example.com" row
     When I click "Edit" in the "john@example.com" row
     Then I should see "Editing user: john@example.com"
 
@@ -925,16 +925,16 @@ Override via `worldParameters.selectors.breakpoints` or `WEBSHIP_SELECTORS_BREAK
 
 ## Chapter Summary
 
-- webship-js ~2.0 ships 96+ built-in step definitions across 14 categories: navigation, forms, waits, clicks, visibility, tables, API, screenshots, selectors, spatial, breakpoints, focus, click-by-name, and more.
+- webship-js 2.0 ships 428 built-in step definitions across 36 step files: navigation, forms, waits, clicks, visibility, tables, API, screenshots, selectors, spatial, breakpoints, focus, click-by-name, and more.
 - The `buildSelector` helper tries multiple strategies to find elements.
 - Attribute-based steps (`by attr`, `by its "id" attribute`) handle cases where labels are ambiguous.
 - Table-based filling (`I fill in the following:`) reduces repetition in form tests.
-- AJAX wait is the most critical step -- use it after every form submission and navigation.
+- The AfterStep hook settles the page after every state-changing step; add the AJAX wait only where a request is slower than its 1.5-second budget.
 - `response should contain` checks text content; use `by "href" attr` for HTML attributes.
 - All API steps were rebuilt from Behat's WebAPIExtension with additional capabilities.
 - Screenshot steps support manual capture, resized capture, filename tokens, and auto-capture on failure.
 - Named selectors (css + xpath) plus spatial assertions turn tests into layout documentation.
 - Named breakpoints (xs -> xxxl) make responsive testing concise.
-- The 49 example feature files and 33 HTML pages in the webship-js repo serve as a living reference.
+- The 127 example feature files and 89 HTML pages in the webship-js repo serve as a living reference.
 
 ---

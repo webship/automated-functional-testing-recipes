@@ -43,9 +43,9 @@ Feature: Console health on landing page
     Then there should be no JavaScript errors
 ```
 
-Run this at the end of every smoke scenario. The step is a hard assertion over the per-scenario error list that the `page.on('pageerror')` listener has been filling since the page was created. If any uncaught exception fired at any point during the scenario -- not just on the final page -- the step fails and the full error text lands in the report as a numbered list, so the person reading the failure sees the actual `TypeError`, not a vague "console check failed."
+Run this at the end of every smoke scenario. The step is a hard assertion over the per-scenario error list that the `page.on('pageerror')` and `page.on('console')` listeners have been filling since the page was created -- uncaught exceptions and `console.error` both count. If any uncaught exception fired at any point during the scenario -- not just on the final page -- the step fails and the full error text lands in the report as a numbered list, so the person reading the failure sees the actual `TypeError`, not a vague "console check failed."
 
-Two internals worth knowing. First, this step is a hard check: it fails on captured errors even when the suite runs in the default `warn` mode. Second, it marks the list as asserted, so the automatic end-of-scenario check skips -- one error is never reported twice, once by your step and once by the framework.
+Two internals worth knowing. First, this step is a hard check: it fails on captured errors even when the suite runs in the default `warn` mode. Second, it marks the errors as handled, so the automatic end-of-scenario check leaves them out -- one error is never reported twice, once by your step and once by the framework.
 
 Note what you get even without this step: the default capture mode is `WEBSHIP_JS_ERROR_MODE=warn`, so captured errors already show up in the report as warnings. The explicit step turns that passive signal into a gate for the scenarios where console health is part of the contract.
 
@@ -84,7 +84,7 @@ The third project you onboard arrives with a tag manager, two ad networks, and a
 ```gherkin
   Scenario: No errors from our own code
     Given I am on "/"
-    Then JavaScript errors should not match "myapp\\.|MyApp"
+    Then JavaScript errors should not match "myapp\.|MyApp"
 ```
 
 The pattern is a JavaScript regex tested against the text of every recorded error. The step fails if any of them matches -- so here, third-party noise is invisible to the assertion while anything mentioning `myapp.` or `MyApp` trips it.
@@ -110,7 +110,7 @@ There is a test that fails roughly once a week, always with the same unhelpful t
     And print JavaScript errors
 ```
 
-`print JavaScript errors` writes the captured list to the test output, and from there into the JSON report (`tests/reports/cucumber_report.json`), where it survives as long as your CI keeps the artefact. Each entry carries the error text plus source location, so when the weekly flake finally fires again you can diff this run's console against last week's instead of guessing.
+`print JavaScript errors` writes the captured list to the test output, where it survives as long as your CI keeps the job log. Each entry carries its capture type and the error text, plus the address it came from for a console message, so when the weekly flake finally fires again you can diff this run's console against last week's instead of guessing.
 
 The step is deliberately a no-op assertion -- it never fails. That makes it safe to leave in place on suspect scenarios while you collect evidence across runs. Once you have identified the culprit error, replace the print with a real assertion (`JavaScript errors should not match "..."`) and the diagnosis becomes a regression guard.
 
@@ -126,8 +126,8 @@ The contact form works -- for now. The success banner appears, the test goes gre
 ```gherkin
   Scenario: Submit succeeds AND console is clean
     Given I am on "/contact"
-    When I fill in "name" with "Maria"
-    And I fill in "email" with "maria@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     And I press "Send"
     Then ".success-banner" should be visible within 10 seconds
     And there should be no JavaScript errors
@@ -156,19 +156,15 @@ For an engineer, that's enough. For a tester, a product manager, or a junior tea
 Webship-js ~2.0 ships a **`friendly()` and `humanize()` pipeline** that wraps every step's error in a structured, human-readable form. The same failure now reads:
 
 ```
-Step failed: When I press "Save"
-
-Could not find a button or link labelled "Save" within 30 seconds.
-
-Hints:
-  - The label may have changed. Try "Save changes" or "Submit".
-  - The element may not be visible. Did you wait for the form to load?
-  - The element may be inside an iframe. Did you switch to it first?
-
-Original error: locator.click: Timeout 30000ms exceeded.
+Failed to press button "Save".
+  locator.click: Timeout 30000ms exceeded.
+  Hints:
+    - Check the visible text matches exactly (case-sensitive).
+    - Use the "by attr" variant if the element has no readable text.
+    - Use "wait for ... to appear" if the element renders late.
 ```
 
-The tester sees the actionable summary. The original error stays at the bottom for engineers.
+The tester sees what failed and what to try next. The original error line stays in for engineers.
 
 ---
 
@@ -201,7 +197,7 @@ The message you write matters more than the mechanism. "Could not find a confirm
 ## Recipe 435: Humanizing Selector Errors
 
 ### Problem
-A custom step throws with a raw CSS selector in the message: `Could not find #cta-primary--btn`. The tester reading the report has never seen that selector -- it lives three layers down in a step-definition file they have no reason to open. So the failure that should have taken thirty seconds to triage ("oh, the CTA button moved") instead becomes a Slack thread, a screen share, and an engineer's afternoon.
+A custom step throws with a raw CSS selector in the message: `Could not find #cta-primary--btn`. The tester reading the report has never seen that selector -- it lives three layers down in a step-definition file they have no reason to open. So the failure that should have taken thirty seconds to triage ("oh, the CTA button moved") instead becomes a chat thread, a screen share, and an engineer's afternoon.
 
 ### Solution
 Two moves: name the element in human terms yourself, and let `humanize()` translate the low-level cause:
@@ -313,14 +309,14 @@ This is the same triage rule compilers taught us decades ago: fix the first erro
 ## Recipe 439: Asserting Specific Errors Are Allowed
 
 ### Problem
-Your CI runners have no outbound internet, so every run logs `Failed to load Sentry beacon` -- an error that will never happen for a real user and that you cannot fix from the test side. The lazy move is to stop checking the console entirely, and that is how a real `TypeError` shipped unnoticed the last time someone made that call. You want a precise allowlist: that one error is fine, everything else still fails.
+Your CI runners have no outbound internet, so every run logs `Failed to load error-tracking beacon` -- an error that will never happen for a real user and that you cannot fix from the test side. The lazy move is to stop checking the console entirely, and that is how a real `TypeError` shipped unnoticed the last time someone made that call. You want a precise allowlist: that one error is fine, everything else still fails.
 
 ### Solution
 
 ```gherkin
-  Scenario: Page errors except Sentry beacon
+  Scenario: Page errors except the error-tracking beacon
     Given I am on "/"
-    Then JavaScript errors should not match "^(?!Failed to load Sentry beacon).*"
+    Then JavaScript errors should not match "^(?!Failed to load error-tracking beacon).*"
 ```
 
 The pattern uses a negative lookahead anchored at `^`: any error that does **not** begin with the allowed text matches the pattern, and the step fails on a match. The anchor matters -- without `^`, the regex engine would retry the lookahead from position 1 onwards and end up matching even allowed errors.
@@ -328,12 +324,12 @@ The pattern uses a negative lookahead anchored at `^`: any error that does **not
 For multiple allowed errors, list them with alternation:
 
 ```gherkin
-Then JavaScript errors should not match "^(?!(Failed to load Sentry beacon|Cannot load Google Tag Manager)).*"
+Then JavaScript errors should not match "^(?!(Failed to load error-tracking beacon|Cannot load tag manager)).*"
 ```
 
 If an error should be allowed everywhere, not just in one scenario, promote it out of the feature file and into `WEBSHIP_JS_ERROR_IGNORE` -- the suite-wide regex filter. Matching entries are dropped before `there should be no JavaScript errors` and the automatic mode check evaluate the list, so the noise stops failing scenarios everywhere at once. (The raw list still keeps them, which is why `print JavaScript errors` continues to show them -- diagnostics stay unfiltered on purpose.) Scenario-level lookaheads are for local exceptions; the env var is for suite policy.
 
-**At scale:** treat the ignore list like a dependency: versioned, commented, reviewed. One shared `WEBSHIP_JS_ERROR_IGNORE` value in the CI farm config, with each fragment annotated by ticket ("Sentry beacon -- runners are offline, INFRA-204"), means a new project inherits years of accumulated judgment on day one instead of rediscovering each noise source the hard way.
+**At scale:** treat the ignore list like a dependency: versioned, commented, reviewed. One shared `WEBSHIP_JS_ERROR_IGNORE` value in the CI farm config, with each fragment annotated by ticket ("error-tracking beacon -- runners are offline, INFRA-204"), means a new project inherits years of accumulated judgment on day one instead of rediscovering each noise source the hard way.
 
 ---
 
@@ -522,7 +518,7 @@ Then('the first JavaScript error should match {string}', function(pattern) {
 
 The listeners push entries the instant events fire, so `this._jsErrors[0]` is chronologically first across both channels -- uncaught exceptions and console output interleave in true order. Keep the `print` step in the scenario while the page is still under investigation; swap it for the custom assertion once you know which root-cause pattern to pin.
 
-One subtlety worth knowing: the built-in assertion steps set a flag (`this._jsErrorsAsserted = true`) that tells the automatic end-of-scenario check "already handled, stand down." A custom step does not set it -- so under `WEBSHIP_JS_ERROR_MODE=fail`, a scenario that deliberately triggers an error would pass your assertion and then fail the automatic check anyway. If the recorded errors are expected, set the flag inside your step.
+One subtlety worth knowing: the built-in assertion steps tell the automatic end-of-scenario check "already handled, stand down" -- the pattern step sets `this._jsErrorsAsserted = true`, and the two `no JavaScript ...` steps mark the kind of entry they read as handled. A custom step does neither -- so under `WEBSHIP_JS_ERROR_MODE=fail`, a scenario that deliberately triggers an error would pass your assertion and then fail the automatic check anyway. If the recorded errors are expected, set the flag inside your step.
 
 ---
 
@@ -594,7 +590,7 @@ Most teams settle on a four-line health block at the end of every scenario:
   And the page should have no critical accessibility violations
 ```
 
-Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations).
+Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations). Three of the lines are built in; `there should be no broken images` is a short custom step of your own (Chapter 17) that fails when any loaded `img` on the page has a `naturalWidth` of 0.
 
 Add the block to a `Background:` if you want it on every scenario in a file. Add it to a global `After` hook if you want it everywhere. The cost is small. The value is enormous on the day a deploy breaks something subtle.
 

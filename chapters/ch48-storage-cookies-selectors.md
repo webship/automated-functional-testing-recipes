@@ -179,7 +179,7 @@ A tracking cookie stores a JSON blob: `{"opt_in":true,"id":"abc"}`. The `id` cha
 
 Substring matching on the value -- great for JSON payloads where the test only cares about a slice.
 
-The matcher finds the cookie by exact name, then runs `value.indexOf(partial) !== -1` against the raw stored value. Note the `\"` in the Gherkin -- Cucumber's `{string}` parameter supports backslash-escaped quotes, so the actual substring searched for is `opt_in":true`, exactly as it sits inside the JSON. The recipe survives new keys, reordered fields, and rotating ids, because none of those touch the five characters you pinned.
+The matcher finds the cookie by exact name, then runs `value.indexOf(partial) !== -1` against the raw stored value. Note the `\"` in the Gherkin -- Cucumber's `{string}` parameter supports backslash-escaped quotes, so the actual substring searched for is `opt_in":true`, exactly as it sits inside the JSON. The recipe survives new keys, reordered fields, and rotating ids, because none of those touch the twelve characters you pinned.
 
 **Pro Tip:** `context.cookies()` returns the value exactly as stored -- and many frameworks URL-encode cookie values, so your JSON may actually live in the jar as `%7B%22opt_in%22%3Atrue...%7D`. If the substring assertion fails against a cookie you can see in DevTools, encoding is the first suspect. Check the raw value once (a temporary custom step that prints `await this.context.cookies()` does the job), then match a fragment that survives the encoding your app uses.
 
@@ -207,7 +207,7 @@ Use the most specific form your test can stand. Looser matches hide more bugs: `
 ## Recipe 574: LocalStorage Setting and Removal
 
 ### Problem
-Your site shows a "Continue reading" link pointing at whatever the visitor last read -- the app keeps a `last_page` key in localStorage. Testing it through the UI means three navigations: open the article, leave, come back. And the first person who copies the cookie recipe from earlier in this chapter -- seed the value, *then* navigate -- gets a failure that says `Access is denied for this document` and loses an hour to it. Storage is not cookies. It needs a page first.
+Your site shows a "Continue reading" link pointing at whatever the visitor last read -- the app keeps a `last_page` key in localStorage. Testing it through the UI means three navigations: open the article, leave, come back. And the first person who copies the cookie recipe from earlier in this chapter -- seed the value, *then* navigate -- gets a failure that says the page has no site yet and loses an hour to it. Storage is not cookies. It needs a page first.
 
 ### Solution
 
@@ -262,14 +262,15 @@ Your checkout wizard keeps its progress in sessionStorage under `wizard_step`, s
 
 ```gherkin
   Scenario: Wizard resumes at step 3
-    Given the session storage "wizard_step" is set to "3"
-    When I am on "/wizard"
+    Given I am on "/wizard"
+    And the session storage "wizard_step" is set to "3"
+    When I reload the page
     Then ".wizard-step-3" should be visible within 2 seconds
 ```
 
 Session storage is per-tab -- it clears on tab close. Use it for ephemeral state that shouldn't survive a restart.
 
-The set step is a `page.evaluate()` running `sessionStorage.setItem(key, value)` -- the sessionStorage twin of Recipe 574's `localStorage.setItem`, and it lives under the same origin rules. The example reads as if it sets the key *before* navigating, but read the order again: the `Given` runs against whatever page is open, and at scenario start that is `about:blank`, which has no origin and throws on any storage access. In practice you navigate first, seed the key, then trigger the read -- the same navigate-seed-reload dance Recipe 574 spells out. The removal form is `Given the session storage "wizard_step" is removed`, and like its localStorage sibling it deletes one key and leaves the rest of the tab's storage alone. The values are strings; JSON-encode anything richer yourself.
+The set step is a `page.evaluate()` running `sessionStorage.setItem(key, value)` -- the sessionStorage twin of Recipe 574's `localStorage.setItem`, and it lives under the same origin rules. Read the order: the set step runs against whatever page is open, and at scenario start that is `about:blank`, which has no origin and throws on any storage access. So you navigate first, seed the key, then reload -- the same navigate-seed-reload dance Recipe 574 spells out. The removal form is `Given the session storage "wizard_step" is removed`, and like its localStorage sibling it deletes one key and leaves the rest of the tab's storage alone. The values are strings; JSON-encode anything richer yourself.
 
 **At scale:** sessionStorage and localStorage look interchangeable until you run them across a fleet, and then the difference bites. sessionStorage dies with the tab, so a scenario that seeds it survives a `reload` but not a `start/stop video recording` step -- that rebuilds the browser context and takes the tab (and its session storage) with it (see the video chapter). When you template wizard tests across 20 product suites, write a one-line comment in the feature noting which storage the app actually uses; the new hire who copies your scenario into a localStorage-backed wizard otherwise spends an afternoon wondering why a seeded value vanished on the next tab.
 
@@ -296,7 +297,7 @@ Before(async function() {
 
 Drop into your global hooks file. Every scenario starts truly clean.
 
-Here is the thing worth knowing before you add this: webship-js already opens a **fresh browser context for every scenario** in its own `Before` hook, and a fresh context has an empty cookie jar and empty storage everywhere. So `clearCookies()` here is belt-and-braces. The `localStorage.clear()` and `sessionStorage.clear()` calls run inside the page via `page.evaluate()`, and they are per-origin -- they wipe storage for the origin the page is currently sitting on, nothing more. At the very top of a scenario the page is still on `about:blank`, which has no origin storage and throws when you touch `localStorage`; this hook survives only because it runs after the framework's own setup has navigated somewhere with an origin. If you ever see it blow up with `Access is denied for this document`, that is the `about:blank` problem -- Recipe 591 wraps each clear in a `try/catch` precisely so a no-origin page degrades quietly instead of failing the run.
+Here is the thing worth knowing before you add this: webship-js already opens a **fresh browser context for every scenario** in its own `Before` hook, and a fresh context has an empty cookie jar and empty storage everywhere. So `clearCookies()` here is belt-and-braces. The `localStorage.clear()` and `sessionStorage.clear()` calls run inside the page via `page.evaluate()`, and they are per-origin -- they wipe storage for the origin the page is currently sitting on, nothing more. At the very top of a scenario the page is still on `about:blank` -- the framework's own `Before` hook opens the browser but does not navigate -- and `about:blank` has no origin storage and throws when you touch `localStorage`. When this hook blows up with `Access is denied for this document`, that is the `about:blank` problem -- Recipe 591 wraps each clear in a `try/catch` precisely so a no-origin page degrades quietly instead of failing the run.
 
 **At scale:** this hook is the single most copied snippet across a multi-project test estate, which is exactly why it should live in one shared hooks file you publish once, not re-typed into 20 repos that then drift. When every suite isolates state the same way, a red scenario in CI means a real regression, not a leaked cookie -- and that is the difference between a PMO dashboard people trust and one they have learned to ignore. The corollary is a review rule: a scenario that only passes because *another* scenario left state behind is a bug in the test, and this hook is what makes that bug impossible to write by accident.
 
@@ -313,13 +314,13 @@ The login button is buried behind `nav.primary a[data-role='auth-cta']:not(.disa
   Scenario: Login uses named selector
     Given I add "login-button" selector for "nav.primary a[data-role='auth-cta']:not(.disabled)" css selector
     When I am on "/"
-    And I click "login-button"
+    And I click login-button
     Then ".user-menu" should be visible within 2 seconds
 ```
 
-`add ... css selector` registers the name in the per-scenario registry. Subsequent steps can refer to `"login-button"` instead of the full CSS.
+`add ... css selector` registers the name in the per-scenario registry. Subsequent bare-name steps can refer to `login-button` instead of the full CSS.
 
-The registry is part of the world's `selectors` config -- a plain object shaped `{css: {}, xpath: {}}` that lives for the life of one scenario. This step writes `"login-button"` into the `css` map. From then on, every step that takes a selector tries the registry first: when `I click "login-button"` runs, the resolver finds the name, swaps in the full CSS, and hands that to Playwright's `getByRole`/locator machinery. A name that *isn't* in the registry falls straight through and is treated as a literal selector, which is why `.user-menu` on the next line just works without being registered. The registration is per-scenario by design -- the next scenario starts with whatever the world bootstraps (the files in `worldParameters.selectors.files`) and none of your inline additions, so one scenario can never pollute another's vocabulary.
+The registry is part of the world's `selectors` config -- a plain object shaped `{css: {}, xpath: {}}` that lives for the life of one scenario. This step writes `"login-button"` into the `css` map. From then on, the bare-name steps -- `I click login-button`, `I see visible login-button`, `I don't see login-button`, and the spatial steps such as `I see logo above main nav` -- read the registry: the resolver finds the name, swaps in the full CSS, and hands that to Playwright's locator. The quoted steps (`I click "..."`, `"..." should be visible`) do not read the registry; they take a text, a label, or a CSS selector, which is why `.user-menu` on the next line is written as plain CSS. Give a quoted step a registered name and its failure message names the bare-name step to use instead. The registration is per-scenario by design -- the next scenario starts with whatever the world bootstraps (the files in `worldParameters.selectors.files`) and none of your inline additions, so one scenario can never pollute another's vocabulary.
 
 **At scale:** inline `add ... selector` is the right tool for a selector that genuinely belongs to *one* scenario. The moment a name shows up in a second scenario, it has earned a home in a shared JSON file (Recipe 580) instead. The pattern that holds up across many projects is a layered vocabulary: a shared cross-project file for the handful of selectors every site has (`main-nav`, `search-box`), a per-project file for that product's quirks, and inline additions only for the genuinely one-off. Review can then ask one question -- "why is this selector inline instead of in the file?" -- and usually the answer reveals either a one-off (fine) or a missed chance to share (fix it).
 
@@ -341,14 +342,15 @@ The complex-form scenario needs ten named selectors, and ten separate `add ... s
       | password-field | input[name='password']                            |
       | submit-button  | button[type='submit'].btn-primary                 |
     When I am on "/user/login"
-    And I fill in "name-field" with "user"
-    And I fill in "password-field" with "pass"
-    And I click "submit-button"
+    Then I see visible name-field, password-field
+    When I fill in "username" with "user"
+    And I fill in "password" with "pass"
+    And I click submit-button
 ```
 
 One step, a data table, every selector registered. Use this when a scenario has five or more named selectors.
 
-`I define css selectors:` takes a Cucumber data table -- two columns, `name` and `selector` -- and loops every row into the same per-scenario `css` registry that Recipe 578 writes to one entry at a time. There is no behavioural difference between this and four `add` steps; it is the same map ending up with the same keys. What changes is readability, and that is the whole point: the resolver still tries the registry first for every selector-taking step, so `name-field` resolves through `input[name='username']` to label-first field resolution, and `submit-button` reaches `getByRole` through `button[type='submit'].btn-primary`. The xpath twin is `I define xpath selectors:` (Recipe 582), writing to the separate `xpath` map.
+`I define css selectors:` takes a Cucumber data table -- two columns, `name` and `selector` -- and loops every row into the same per-scenario `css` registry that Recipe 578 writes to one entry at a time. There is no behavioural difference between this and four `add` steps; it is the same map ending up with the same keys. What changes is readability, and that is the whole point: the bare-name steps resolve every name the same way, so `I see visible name-field, password-field` checks `input[name='username']` and `input[name='password']`, and `I click submit-button` clicks `button[type='submit'].btn-primary`. The fill steps take a label, a placeholder, or a name rather than a registered name, so they name the fields directly. The xpath twin is `I define xpath selectors:` (Recipe 582), writing to the separate `xpath` map.
 
 **At scale:** a bulk-define block at the top of a scenario is a sign you are about to share these selectors. Treat the table as a staging area -- the day a second scenario needs the same four names, lift the table into a JSON file (Recipe 580) and let `worldParameters.selectors.files` auto-load it. Across 20 suites the rule of thumb is simple: inline single adds for one-offs, a define-table when a single scenario needs many that are still genuinely local, and a JSON file the instant anything is reused. The table format also diffs cleanly in code review, so a selector change reads as one row changed, not a buried edit inside a long Gherkin line.
 
@@ -405,7 +407,7 @@ Your admin-area scenarios need 30 admin-only selectors, but the other 200 scenar
   Scenario: Admin uses admin selectors
     Given I add selectors from "tests/selectors/admin.json" file
     When I am on "/admin"
-    And I click "admin-toolbar-cta"
+    And I click admin-toolbar-cta
 ```
 
 The file is loaded into the scenario's registry. The next scenario starts without it -- registry is per-scenario.
@@ -430,7 +432,7 @@ You need to click the Edit link in the row whose cells contain "Article" -- and 
       | article-row | //tr[td[contains(.,'Article')]]                    |
       | edit-link   | //tr[td[contains(.,'Article')]]//a[text()='Edit']  |
     When I am on "/admin/content"
-    And I click "edit-link"
+    And I click edit-link
 ```
 
 XPath and CSS selectors live in separate registries but are searched together at resolve time. The CSS registry wins on name collision -- prefer CSS for new selectors when both would work.
@@ -476,12 +478,12 @@ A theme refactor moved the brand colour into a CSS custom property, and three we
   Scenario: Hover changes button background
     Given I am on "/"
     When I hover over "#cta-button"
-    Then "#cta-button" should contain cssproperty "background-color" with value "rgb(53, 143, 200)"
+    Then the "#cta-button" element should contain "background-color: rgb(53, 143, 200)"
 ```
 
-CSS properties are read via `getComputedStyle()`, so the value is the resolved final colour, not the raw declaration. Match against the resolved form (`rgb(...)` not `#358FC8`).
+CSS properties are read via `getComputedStyle()`, so the value is the resolved final colour, not the raw declaration. The step turns a colour in the expected value into its `rgb()` form before comparing, so `#358FC8` works as well as `rgb(53, 143, 200)`.
 
-The assertion reads the property off the element's *computed* style, which is the value the browser actually paints after cascade, custom properties, and media queries have all resolved. That is why you match `rgb(53, 143, 200)` and not `#358FC8` or `var(--brand)` -- by the time `getComputedStyle()` sees it, every layer has collapsed to a concrete `rgb()` (or `rgba()` if there is any alpha). It also means this catches the broken-variable bug from the Problem directly: a mistyped `var(--brnd)` falls back to its default and the computed colour changes, so the assertion fails with the actual vs. expected colour. The `hover over` step moves the real pointer to the element first, so a `:hover`-only colour is genuinely in effect when the property is read.
+The assertion reads the property off the element's *computed* style, which is the value the browser actually paints after cascade, custom properties, and media queries have all resolved. That is why you match a concrete colour and not `var(--brand)` -- by the time `getComputedStyle()` sees it, every layer has collapsed to a concrete `rgb()` (or `rgba()` if there is any alpha). It also means this catches the broken-variable bug from the Problem directly: a mistyped `var(--brnd)` falls back to its default and the computed colour changes, so the assertion fails with the actual vs. expected colour. The `hover over` step moves the real pointer to the element first, so a `:hover`-only colour is genuinely in effect when the property is read.
 
 **At scale:** colour and computed-style assertions are powerful and brittle in equal measure, so spend them where a value is a contract, not everywhere. Across many projects, hard-coded `rgb(...)` literals scattered through features are the assertions that go red en masse the day a design system re-tokenizes its palette -- and then the failure is the test, not the product. The pattern that survives: assert computed style only on the handful of elements where the colour is the point (brand CTA, error state, the disabled affordance from the next recipe), and assert the rest through `should have class` so a token change flows through without touching a single feature. When you do pin a colour, name the expected value once and reference it, so a palette bump is one edit across the estate, not a sweep.
 
@@ -497,14 +499,14 @@ A form's Save button is supposed to look obviously dead until the form is valid,
 ```gherkin
   Scenario: Disabled button has different background
     Given I am on "/profile"
-    Then "#save-disabled" should not contain cssproperty "background-color" with value "rgb(53, 143, 200)"
+    Then the "#save-disabled" element should not contain "background-color: rgb(53, 143, 200)"
 ```
 
 Useful for testing CSS state machines (`:hover`, `:focus`, `:disabled`) where the assertion is "this is not the default appearance".
 
 This is the negation of Recipe 584: same `getComputedStyle()` read, but it passes when the computed value is *anything except* the one you named. That framing is the whole value. You are not pinning the disabled button to a specific grey -- which would couple your test to a colour the designers will tweak -- you are asserting it is visibly different from the active state, which is the user-facing contract. The same computed-style resolution applies, so the comparison is against the painted `rgb()` after the disabled styles have cascaded in. Negated property checks shine on CSS state machines generally: a focused input should *not* have the resting border, a `:hover` row should *not* match the default background.
 
-**Pro Tip:** a negated check is looser by nature -- `should not contain cssproperty "background-color" with value "rgb(53, 143, 200)"` would pass even if the disabled button rendered hot pink. That is the right trade for asserting *difference* between states, but it means you should reach for the positive assertion of Recipe 584 for the one or two colours that are genuine brand contracts, and lean on negation everywhere the claim is really "not the default appearance".
+**Pro Tip:** a negated check is looser by nature -- `should not contain "background-color: rgb(53, 143, 200)"` would pass even if the disabled button rendered hot pink. That is the right trade for asserting *difference* between states, but it means you should reach for the positive assertion of Recipe 584 for the one or two colours that are genuine brand contracts, and lean on negation everywhere the claim is really "not the default appearance".
 
 ---
 
@@ -519,14 +521,14 @@ A CSS change to the notification container moved success toasts from the top of 
   Scenario: Toast position
     Given I am on "/"
     When I click "Save"
-    Then the element ".toast" should be at the top of the viewport within 2 seconds
+    Then the element ".toast" should be at the top of the viewport
 ```
 
 Other spatial steps include `centered in the viewport`, `displayed within a viewport`, `should appear after the text "X"`. Useful for layout tests where the assertion is "this is in the expected position" rather than "this text exists".
 
-Position steps work off the element's bounding box -- Playwright's `boundingBox()` returns the element's `x`, `y`, `width`, and `height` relative to the viewport, and the step compares those numbers against the region you named. "At the top of the viewport" means the box sits within a band of the viewport's top edge; the registry's `offset` (default 60px, `WEBSHIP_SELECTORS_OFFSET`) is the tolerance that keeps a few pixels of slack from failing the check. The `within 2 seconds` makes it a web-first assertion: it re-reads the bounding box on a poll until the toast has actually animated into place, so a slide-in transition doesn't race the check. Because it reads geometry, it catches exactly the class of bug text assertions miss -- the element is present and correct but laid out wrong.
+Position steps work off the element's bounding box -- Playwright's `boundingBox()` returns the element's `x`, `y`, `width`, and `height` relative to the viewport, and the step compares those numbers against the region you named. "At the top of the viewport" means the top of the box sits between 0 and 100 pixels from the viewport's top edge -- the band is fixed in the step, so a few pixels of slack never fail the check. The step is also auto-retrying: it re-reads the bounding box every 100ms for up to five seconds until the toast has actually animated into place, so a slide-in transition doesn't race the check. Because it reads geometry, it catches exactly the class of bug text assertions miss -- the element is present and correct but laid out wrong.
 
-**At scale:** spatial assertions are sharpest when paired with the viewport sizing from Recipe 590, because "where does this render" has a different answer at every breakpoint. The pattern that pays off across many projects: a small set of layout smoke checks -- toast at top, primary CTA above the fold, sticky header pinned -- run as a `Scenario Outline` over your breakpoints, so a CSS change that only breaks the layout at `md` gets caught by the same handful of steps everywhere. Tune the `WEBSHIP_SELECTORS_OFFSET` tolerance once at the suite level rather than sprinkling pixel fudge factors through features; a single env-var value keeps every project's idea of "at the top" consistent and tweakable from CI without a code change.
+**At scale:** spatial assertions are sharpest when paired with the viewport sizing from Recipe 590, because "where does this render" has a different answer at every breakpoint. The pattern that pays off across many projects: a small set of layout smoke checks -- toast at top, primary CTA above the fold, sticky header pinned -- run as a `Scenario Outline` over your breakpoints, so a CSS change that only breaks the layout at `md` gets caught by the same handful of steps everywhere. Lean on the step's fixed band rather than sprinkling pixel fudge factors through features; one built-in definition keeps every project's idea of "at the top" consistent.
 
 ---
 
@@ -542,15 +544,15 @@ A template change reversed the breadcrumb trail -- the current page rendered fir
     Given I am on "/articles/42"
     # NOTE: the line below is intentionally wrong -- it claims Home comes
     # after Articles. Read the direction of "appear after" carefully:
-    #   Then the text "Home" should appear after the text "Articles"
+    #   Then the text "Home" should appear after the text "Articles" in the "nav.breadcrumb" element
     # The correct assertions, top of trail first, are:
-    Then the text "Articles" should appear after the text "Home"
-    And the text "My Article" should appear after the text "Articles"
+    Then the text "Articles" should appear after the text "Home" in the "nav.breadcrumb" element
+    And the text "My Article" should appear after the text "Articles" in the "nav.breadcrumb" element
 ```
 
-Ordering steps work on text node order in the DOM. They catch breadcrumb regressions, list-sort bugs, and table-row ordering issues.
+Ordering steps work on the order of the text in the DOM. They catch breadcrumb regressions, list-sort bugs, and table-row ordering issues.
 
-The direction trips people up, so read it literally: `"Articles" should appear after the text "Home"` passes when "Articles" comes *later* in document order than "Home" -- so the top of the breadcrumb is the text you name *second*. Under the hood the step finds both text nodes and compares their position in the DOM using the document's natural traversal order (the same order `compareDocumentPosition` reports), so it reflects source order, not visual order. That distinction matters: CSS flexbox `order` or `row-reverse` can paint elements in a different sequence than they sit in the DOM, and this assertion follows the DOM. For a breadcrumb that is exactly right -- you want to know the markup is in the correct order so it reads correctly to a screen reader, regardless of styling.
+The direction trips people up, so read it literally: `"Articles" should appear after the text "Home"` passes when "Articles" comes *later* in document order than "Home" -- so the top of the breadcrumb is the text you name *second*. Under the hood the step reads the visible text (`innerText`) of the element you name and compares the first place each text appears, so it reflects source order, not visual order. Without the `in the "..." element` part it reads the whole page, where a main menu that also says "Home" can decide the result -- which is why the example scopes it to the breadcrumb. That distinction matters: CSS flexbox `order` or `row-reverse` can paint elements in a different sequence than they sit in the DOM, and this assertion follows the DOM. For a breadcrumb that is exactly right -- you want to know the markup is in the correct order so it reads correctly to a screen reader, regardless of styling.
 
 **At scale:** ordering assertions are the cheapest guard against a whole family of regressions that text checks miss -- breadcrumbs reversed, a sorted list that quietly stopped sorting, table rows in the wrong sequence after a query change. Across many projects the high-value targets are the same: breadcrumbs, sorted result lists, step indicators, navigation menus. The catch to flag in review is the DOM-versus-visual gap -- if a project uses flexbox reordering for responsive layouts, an ordering assertion can pass while the rendered order is wrong, so reserve these for content where DOM order *is* the contract (accessibility, semantic sequence) and lean on spatial checks (Recipe 586) when the visual position is what matters.
 
@@ -572,9 +574,9 @@ The sticky header that holds the search box and cart icon stopped sticking after
 
 The top-offset variant asserts the element's vertical position relative to the viewport top. Use 0 for sticky headers, negative values for off-screen modals.
 
-This builds on the bounding-box read from Recipe 586 but pins one number: the box's `y` relative to the viewport top, after the scroll. `I scroll to bottom` moves the page as far down as it goes, then the assertion re-reads the header's position -- and a genuinely sticky header reports `y` near 0 because it stays glued to the top edge while the document slides under it. A header that lost its stickiness scrolls off and reports a large negative `y` (or vanishes from the box entirely), so the check fails. The registry's `offset` (default 60px, `WEBSHIP_SELECTORS_OFFSET`) is the tolerance band, so "a top offset of 0 pixels" forgives the handful of pixels a real browser rounds to. Negative offsets let you assert the opposite -- an off-screen drawer parked just above the fold. Sticky regressions are a classic shared-component failure that a short-page smoke test never catches, so this one short scenario, run over your breakpoints (Recipe 590), pays for itself many times over -- it catches a bug that otherwise surfaces as scattered "I can't find the cart" tickets.
+This builds on the bounding-box read from Recipe 586 but pins one number: the box's `y` relative to the viewport top, after the scroll. `I scroll to bottom` moves the page as far down as it goes, then the assertion re-reads the header's position -- and a genuinely sticky header reports `y` near 0 because it stays glued to the top edge while the document slides under it. A header that lost its stickiness scrolls off and reports a large negative `y` (or vanishes from the box entirely), so the check fails. The offset in the step is the smallest `y` it accepts: the element passes when its top is at or below that many pixels and its whole box fits inside the viewport, so "a top offset of 0 pixels" means "nothing cut off at the top". Negative offsets let you assert the opposite -- an off-screen drawer parked just above the fold. Sticky regressions are a classic shared-component failure that a short-page smoke test never catches, so this one short scenario, run over your breakpoints (Recipe 590), pays for itself many times over -- it catches a bug that otherwise surfaces as scattered "I can't find the cart" tickets.
 
-**Pro Tip:** keep the tolerance in the shared `WEBSHIP_SELECTORS_OFFSET` env var rather than fudging pixel values per feature. A single value means every project agrees on what "pinned to the top" means, and you can widen it once from CI if a particular browser image rounds positions differently, without editing a single feature file.
+**Pro Tip:** the offset in the step text is the whole contract -- there is no tolerance setting behind it. Keep the same offset in every feature that checks the same header rather than fudging pixel values per feature, so every project agrees on what "pinned to the top" means.
 
 ---
 
@@ -591,13 +593,15 @@ Configure breakpoints in `worldParameters`:
 module.exports = {
   default: {
     worldParameters: {
-      breakpoints: {
-        xs: 480,
-        sm: 640,
-        md: 768,
-        lg: 1024,
-        xl: 1280,
-        xxl: 1600,
+      selectors: {
+        breakpoints: {
+          xs:  { width: 480,  height: 800 },
+          sm:  { width: 640,  height: 900 },
+          md:  { width: 768,  height: 1024 },
+          lg:  { width: 1024, height: 768 },
+          xl:  { width: 1280, height: 900, default: true },
+          xxl: { width: 1600, height: 900 },
+        },
       },
     },
   },
@@ -613,7 +617,7 @@ Then use them in features:
     Then ".desktop-nav" should be hidden
 ```
 
-Or directly via pixel size:
+Or directly by breakpoint name:
 
 ```gherkin
   When I set the viewport to the "md" breakpoint
@@ -621,7 +625,7 @@ Or directly via pixel size:
 
 The named breakpoints make features readable; the pixel sizes make them precise.
 
-`worldParameters.breakpoints` overrides the registry's built-in map -- the shipped defaults are `xs 375x667 / sm 576x800 / md 768x1024 / lg 992x768 / xl 1200x900 (default) / xxl 1400x900 / xxxl 1920x1080`, and your config replaces the widths so a name resolves to *your* design system's pixels. When a step says `set the viewport to the "md" breakpoint`, the resolver looks up `md` in this map and calls Playwright's `page.setViewportSize()` with the matching dimensions; from then on every layout, visibility, and spatial assertion is measured at that width. That is the whole point of naming them: `md` in a feature file reads as intent, and the one number behind it lives in config where a designer can confirm it matches the CSS. The same map can be supplied at runtime via the `WEBSHIP_SELECTORS_BREAKPOINTS` env var as JSON, which matters for the next paragraph.
+`worldParameters.selectors.breakpoints` overrides the registry's built-in map -- the shipped defaults are `xs 375x667 / sm 576x800 / md 768x1024 / lg 992x768 / xl 1200x900 (default) / xxl 1400x900 / xxxl 1920x1080`, plus `mobile`, `tablet`, and `desktop` -- and your config replaces the sizes of the names it gives so a name resolves to *your* design system's pixels. When a step says `set the viewport to the "md" breakpoint`, the resolver looks up `md` in this map and calls Playwright's `page.setViewportSize()` with the matching dimensions; from then on every layout, visibility, and spatial assertion is measured at that width. That is the whole point of naming them: `md` in a feature file reads as intent, and the one number behind it lives in config where a designer can confirm it matches the CSS. The same map can be supplied at runtime via the `WEBSHIP_SELECTORS_BREAKPOINTS` env var as JSON, which matters for the next paragraph.
 
 **At scale:** breakpoints are configuration, not test logic, so they belong in `worldParameters` (or the `WEBSHIP_SELECTORS_BREAKPOINTS` env var), never hard-coded as raw pixel sizes inside features. Set it via the env var and CI can run the *same* feature files against a tablet-first profile one night and a desktop-first profile the next, no feature edits -- exactly what you want when a fleet of products share scenario templates but not a design system. Pin the breakpoint map per project in version control so "lg" means one thing in that suite forever; the alternative -- some features at named breakpoints, some at raw pixels -- is how you end up testing a width your CSS never uses and trusting a green run that proved nothing.
 
@@ -759,17 +763,18 @@ A five-step signup wizard saves progress to localStorage so users can leave and 
 
 ```gherkin
   Scenario: Wizard restores from saved state
-    Given the local storage "wizard.step" is set to "3"
-    And the local storage "wizard.data" is set to "{\"name\":\"Sara\",\"email\":\"sara@example.com\"}"
-    When I am on "/wizard"
+    Given I am on "/wizard"
+    And the local storage "wizard.step" is set to "3"
+    And the local storage "wizard.data" is set to "{\"name\":\"Jane Doe\",\"email\":\"user@example.com\"}"
+    When I reload the page
     Then ".wizard-step-3" should be visible within 2 seconds
-    And "input[name=name]" should have value "Sara"
-    And "input[name=email]" should have value "sara@example.com"
+    And "input[name=name]" should have value "Jane Doe"
+    And "input[name=email]" should have value "user@example.com"
 ```
 
 The seeded storage state makes the wizard think the user is mid-flow. Saves you from running steps 1-3 to test step 3.
 
-This is Recipe 574's storage seeding doing real work, and the JSON line is the detail to study. localStorage only stores strings -- the step does `localStorage.setItem('wizard.data', value)` and the value must already be a string -- so the object is hand-serialized in the Gherkin, with `\"` escaping the inner quotes (Cucumber's `{string}` honours backslash-escaped quotes, so the app reads back valid JSON it can `JSON.parse`). Note the step order looks like seed-then-navigate, but the working sequence is the one Recipe 574 spells out: navigate so the origin exists, the keys land, the wizard reads them on load. The three assertions then confirm the restore actually worked end to end -- the right step is showing *and* the fields repopulated -- which is the whole point, because a wizard that jumps to step 3 with empty fields is its own bug.
+This is Recipe 574's storage seeding doing real work, and the JSON line is the detail to study. localStorage only stores strings -- the step does `localStorage.setItem('wizard.data', value)` and the value must already be a string -- so the object is hand-serialized in the Gherkin, with `\"` escaping the inner quotes (Cucumber's `{string}` honours backslash-escaped quotes, so the app reads back valid JSON it can `JSON.parse`). Note the step order is the one Recipe 574 spells out: navigate so the origin exists, seed the keys, reload so the wizard reads them on load. The three assertions then confirm the restore actually worked end to end -- the right step is showing *and* the fields repopulated -- which is the whole point, because a wizard that jumps to step 3 with empty fields is its own bug.
 
 **At scale:** seeding storage to jump to a deep state is the single biggest runtime saving you can template across a fleet of wizard-heavy products. Every multi-step flow -- checkout, onboarding, application forms -- has the same shape, and across 20 suites the difference between "fill three steps to test the fourth" and "seed and land" is minutes per scenario multiplied by every run, every night. The discipline that keeps it honest: keep at least one *full* walk-through scenario that actually clicks through every step (so the seeding can't mask a broken step transition), and use the seeded shortcut for the many variations of "what happens when you return at step N". Store the seed payloads as named fixtures rather than inline JSON repeated across scenarios, so a schema change to `wizard.data` is one fixture edit, not a sweep through every feature that hard-codes the blob.
 
@@ -781,9 +786,12 @@ This is Recipe 574's storage seeding doing real work, and the JSON line is the d
 Consent has to be remembered across `www.example.com`, `shop.example.com`, and `help.example.com`, which means the consent cookie must be set on the apex `.example.com` domain. A refactor set it on `www.` instead, so users re-saw the banner on every subdomain and the analytics team flagged a sudden spike in consent prompts. The twelve built-in matchers check name and value, not domain -- so this is the case where you write a small custom step against the cookie object itself.
 
 ### Solution
-Use the world helper:
+Use webship-js's `friendly()` helper:
 
 ```js
+const { Then } = require('@cucumber/cucumber');
+const { friendly } = require('webship-js/tests/step-definitions/webship');
+
 Then(/^the cookie "([^"]*)" should be on domain "([^"]*)"$/, async function(name, domain) {
   const cookies = await this.page.context().cookies();
   const found = cookies.find(c => c.name === name);
@@ -896,12 +904,12 @@ Premium subscribers see a different dashboard, and testing it used to mean a rea
     Given the cookie "tier" is set to "premium"
     And I add "premium-banner" selector for "section[data-tier='premium']" css selector
     When I am on "/dashboard"
-    Then "premium-banner" should be visible within 2 seconds
+    Then I see visible premium-banner
 ```
 
 Cookie sets the state, named selector keeps the assertion readable. The combination scales to dozens of tier-aware scenarios.
 
-This is the chapter's two halves working together. The cookie step (Recipe 566) plants `tier=premium` in the context before navigation, so the server renders the premium dashboard on first paint -- no login, because the tier is carried by a cookie the test controls. The named-selector step (Recipe 578) registers `premium-banner` in the scenario's registry, so the assertion reads as the intent (`"premium-banner" should be visible`) rather than the raw `section[data-tier='premium']`. The web-first `within 2 seconds` polls until the banner appears. State and vocabulary are decoupled: the cookie decides *which* UI renders, the selector names *what* you check -- and because both are per-scenario, the free-tier scenario right next to it sets `tier=free` and registers nothing premium, with zero risk of bleed.
+This is the chapter's two halves working together. The cookie step (Recipe 566) plants `tier=premium` in the context before navigation, so the server renders the premium dashboard on first paint -- no login, because the tier is carried by a cookie the test controls. The named-selector step (Recipe 578) registers `premium-banner` in the scenario's registry, so the assertion reads as the intent (`I see visible premium-banner`) rather than the raw `section[data-tier='premium']`. The bare-name step reads the registry and waits up to five seconds for the banner to appear. State and vocabulary are decoupled: the cookie decides *which* UI renders, the selector names *what* you check -- and because both are per-scenario, the free-tier scenario right next to it sets `tier=free` and registers nothing premium, with zero risk of bleed.
 
 **At scale:** tier-, role-, and flag-aware UIs multiply fast across a fleet -- free/premium/enterprise times a dozen products is a lot of variants -- and the cookie-plus-selector pattern is what keeps that combinatorial space testable. Set the tier with a cookie instead of a login, and a tier change is one line, not a fixture account per tier per environment. Pull the tier selectors into a shared JSON file (Recipe 580) so `premium-banner` means the same element everywhere, and tag by tier (`@premium`, `@enterprise`) so CI can run a single tier's scenarios on demand and reports can break quality down by tier. The anti-pattern this replaces -- a logged-in fixture account per tier, duplicated feature files that drift -- is exactly the maintenance load that sinks a multi-project suite over time.
 
@@ -926,6 +934,9 @@ Before(async function() {
   await this.page.context().clearCookies();
   await this.page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   
+  // installFixtures, addCssSelector and addXpathSelector are methods of
+  // your own World (Recipe 160), not webship-js built-ins.
+
   // 2. Fixtures (idempotent -- only inserts missing rows)
   await this.installFixtures();
   

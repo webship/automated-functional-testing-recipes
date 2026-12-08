@@ -121,7 +121,7 @@ Your "Download project" button packages a working directory into a ZIP. Six mont
       | tests/index.test  |
 ```
 
-The step reads the captured ZIP in memory -- nothing is extracted to disk -- and walks the archive's entry list, checking that every row in the table exists as an entry path. Matching is exact: case-sensitive, full path from the archive root, forward slashes (ZIP entries use `/` regardless of the OS that built them). A missing entry fails with the name of the file that wasn't there, which is precisely the message you want at triage time.
+The step reads the captured ZIP in memory -- nothing is extracted to disk -- and walks the archive's entry list, checking that every row in the table exists as an entry path. Matching is exact and case-sensitive, on the full path from the archive root or on the file name alone, with forward slashes (ZIP entries use `/` regardless of the OS that built them). A missing entry fails with the name of the file that wasn't there, which is precisely the message you want at triage time.
 
 **At scale:** treat the table as your packaging manifest. It is the written contract of what ships, and it lives in a feature file a product owner can actually read. Keep it next to the packaging code in the repo so the developer who adds a file to the export updates the expected list in the same pull request -- review catches the mismatch, not the customer.
 
@@ -201,7 +201,7 @@ WEBSHIP_VIDEO=on-failure npx cucumber-js
 
 Videos land in `WEBSHIP_VIDEO_DIR` (default `./videos`) at 1280x720, named by the pattern `{datetime}.{feature_file}.{scenario}.{status}.{ext}` -- note `{status}` in the name, which is what lets your artifact step glob only the failures. In `tag` mode, only scenarios tagged `@video` record; in any mode, `@no-video` suppresses recording for a scenario and `@video` forces it on.
 
-The second way is the in-scenario steps shown above -- and they come with a warning that belongs in bold. Playwright can only attach a recorder when a browser *context* is created, so `start video recording` and `stop video recording` rebuild the context mid-scenario. Rebuilding the context throws away everything in it: cookies, session, localStorage, the page you were on. Drop `Given I start video recording` after a login step and you will continue the scenario logged out, on a blank page, wondering why. That is exactly why this example puts it on the *first* line, before any state exists worth losing. Use the steps when you want recording scoped inside one scenario; use the env var for everything else.
+The second way is the in-scenario steps shown above -- and they come with a warning that belongs in bold. Playwright can only attach a recorder when a browser *context* is created, so `start video recording` and `stop video recording` rebuild the context mid-scenario. The cookies, the local storage and the viewport carry over to the new context, but the page you were on does not: the new page starts blank. Drop `Given I start video recording` after a login step and you will continue the scenario on a blank page, wondering why, until you open the page again. That is exactly why this example puts it on the *first* line, before any navigation. Use the steps when you want recording scoped inside one scenario; use the env var for everything else.
 
 **At scale:** set `WEBSHIP_VIDEO=on-failure` once in the shared CI configuration, not per project -- it's a pipeline concern, and it belongs next to the other env wiring (`LAUNCH_URL`, browser choice). Budget the storage: forty suites recording nightly add up even at 1280x720 webm, so let the `{status}` token do the work -- upload only `*.failed.*` as artifacts and purge the rest at the end of the job. A green run's video is a file nobody will ever watch.
 
@@ -222,7 +222,7 @@ You've finally reproduced ticket #1284 -- the checkout that misbehaves when "App
     And I save the current video as "bug-1284-empty-coupon.webm"
 ```
 
-(The coupon field is deliberately never filled -- the empty submit *is* the bug being recorded.) The save step takes the recording in progress and writes it under the exact filename you give it, instead of the default `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Because the name is stable across runs, re-running the repro overwrites the same file -- the artifact link you pasted into the ticket keeps pointing at the latest recording. Remember the context-rebuild rule from Recipe 394 still applies: `start video recording` is the first step here for a reason.
+(The coupon field is deliberately never filled -- the empty submit *is* the bug being recorded.) The save step reserves the exact filename you give it for the recording in progress -- the file is written when the scenario ends -- instead of the default `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern. Because the name is stable across runs, re-running the repro overwrites the same file -- the artifact link you pasted into the ticket keeps pointing at the latest recording. Remember the context-rebuild rule from Recipe 394 still applies: `start video recording` is the first step here for a reason.
 
 **Pro Tip:** put the ticket ID in the filename, always. Six weeks from now, nobody searches artifacts by date -- they search by ticket. `bug-1284-*.webm` is findable; `2026-06-09T03-14-22.checkout.feature` is archaeology.
 
@@ -243,7 +243,7 @@ First week with the suite, first local recording -- and then the hunt begins. Th
     Then print video path
 ```
 
-The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_DIR` (default `./videos`) plus the generated filename -- and logs the absolute path into the test output, right in the step stream where you're already looking. No directory spelunking, no reconstructing the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern in your head. It's the video sibling of `Then print current URL`: a debug step you drop in while investigating and delete before commit.
+The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_DIR` (default `./videos`) plus the generated filename -- and logs that path into the test output, right in the step stream where you're already looking. No directory spelunking, no reconstructing the `{datetime}.{feature_file}.{scenario}.{status}.{ext}` pattern in your head. It's the video sibling of `Then print current URL`: a debug step you drop in while investigating and delete before commit.
 
 **Pro Tip:** no video player on your CI-image-matched dev container? Drag the `.webm` straight into a browser tab -- every Chromium and Firefox build plays webm natively.
 
@@ -261,7 +261,7 @@ The step resolves where the current recording will be written -- `WEBSHIP_VIDEO_
 
 - Recording adds 5-10% overhead. Don't record every test by default -- set `WEBSHIP_VIDEO=on-failure` in CI and let the framework keep video only where it earns its disk space. Use `@video` to force recording on a scenario you're watching, `@no-video` to silence a noisy one.
 - The filename pattern includes `{status}`, so your artifact-upload step can glob `*.failed.*` from `WEBSHIP_VIDEO_DIR` and skip green-run videos entirely.
-- Never put `start video recording` mid-scenario after state you care about -- the context rebuild logs you out and blanks the page. First step or env var; those are the two safe positions.
+- Never put `start video recording` mid-scenario after a navigation you care about -- the context rebuild blanks the page. First step or env var; those are the two safe positions.
 - Combine with screenshots at key milestones for a hybrid evidence trail: stills for the report, video for the argument-settler.
 
 Downloads test the file the user gets. Video records the path they took. Together, they cover both the artifact and the journey.

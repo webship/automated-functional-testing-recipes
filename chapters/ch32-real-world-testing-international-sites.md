@@ -208,7 +208,7 @@ Feature: Language Switching
 
 **How It Works:** the dual assertion in the French scenario is the heart of this recipe: `I should see "Bienvenue"` proves the target language rendered, and `I should not see "Welcome"` proves the source language actually left. Half-translated pages pass the first check and fail the second -- this pair is your chimera catcher. The Arabic scenario works because Gherkin strings are plain UTF-8: you write العربية directly in the feature file and Playwright matches it in the DOM like any other text, so keep feature files saved as UTF-8 and RTL needs no special handling at the assertion level. The persistence scenario matters most in practice: language switchers typically set a cookie or URL prefix, and the bug class to fear is the language silently resetting on the second click. The direct-URL scenario (`/fr`, `/fr/a-propos`) covers the visitor who lands from a search engine -- which is most visitors.
 
-**Pro Tip:** the moment your multilingual tests go beyond clicking and reading -- filling forms on translated pages -- remember that `I fill in "Label" with "value"` resolves fields label-first, then by id, name, and placeholder. "Your Name" will not find "Votre nom". Either keep one feature file per language with translated labels, or target fields `by its "data-test" attribute` so one step phrase works in all six languages.
+**Pro Tip:** the moment your multilingual tests go beyond clicking and reading -- filling forms on translated pages -- remember that `I fill in "Label" with "value"` resolves fields label-first, then by placeholder and name. "Your Name" will not find "Votre nom". Either keep one feature file per language with translated labels, or target fields `by its "data-test" attribute` so one step phrase works in all six languages.
 
 **At scale:** languages multiply everything: twenty projects times four languages is eighty homepage variants. Do not write eighty features. Keep one language-switching feature per project, one scenario per language, all tagged `@multilingual`, and let a nightly `--tags "@multilingual"` run sweep the whole matrix. When a translation regression shows up, the scenario name alone tells the delivery manager which site and which language broke -- no screenshots required.
 
@@ -245,9 +245,9 @@ Feature: Contact Form
 
   Scenario: Submit contact form with valid data
     Given I am on "/contact"
-    When I fill in "Your Name" with "Dr. Sarah Johnson"
+    When I fill in "Your Name" with "Jane Doe"
     And I fill in "Organization" with "Research Institute"
-    And I fill in "Email" with "s.johnson@research.org"
+    And I fill in "Email" with "user@example.com"
     And I fill in "Phone" with "+1 (555) 234-5678"
     And I select "Partnership Inquiry" from "Subject"
     And I fill in "Message" with "We would like to explore collaboration opportunities for the upcoming regional program."
@@ -257,11 +257,11 @@ Feature: Contact Form
 
   Scenario: Contact page is accessible
     Given I am on "/contact"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 ```
 
-**How It Works:** the first scenario asserts every label before anything is filled -- a cheap canary for the "someone edited the form in the CMS" class of regression. The fill steps resolve fields label-first (then id, name, placeholder), exactly the way a human reads a form; if the label-to-input association breaks in the markup, the step fails -- and since that same broken association is an accessibility defect, one failure flags two problems. After `I press "Submit"`, webship-js's AfterStep hook runs smartSettle for up to 1500ms, holding the "Thank you" assertion until the submission round-trip and any confirmation rendering go quiet. The closing scenario runs the axe-core audit on the form page deliberately: forms are where critical accessibility violations concentrate, because every input needs a programmatic label.
+**How It Works:** the first scenario asserts every label before anything is filled -- a cheap canary for the "someone edited the form in the CMS" class of regression. The fill steps resolve fields label-first (then placeholder, then name), exactly the way a human reads a form; if the label-to-input association breaks in the markup, the step fails -- and since that same broken association is an accessibility defect, one failure flags two problems. After `I press "Submit"`, webship-js's AfterStep hook runs smartSettle for up to 1500ms, holding the "Thank you" assertion until the submission round-trip and any confirmation rendering go quiet. The closing scenario runs the axe-core audit on the form page deliberately: forms are where critical accessibility violations concentrate, because every input needs a programmatic label.
 
 ### Handling Rate Limiting
 
@@ -341,18 +341,18 @@ Feature: Site Navigation
     And I should see "Data"
 
   Scenario: Breadcrumb navigation works
-    Given I am on "/programs/regional/east-africa"
+    Given I am on "/programs/regional/region-a"
     And wait for AJAX to finish
     Then I should see "Home"
     And I should see "Programs"
     And I should see "Regional"
-    And I should see "East Africa"
+    And I should see "Region A"
     When I click "Programs"
     And wait for AJAX to finish
     Then I should see "Our Programs"
 ```
 
-**How It Works:** the main-navigation scenario walks click, assert, back, click again -- `I move backward one page` uses browser history instead of re-typing the homepage URL, which is faster and quietly verifies the site survives back-button traffic, something CMS cache layers occasionally mishandle. The breadcrumb scenario starts from a deep URL on purpose: breadcrumbs are generated from the route, and deep links are where route-to-breadcrumb logic breaks first. Between steps, smartSettle keeps assertions from firing while menus are still animating or panels still loading. One detail that saves real debugging time on these sites: when webship-js scrolls an element into view it applies a configurable offset -- 60px by default, tunable via `WEBSHIP_SELECTORS_OFFSET` -- precisely so sticky headers do not sit on top of the element it is about to interact with.
+**How It Works:** the main-navigation scenario walks click, assert, back, click again -- `I move backward one page` uses browser history instead of re-typing the homepage URL, which is faster and quietly verifies the site survives back-button traffic, something CMS cache layers occasionally mishandle. The breadcrumb scenario starts from a deep URL on purpose: breadcrumbs are generated from the route, and deep links are where route-to-breadcrumb logic breaks first. Between steps, smartSettle keeps assertions from firing while menus are still animating or panels still loading. One detail that saves real debugging time on these sites: before a click, Playwright scrolls the element into view and checks that nothing else -- a sticky header, say -- sits on top of it, so a covered menu link fails with a clear message instead of a wrong click.
 
 **Pro Tip:** when navigation labels differ per language ("Programs", "Programmes", "البرامج"), define named selectors for the menu containers in `tests/selectors/*.json` and assert the structure with CSS, keeping text assertions inside the language-specific features. Structure is language-independent; labels are not.
 
@@ -607,9 +607,9 @@ Feature: Events
     When I press "Register"
     And wait for AJAX to finish
     Then I should see "Registration"
-    When I fill in "Full Name" with "Dr. Maria Santos"
-    And I fill in "Email" with "m.santos@university.edu"
-    And I fill in "Organization" with "University of Geneva"
+    When I fill in "Full Name" with "Jane Doe"
+    And I fill in "Email" with "user@example.com"
+    And I fill in "Organization" with "Example University"
     And I press "Submit Registration"
     And wait for AJAX to finish
     Then I should see "Registration Confirmed"
@@ -699,12 +699,12 @@ Feature: Careers
   Scenario: Filter jobs by location
     Given I am on "/careers"
     And wait for AJAX to finish
-    When I select "Geneva" from "Location"
+    When I select "Remote" from "Location"
     And wait for AJAX to finish
-    Then I should see "Geneva"
+    Then I should see "Remote"
 ```
 
-**How It Works:** the scenarios assert the stable skeleton and ignore the churn: the page frames its purpose ("Career Opportunities"), a click-through reveals the three blocks every posting needs (description, requirements, a way to apply), and the location filter narrows. Notice what is NOT asserted -- no job titles, no listing counts -- because content that changes weekly would turn this into a feature file someone has to edit weekly. The filter scenario's closing `I should see "Geneva"` is intentionally loose for the same reason; tighten it only if your filter develops a history of lying.
+**How It Works:** the scenarios assert the stable skeleton and ignore the churn: the page frames its purpose ("Career Opportunities"), a click-through reveals the three blocks every posting needs (description, requirements, a way to apply), and the location filter narrows. Notice what is NOT asserted -- no job titles, no listing counts -- because content that changes weekly would turn this into a feature file someone has to edit weekly. The filter scenario's closing `I should see "Remote"` is intentionally loose for the same reason; tighten it only if your filter develops a history of lying.
 
 ---
 
@@ -799,7 +799,7 @@ Feature: Public API
     And the JSON response should have property "total_visitors"
 ```
 
-**How It Works:** `Given the API base URL is "..."` in the Background sets the base for every request in the feature, and the requests go through axios rather than the browser -- so these scenarios run in milliseconds with no page involved. The property assertions are contract checks: `the JSON response should have property "title"` fails the moment a serializer change drops a field a consumer depends on, whether or not the website still renders. The language-filter scenario (`?lang=fr`) is the international-site special -- translated content endpoints break independently of the default language, and only an explicit per-language request catches it. The 404 scenario pins error behaviour, because an API that answers unknown routes with a 200 HTML error page (a classic CMS misconfiguration) breaks every consumer that parses JSON. The authenticated scenario proves the wall stands in one direction; pair it with an unauthenticated request to the same admin endpoint asserting a 401 or 403 to prove it stands in the other.
+**How It Works:** `Given the API base URL is "..."` in the Background sets the base for every request in the feature, and the requests go through Playwright's request API rather than the page -- so these scenarios run in milliseconds with no page involved. The property assertions are contract checks: `the JSON response should have property "title"` fails the moment a serializer change drops a field a consumer depends on, whether or not the website still renders. The language-filter scenario (`?lang=fr`) is the international-site special -- translated content endpoints break independently of the default language, and only an explicit per-language request catches it. The 404 scenario pins error behaviour, because an API that answers unknown routes with a 200 HTML error page (a classic CMS misconfiguration) breaks every consumer that parses JSON. The authenticated scenario proves the wall stands in one direction; pair it with an unauthenticated request to the same admin endpoint asserting a 401 or 403 to prove it stands in the other.
 
 **At scale:** API features are the cheapest tests in your portfolio -- no browser, no screenshots, milliseconds per scenario -- so they are the tier you can run on every push across twenty projects without anyone asking about CI minutes. Keep the Background's base URL as the single per-environment line the pipeline owns, and tag the suite `@api` so it can run standalone (`npx cucumber-js --tags "@api"`) as a fast first gate before any browser container spins up.
 
@@ -816,38 +816,38 @@ Feature: Public API
 Feature: Accessibility Compliance
   Scenario: Homepage is accessible
     Given I am on the homepage
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Contact page is accessible
     Given I am on "/contact"
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Publications page is accessible
     Given I am on "/publications"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: News page is accessible
     Given I am on "/news"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then the page should have no critical accessibility violations
 
   Scenario: Keyboard navigation works on homepage
     Given I am on the homepage
-    When I press the "Tab" key
-    Then the focused element should be visible
-    When I press the "Tab" key
-    Then the focused element should be visible
-    When I press the "Enter" key
+    When I press the key "Tab"
+    Then ":focus" should be visible
+    When I press the key "Tab"
+    Then ":focus" should be visible
+    When I press the key "Enter"
     And wait for AJAX to finish
     Then I should not see "error"
 ```
 
-**How It Works:** `the page should have no critical accessibility violations` injects axe-core into the live page and runs its rule engine against the rendered DOM -- real markup, real contrast, real ARIA relationships, not a static lint of templates. Critical violations (missing form labels, broken ARIA references, keyboard traps) are the ones that make a page unusable with assistive technology, which is why this threshold makes a sane CI gate where a full audit would drown you in noise; when you are ready for the stricter bar, the same engine backs `the page should pass an accessibility audit at level "AA"`. The keyboard scenario covers what no rule engine can: whether tabbing actually moves focus somewhere visible. And the `wait for the page to load` lines before each audit are not decoration -- auditing a page whose components are still mounting produces phantom violations, and settling first prevents exactly that.
+**How It Works:** `the page should have no critical accessibility violations` injects axe-core into the live page and runs its rule engine against the rendered DOM -- real markup, real contrast, real ARIA relationships, not a static lint of templates. Critical violations (missing form labels, broken ARIA references, keyboard traps) are the ones that make a page unusable with assistive technology, which is why this threshold makes a sane CI gate where a full audit would drown you in noise; when you are ready for the stricter bar, the same engine backs `the page should pass an accessibility audit at level "AA"`. The keyboard scenario covers what no rule engine can: whether tabbing actually moves focus somewhere visible. And the `wait until the page is loaded` lines before each audit are not decoration -- auditing a page whose components are still mounting produces phantom violations, and settling first prevents exactly that.
 
 **Pro Tip:** when an audit fails in CI, reproduce locally and add `Then print accessibility violations` after the failing step -- you get the violation list with selectors in your console instead of reverse-engineering it from a report.
 
@@ -865,13 +865,13 @@ Feature: Accessibility Compliance
 @mobile @regression
 Feature: Mobile Experience
   Scenario: Homepage loads on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on the homepage
     And wait for AJAX to finish
     Then I should see "Welcome"
 
   Scenario: Mobile navigation menu works
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on the homepage
     And wait for AJAX to finish
     When I click "Menu"
@@ -884,7 +884,7 @@ Feature: Mobile Experience
     Then I should see "Contact"
 
   Scenario: Contact form works on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on "/contact"
     And wait for AJAX to finish
     When I fill in "Your Name" with "Mobile User"
@@ -895,13 +895,13 @@ Feature: Mobile Experience
     Then I should see "Thank you"
 
   Scenario: Tables are readable on mobile
-    Given I set the viewport to mobile
+    Given I am viewing the site on a mobile screen
     And I am on "/data"
     And wait for AJAX to finish
     Then I should see "Dashboard"
 ```
 
-**How It Works:** `I set the viewport to mobile` resizes the page to a phone-sized viewport, and everything after it runs the same steps as desktop -- that symmetry is the point. webship-js carries a named breakpoint registry for exactly this work (xs at 375x667 up through xxxl at 1920x1080, with xl at 1200x900 as the default), and you can redefine the whole set as JSON via `WEBSHIP_SELECTORS_BREAKPOINTS`. The menu scenario exercises the hamburger pattern -- navigation collapsed behind a "Menu" toggle -- and the form scenario re-runs the full fill-and-submit flow because mobile is where elements actually overlap: Playwright refuses to click an element that another element covers, so a sticky banner sitting on the Submit button fails here while passing on desktop. That refusal is not flakiness. It is the bug you wanted caught.
+**How It Works:** `I am viewing the site on a mobile screen` resizes the page to the phone-sized `mobile` breakpoint, and everything after it runs the same steps as desktop -- that symmetry is the point. webship-js carries a named breakpoint registry for exactly this work (xs at 375x667 up through xxxl at 1920x1080, with xl at 1200x900 as the default), and you can redefine the whole set as JSON via `WEBSHIP_SELECTORS_BREAKPOINTS`. The menu scenario exercises the hamburger pattern -- navigation collapsed behind a "Menu" toggle -- and the form scenario re-runs the full fill-and-submit flow because mobile is where elements actually overlap: Playwright refuses to click an element that another element covers, so a sticky banner sitting on the Submit button fails here while passing on desktop. That refusal is not flakiness. It is the bug you wanted caught.
 
 **At scale:** breakpoints are a portfolio convention, not a per-project setting. Define them once -- the same `WEBSHIP_SELECTORS_BREAKPOINTS` JSON exported by your shared CI configuration -- so "mobile" means 375x667 on every project and a designer's "which width failed?" has one answer everywhere. And do not double your whole suite for mobile: run everything at desktop, plus a curated `@mobile` subset (navigation, forms, anything sticky-positioned) per project. That covers the genuinely viewport-sensitive behaviour for roughly 15% of the runtime -- a number your DevOps team will accept without a meeting.
 
@@ -984,7 +984,7 @@ npx cucumber-js --tags "@api"
 npx cucumber-js --parallel 4 --tags "not @wip"
 ```
 
-**At scale:** standardize this exact command set across every project. When all pipelines in the portfolio call the same handful of commands with the same tags, the platform team maintains one CI template instead of twenty bespoke pipelines -- and webship-js ships starter configs for thirteen CI providers (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, and friends), so the template is mostly written for you. The `--parallel 4` flag is your nightly cost lever: workers multiply CPU but divide wall-clock time, and on a farm running forty suites a night, wall-clock is what you pay for.
+**At scale:** standardize this exact command set across every project. When all pipelines in the portfolio call the same handful of commands with the same tags, the platform team maintains one CI template instead of twenty bespoke pipelines -- and webship-js ships starter configs for fifteen CI providers (GitHub Actions, GitLab CI, Jenkins, Azure Pipelines, and friends), so the template is mostly written for you. The `--parallel 4` flag is your nightly cost lever: workers multiply CPU but divide wall-clock time, and on a farm running forty suites a night, wall-clock is what you pay for.
 
 ---
 

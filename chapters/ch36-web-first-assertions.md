@@ -48,8 +48,8 @@ Feature: Submit form
 
   Scenario: Successful submission shows banner
     Given I am on "/contact"
-    When I fill in "name" with "Maria"
-    And I fill in "email" with "maria@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     And I press "Send"
     Then ".success-banner" should be visible within 10 seconds
 ```
@@ -129,8 +129,8 @@ A "Save" button stays disabled until the form is valid. Two sprints ago someone 
   Scenario: Save unlocks after required fields
     Given I am on "/profile"
     Then "#save" should be disabled
-    When I fill in "name" with "Lina"
-    And I fill in "email" with "lina@example.com"
+    When I fill in "name" with "Jane Doe"
+    And I fill in "email" with "jane@example.com"
     Then "#save" should be enabled within 2 seconds
 ```
 
@@ -243,7 +243,7 @@ An `<img>` lazy-loads. Its `src` attribute starts as a 1x1 placeholder and becom
 ```gherkin
   Scenario: Lazy image swaps src
     Given I am on "/gallery"
-    When I scroll to "img[data-id='hero']"
+    When I scroll to the element "img[data-id='hero']"
     Then "img[data-id='hero']" should have attribute "src" with value "https://cdn.example.com/hero.jpg" within 5 seconds
 ```
 

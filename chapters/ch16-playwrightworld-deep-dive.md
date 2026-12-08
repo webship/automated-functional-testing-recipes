@@ -76,18 +76,25 @@ class PlaywrightWorld extends World {
   constructor(options) {
     super(options);
     this.launchUrl = this.parameters.launchUrl;
-    this.minWaitTime = this.parameters.minWaitTime;
+    this.minWaitTime = Object.assign({}, MIN_WAIT_TIME, this.parameters.minWaitTime || {});
     this.playwrightBrowser = null;
     this.context = null;
     this.page = null;
-    this.assetsFolder = path.join(__dirname, '../assets/');
+    this.assetsFolder = path.join(process.cwd(), 'tests', 'assets');
   }
 
-  async openBrowser() {
-    const { browser: browserName, launchOptions, contextOptions } = playwrightConfig;
+  async openBrowser(extraContextOptions) {
+    const { browser: browserName, launchOptions } = playwrightConfig;
     this.playwrightBrowser = await playwright[browserName].launch(launchOptions);
-    this.context = await this.playwrightBrowser.newContext(contextOptions);
+    await this.openContext(extraContextOptions);
+  }
+
+  async openContext(extraContextOptions) {
+    // contextOptions of playwright.config.ts + the scenario's own (viewport tags, video)
+    this.context = await this.playwrightBrowser.newContext(options);
+    await this.context.addInitScript(smartWaitProbes);
     this.page = await this.context.newPage();
+    for (const setup of NEW_PAGE_SETUPS) await setup(this, this.page);
   }
 
   async closeBrowser() {
@@ -101,9 +108,9 @@ class PlaywrightWorld extends World {
 }
 ```
 
-Where do the constructor values come from? `this.parameters` is the worldParameters block from cucumber.js. In webship-js 2.0 the stock profile sets launchUrl from the LAUNCH_URL environment variable (default http://localhost:8080), minWaitTime.page to 3000ms, and a selectors registry: named CSS and XPath selectors auto-loaded from JSON files in tests/selectors/, plus the breakpoints table and the 60px scroll offset the selector steps use. openBrowser() reads playwright.config.ts, which is itself environment-driven -- BROWSER picks chromium, firefox, or webkit; HEADLESS='false' switches to headed; SLOW_MO defaults to 0 in CI, 300 headless, 800 headed; viewport is null and ignoreHTTPSErrors is true. Nothing about the World is hardcoded, which is exactly what lets one suite run unmodified against five environments.
+Where do the constructor values come from? `this.parameters` is the worldParameters block from cucumber.js. In webship-js 2.0 the stock profile sets launchUrl from the LAUNCH_URL environment variable (default http://localhost:8080), minWaitTime.page to 3000ms, and a selectors registry: named CSS and XPath selectors, the JSON files listed in selectors.files (under tests/selectors/) loaded at scenario start, and the breakpoints table. openBrowser() reads playwright.config.ts, which is itself environment-driven -- BROWSER picks chromium, firefox, or webkit; HEADLESS='false' switches to headed; SLOW_MO defaults to 300, 800 headed; viewport is null and ignoreHTTPSErrors is true. Nothing about the World is hardcoded, which is exactly what lets one suite run unmodified against five environments.
 
-The context created in openBrowser() is also where webship-js installs its smart-wait instrumentation. An addInitScript hook injects three window globals into every page before any application code runs: window.__webshipAjaxCount (a fetch/XHR wrapper counting in-flight requests), window.__webshipPendingTimers (a setTimeout wrapper counting pending timers), and window.__webshipLastMutation (a MutationObserver timestamp). Every built-in step's auto-settle reads those globals through this.page. Remember that when you reach Recipe 160: replace the World and skip the stock browser lifecycle, and the entire smart-wait system silently disappears with it.
+The context created in openContext() is also where webship-js installs its smart-wait instrumentation. An addInitScript hook injects three window globals into every page before any application code runs: window.__webshipAjaxCount (a fetch/XHR wrapper counting in-flight requests), window.__webshipPendingTimers (a setTimeout wrapper counting pending timers), and window.__webshipLastMutation (a MutationObserver timestamp). Every built-in step's auto-settle reads those globals through this.page. Remember that when you reach Recipe 160: replace the World and skip the stock browser lifecycle, and the entire smart-wait system disappears with it.
 
 **Properties breakdown:**
 
@@ -126,10 +133,10 @@ The context created in openBrowser() is also where webship-js installs its smart
 │ this.playwright   │ openBrowser()    │ Playwright browser        │
 │ Browser           │                  │ instance (chromium/ff/wk) │
 │                   │                  │                            │
-│ this.context      │ openBrowser()    │ Browser context (like an  │
+│ this.context      │ openContext()    │ Browser context (like an  │
 │                   │                  │ incognito window)          │
 │                   │                  │                            │
-│ this.page         │ openBrowser()    │ The page/tab you interact │
+│ this.page         │ openContext()    │ The page/tab you interact │
 │                   │                  │ with in step definitions   │
 │                   │                  │                            │
 │ this.assetsFolder │ constructor      │ Path to test asset files  │
@@ -161,9 +168,10 @@ webship-js defines several helper functions that you can reuse in your custom st
 
 ```javascript
 function buildSelector(attrValue, attr) {
-  // "#id" or ".class" → return as-is
-  // "name" (no spaces) → try tag, #id, .class, [name=], [value=], [placeholder=], [title=]
-  // "two words" → try [value=], [placeholder=]
+  // "#id", ".class" or "[attr]" → return as-is
+  // "name" (no spaces) → try tag, #id, .class, [name=], [data-testid=], [data-test-id=],
+  //   [data-test=], [data-cy=], [aria-label=], [value=], [placeholder=], [title=]
+  // "two words" → try [value=], [placeholder=], [aria-label=], [title=]
   // with attr arg → [attr="value" i] (case insensitive)
 }
 ```
@@ -175,12 +183,16 @@ buildSelector Examples:
 ├────────────────────────────────────────────────────────────────┤
 │ buildSelector("#myId")    │ #myId                              │
 │ buildSelector(".myClass") │ .myClass                           │
-│ buildSelector("email")    │ email,#email,.email,[name=email],  │
+│ buildSelector("email")    │ email,#email,.email,[name="email"],│
+│                           │ [data-testid="email"], ...,        │
+│                           │ [aria-label="email"],              │
 │                           │ [value="email"],                    │
 │                           │ [placeholder="email"],              │
 │                           │ [title="email"]                    │
 │ buildSelector("my text")  │ [value="my text"],                 │
-│                           │ [placeholder="my text"]             │
+│                           │ [placeholder="my text"],           │
+│                           │ [aria-label="my text"],            │
+│                           │ [title="my text"]                  │
 │ buildSelector("x","data-id")│ [data-id="x" i]                 │
 └────────────────────────────────────────────────────────────────┘
 ```
@@ -263,36 +275,11 @@ One naming habit pays off: prefix your custom properties (`this.testProductName`
 
 ```javascript
 // tests/support/extended-world.js
-const { setWorldConstructor, World } = require('@cucumber/cucumber');
-const playwright = require('playwright');
-const playwrightConfig = require(require('path').join(process.cwd(), 'playwright.config'));
+const { setWorldConstructor } = require('@cucumber/cucumber');
+const { PlaywrightWorld } = require('webship-js/tests/step-definitions/webship');
 const path = require('path');
 
-class ExtendedWorld extends World {
-  constructor(options) {
-    super(options);
-    this.launchUrl = this.parameters.launchUrl;
-    this.minWaitTime = this.parameters.minWaitTime;
-    this.playwrightBrowser = null;
-    this.context = null;
-    this.page = null;
-    this.assetsFolder = path.join(__dirname, '../assets/');
-  }
-
-  async openBrowser() {
-    const { browser: browserName, launchOptions, contextOptions } = playwrightConfig;
-    this.playwrightBrowser = await playwright[browserName].launch(launchOptions);
-    this.context = await this.playwrightBrowser.newContext(contextOptions);
-    this.page = await this.context.newPage();
-  }
-
-  async closeBrowser() {
-    if (this.playwrightBrowser) {
-      await this.playwrightBrowser.close();
-      this.playwrightBrowser = null;
-    }
-  }
-
+class ExtendedWorld extends PlaywrightWorld {
   // Custom method: login programmatically
   async loginAs(role) {
     const users = {
@@ -345,7 +332,7 @@ When('I take a screenshot named {string}', async function (name) {
 
 **How It Works:**
 
-`setWorldConstructor(ExtendedWorld)` tells Cucumber to instantiate your class for every scenario -- and there can be only one World constructor per suite, so this *replaces* PlaywrightWorld rather than wrapping it. That is why the example re-implements openBrowser() and closeBrowser() with the same shape: webship-js's Before and After hooks call those methods by name, and all 411 built-in steps expect this.page, this.context, and this.launchUrl to exist exactly as the stock World provides them. Keep the constructor and browser lifecycle identical and layer your methods on top; change the lifecycle and you will discover that the smart-wait instrumentation, the screenshot hooks, and every built-in step assumed the contract you just broke -- and none of them fail with a message that says so.
+`setWorldConstructor(ExtendedWorld)` tells Cucumber to instantiate your class for every scenario -- and there can be only one World constructor per suite, so your class takes the place of PlaywrightWorld. That is why the example *extends* PlaywrightWorld instead of Cucumber's World: webship-js's Before hook calls openBrowser() by name, and all 428 built-in steps expect this.page, this.context, and this.launchUrl to exist exactly as the stock World provides them. Inherit the constructor and browser lifecycle and layer your methods on top; replace them and the smart-wait instrumentation, the viewport tags, video recording, and the page setups are gone -- webship-js prints a warning once when the World of the run does not extend PlaywrightWorld.
 
 The methods themselves follow a rule worth adopting: World methods for *operations* (loginAs, dismissToast), step definitions for *language*. Steps stay one line each, the operation is reusable from any step file, and a Gherkin reader never sees the plumbing.
 

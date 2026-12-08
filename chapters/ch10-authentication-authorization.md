@@ -40,7 +40,7 @@ The testing approach differs for browser-based UI tests and API tests:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ UI Testing (Playwright)            │ API Testing (axios)        │
+│ UI Testing (Playwright)            │ API Testing (request API)  │
 ├─────────────────────────────────────────────────────────────────┤
 │ Fill login form + press submit     │ Basic Auth header          │
 │ Browser stores session cookie      │ Bearer token header        │
@@ -116,7 +116,7 @@ Verify dashboard content
 (proves login worked AND redirect worked)
 ```
 
-`I fill in "Email" with "..."` resolves the field label-first -- it tries the `<label>` text, then id, name, and placeholder attributes. That is why the same scenario survives a markup refactor: as long as the field is still labeled "Email" for humans, the step finds it. After pressing "Sign In", the submit triggers a navigation or an XHR depending on how the app is built; webship-js's settle logic covers both, waiting until in-flight requests drain and the DOM stops mutating before the dashboard assertions run. There is one deliberate redundancy in the assertions: `I should not see "Sign In"` catches the nasty failure mode where the server re-renders the login form with no error message -- "Dashboard" might appear in a nav link even on the login page, but the absence check cannot be fooled that way.
+`I fill in "Email" with "..."` resolves the field label-first -- it tries the `<label>` text, then placeholder and name attributes. That is why the same scenario survives a markup refactor: as long as the field is still labeled "Email" for humans, the step finds it. After pressing "Sign In", the submit triggers a navigation or an XHR depending on how the app is built; webship-js's settle logic covers both, waiting until in-flight requests drain and the DOM stops mutating before the dashboard assertions run. There is one deliberate redundancy in the assertions: `I should not see "Sign In"` catches the nasty failure mode where the server re-renders the login form with no error message -- "Dashboard" might appear in a nav link even on the login page, but the absence check cannot be fooled that way.
 
 **Pro Tip:** Do not assert the URL after login. Assert the content. If you see "Dashboard" and "Welcome, Admin," you know:
 1. Login succeeded
@@ -992,6 +992,9 @@ The password-change scenario as written trusts the success message. The stronger
 
 ```gherkin
 Feature: API Authentication
+  Background:
+    Given the API base URL is "/"
+
   Scenario: Basic Authentication
     Given I am authenticating as "admin" with "password123" password
     When I send a GET request to "/api/users"
@@ -1027,7 +1030,7 @@ Feature: API Authentication
 
 **How It Works:**
 
-webship-js API steps use axios for HTTP requests. The authentication steps set headers on the internal axios configuration:
+webship-js API steps use Playwright's request API for HTTP requests. The authentication steps set headers on the internal API request configuration:
 
 ```
 Basic Auth Flow:
@@ -1047,7 +1050,7 @@ Basic Auth Flow:
 │ When I send a GET request         │
 │   to "/api/users"                 │
 │                                   │
-│ axios.get("/api/users", {         │
+│ request.get("/api/users", {       │
 │   headers: {                      │
 │     Authorization: "Basic ..."    │
 │   }                               │
@@ -1063,11 +1066,11 @@ Basic Auth Flow:
 └───────────────────────────────────┘
 ```
 
-Two details worth knowing. First, the headers you set with `Given I set header` accumulate on the axios configuration for the scenario -- they ride along on every request that follows, which is exactly what you want for a token but also why a stray header from an earlier step can change a later request's behavior. Each scenario starts clean. Second, these API steps run alongside your browser steps in the same suite -- same Cucumber run, same report -- but they do not share authentication with the browser. Logging in through the UI does not set an API token, and vice versa; the browser holds cookies, axios holds headers.
+Two details worth knowing. First, the headers you set with `Given I set header` accumulate on the API request configuration for the scenario -- they ride along on every request that follows, which is exactly what you want for a token but also why a stray header from an earlier step can change a later request's behavior. Each scenario starts clean. Second, these API steps run alongside your browser steps in the same suite -- same Cucumber run, same report -- but they do not share authentication with the browser. Logging in through the UI does not set an API token, and vice versa; the browser holds cookies, the API steps hold headers.
 
 The unauthenticated and expired-token scenarios are the ones to never skip. The happy paths get exercised implicitly by every other API test you write; the 401 paths only run when you write them deliberately, and they are where partners and mobile clients feel regressions first.
 
-**At scale:** Keep tokens and API keys out of feature files in real projects -- the docstring values here are illustrations. Wire credentials through CI secrets and a setup step, and tag API auth scenarios (`@api`) so your pipeline can run them as a fast pre-stage before the browser suites: a few seconds of API checks that fail in thirty seconds beat a browser suite that fails after ten minutes on the same broken auth service.
+**At scale:** Keep tokens and API keys out of feature files in real projects -- the header values here are illustrations. Wire credentials through CI secrets and a setup step, and tag API auth scenarios (`@api`) so your pipeline can run them as a fast pre-stage before the browser suites: a few seconds of API checks that fail in thirty seconds beat a browser suite that fails after ten minutes on the same broken auth service.
 
 ---
 

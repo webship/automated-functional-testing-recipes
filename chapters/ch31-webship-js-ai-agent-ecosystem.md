@@ -255,10 +255,10 @@ Feature: Contact form submission
 
   Scenario: Submit contact form with all fields
     Given I am on "/contact"
-    When I fill in "Your Name" with "Jon Smith"
-    And I fill in "Company name" with "Webship.co"
-    And I fill in "Business email" with "test@webship.co"
-    And I fill in "Phone number" with "+212 (367) 487-7851"
+    When I fill in "Your Name" with "Jane Doe"
+    And I fill in "Company name" with "ShopDemo"
+    And I fill in "Business email" with "user@example.com"
+    And I fill in "Phone number" with "555-0100"
     And I select "11-50 employees" from "Team Size"
     And I fill in "Job title" with "Administrative Assistant II"
     And I fill in "Your message" with "This is just an automated testing"
@@ -274,7 +274,7 @@ The agent knows to:
 - Handle rate limiting with custom steps when needed
 - Follow the `page--test-category.feature` naming convention
 
-**How It Works:** Every generated line maps to a real built-in step, which is why these files run on the first try. `I fill in "Your Name"` resolves the field by its visible label before falling back to id, name, and placeholder -- and the agent used the exact labels it saw while exploring the page, so the label-first match hits. `I select "11-50 employees" from "Team Size"` drives a real select element. The explicit AJAX waits are the readable half of a two-layer defense: underneath, webship-js 2.0's AfterStep hook runs smartSettle after every state-changing step, watching `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page is quiet. The generated suite never needs a sleep tuned to anyone's network speed.
+**How It Works:** Every generated line maps to a real built-in step, which is why these files run on the first try. `I fill in "Your Name"` resolves the field by its visible label before falling back to placeholder and name -- and the agent used the exact labels it saw while exploring the page, so the label-first match hits. `I select "11-50 employees" from "Team Size"` drives a real select element. The explicit AJAX waits are the readable half of a two-layer defense: underneath, webship-js 2.0's AfterStep hook runs smartSettle after every state-changing step, watching `window.__webshipAjaxCount`, pending timers, and DOM mutations until the page is quiet. The generated suite never needs a sleep tuned to anyone's network speed.
 
 **At scale:** The naming convention is doing quiet portfolio work. When every agent-built project follows `page--test-category.feature`, the output of `ls tests/features` reads as a coverage map of the site -- and the same `ls` means the same thing on all twenty projects. Dashboards can group results by page prefix, and an engineer dropped into an unfamiliar repo knows where everything lives before opening a file.
 
@@ -298,9 +298,9 @@ Agent output:
    initial networkidle.
    Fix: Added extra 'wait for AJAX to finish' after navigation.
 
-3. 'Links check' - Step 'the info@webship.co link should contain mailto'
+3. 'Links check' - Step 'the info@example.com link should contain mailto'
    Root cause: Used 'response should contain' which checks text, not HTML attrs.
-   Fix: Changed to 'the "info@webship.co" link should contain "mailto:" by "href" attr'
+   Fix: Changed to 'the "info@example.com" link should contain "mailto:" by "href" attr'
 
 Rerunning... 8 of 8 scenarios passed."
 ```
@@ -358,7 +358,7 @@ Look at the three failures again and you will see the classic triage taxonomy: a
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** This is a curated working set, not a dump. The full framework ships 411 built-in steps across 36 step files; the agent's reference distills the categories that handle most pages, plus the critical rules -- the gotchas this book teaches -- written as instructions instead of war stories. That curation is deliberate prompt engineering: an agent that knows the 80 steps it needs and the ten mistakes to avoid outperforms one drowning in an unranked list of everything.
+**How It Works:** This is a curated working set, not a dump. The full framework ships 428 built-in steps across 36 step files; the agent's reference distills the categories that handle most pages, plus the critical rules -- the gotchas this book teaches -- written as instructions instead of war stories. That curation is deliberate prompt engineering: an agent that knows the 80 steps it needs and the ten mistakes to avoid outperforms one drowning in an unranked list of everything.
 
 **At scale:** The knowledge base is a file, which means it is extensible. Teams running many projects append their own conventions -- the org's tag taxonomy, where selector JSON files live, which environments exist and their base URLs -- so the agent writes tests that pass *your* review, not just generic review. Recipe 261 shows the pattern. Once the org's rules live in the agent file, every project gets them automatically; the alternative is re-explaining house style in every session, forever.
 
@@ -543,7 +543,7 @@ Claude: "## Test Results
 // 5. Use @desktop and @mobile tags
 // 6. Feature file naming: page--test-category.feature
 // 7. Custom steps in tests/step-definitions/custom.js
-// 8. "I fill in" tries: label → id/name/placeholder
+// 8. "I fill in" tries: label → placeholder → name
 // 9. "I should see" checks visible text; "response should contain" checks textContent
 // 10. Each scenario runs in fresh incognito context
 ```
@@ -727,8 +727,8 @@ bash install.sh --project /path/to/project
 **Solution:** Each skill has a critical section: **Context Loading**. Before doing any work, the skill instructs Claude to read:
 
 1. **Official documentation** -- All webship.co docs pages
-2. **Source code** -- The actual step definition files (`webship.js`, `webship-api.js`)
-3. **Example files** -- All 49 example `.feature` files and 30 example HTML pages
+2. **Source code** -- The actual step definition files (`webship.js` and the `*.steps.js` files)
+3. **Example files** -- All 127 example `.feature` files and 89 example HTML pages
 4. **Project files** -- Existing configuration and tests
 
 This context loading ensures that every skill invocation uses the most accurate, up-to-date step definitions. The source code is the source of truth -- not cached documentation, not memory from a previous conversation.
@@ -737,9 +737,9 @@ This context loading ensures that every skill invocation uses the most accurate,
 ┌──────────────────────────────────────────────────────────────────┐
 │ Context Loading Priority                                         │
 │                                                                  │
-│  1. Source code (webship.js, webship-api.js)   ← Source of truth │
-│  2. Example .feature files (49 examples)       ← Patterns        │
-│  3. Example .html pages (30 pages)             ← Test targets    │
+│  1. Source code (webship.js, *.steps.js)       ← Source of truth │
+│  2. Example .feature files (127 examples)      ← Patterns        │
+│  3. Example .html pages (89 pages)             ← Test targets    │
 │  4. Official docs (webship.co)                 ← Reference       │
 │  5. Project files (cucumber.js, existing tests)← Current state   │
 │                                                                  │
@@ -749,7 +749,7 @@ This context loading ensures that every skill invocation uses the most accurate,
 └──────────────────────────────────────────────────────────────────┘
 ```
 
-**How It Works:** The priority order is the point. Step definition files are regular expressions and code -- they cannot drift from reality, because they *are* reality. The 49 example feature files show those steps used correctly in context, which teaches the model patterns no API listing can. Docs come fourth because docs describe; source defines. It is the same rule this book keeps repeating about testing itself, applied to the AI: trust what executes, verify everything else.
+**How It Works:** The priority order is the point. Step definition files are regular expressions and code -- they cannot drift from reality, because they *are* reality. The 127 example feature files show those steps used correctly in context, which teaches the model patterns no API listing can. Docs come fourth because docs describe; source defines. It is the same rule this book keeps repeating about testing itself, applied to the AI: trust what executes, verify everything else.
 
 **At scale:** Steal this pattern for any in-house AI tooling you build, on any framework. Point the AI at source code and living examples first, documentation second, and its own memory never. One paragraph of context-loading instructions in a prompt file is the difference between an assistant that is confidently wrong about your stack and one that quotes your actual code back to you -- and it costs nothing to maintain, because the source maintains itself.
 
@@ -856,7 +856,7 @@ You are a testing specialist for MyApp, an e-commerce platform.
 ## Custom Test Patterns
 - All product pages follow: /products/{slug}
 - Cart uses WebSocket updates (wait 2s after adding)
-- Checkout requires Stripe test card: 4242424242424242
+- Checkout requires the payment test card: 4242424242424242
 
 ## Available Steps
 (Include all webship-js steps here, plus your custom ones)
@@ -864,8 +864,8 @@ You are a testing specialist for MyApp, an e-commerce platform.
 ## Application-Specific Steps
 Given I am logged in as "admin"
 Given the cart contains {int} items
-When I apply coupon "{string}"
-Then the order total should be "{string}"
+When I apply coupon {string}
+Then the order total should be {string}
 ```
 
 ---
@@ -970,9 +970,9 @@ The `$ARGUMENTS` placeholder is replaced with whatever the user types after the 
 - All three share the same knowledge base of webship-js step definitions
 - Context loading ensures the AI always uses accurate, up-to-date references
 - You can extend or build your own agents, plugins, and skills
-- The source code (`webship.js`, `webship-api.js`) is always the source of truth
+- The source code (`webship.js` and the `*.steps.js` files) is always the source of truth
 - AI does not replace the tester -- it amplifies the tester's capabilities
 
-Next: Real-World Example -- testing webship.co from start to finish.
+Next: Real-World Testing -- International and Enterprise Websites.
 
 ---

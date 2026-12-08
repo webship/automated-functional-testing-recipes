@@ -34,7 +34,7 @@ This chapter shows you how to test responsive behavior, verify mobile layouts, a
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-webship-js 2.0 ships this table as a named breakpoints registry in its worldParameters: xs 375x667, sm 576x800, md 768x1024, lg 992x768, xl 1200x900 (the default), xxl 1400x900, and xxxl 1920x1080. You can replace the whole table per project -- or per CI run -- with the WEBSHIP_SELECTORS_BREAKPOINTS environment variable (JSON). Keep your test viewports aligned with the breakpoints your CSS actually uses; testing at 800px when your CSS switches at 768px proves nothing about either side of the switch.
+webship-js 2.0 ships this table as a named breakpoints registry in its worldParameters: xs 375x667, sm 576x800, md 768x1024, lg 992x768, xl 1200x900 (the default), xxl 1400x900, and xxxl 1920x1080. You can override or extend the table per project -- or per CI run -- with the WEBSHIP_SELECTORS_BREAKPOINTS environment variable (a JSON object merged over it). Keep your test viewports aligned with the breakpoints your CSS actually uses; testing at 800px when your CSS switches at 768px proves nothing about either side of the switch.
 
 ---
 
@@ -149,7 +149,7 @@ Feature: Mobile Navigation
 
 **How It Works:**
 
-Menu open and close are usually animated, and animations are where naive suites reach for sleeps. webship-js does not need them. After every state-changing step, an AfterStep hook runs smartSettle(page, 1500), which waits until in-flight fetch/XHR calls hit zero (tracked by window.__webshipAjaxCount), wrapped setTimeout timers drain (window.__webshipPendingTimers), and a MutationObserver reports the DOM quiet for at least 250ms (window.__webshipLastMutation). A 300ms slide-in that toggles classes is exactly the kind of activity those trackers see, so by the time `Then I should see "Home"` runs, the menu is genuinely open. This is why webship-js 2.0 ships no static sleep step at all -- a `wait 1s` would only paper over timing the framework already handles.
+Menu open and close are usually animated, and animations are where naive suites reach for sleeps. webship-js does not need them. After every state-changing step, an AfterStep hook runs smartSettle(page, 1500), which waits until in-flight fetch/XHR calls hit zero (tracked by window.__webshipAjaxCount), wrapped setTimeout timers drain (window.__webshipPendingTimers), and a MutationObserver reports the DOM quiet for at least 250ms (window.__webshipLastMutation). A 300ms slide-in that toggles classes is exactly the kind of activity those trackers see, so by the time `Then I should see "Home"` runs, the menu is genuinely open. This is why the scenarios need no static `wait` step here -- a `wait 1s` would only paper over timing the framework already handles.
 
 The third scenario checks the detail teams forget: on single-page apps, navigating from inside the menu often leaves the menu hanging open over the new page. Asserting `I should not see "Contact"` after navigation pins that behavior down before a user finds it.
 
@@ -171,13 +171,13 @@ Feature: Responsive Images
     And wait for AJAX to finish
     Then I should see "Products"
     # Verify content loads (images load as part of page)
-    And wait for the page to load
+    And wait until the page is loaded
 
   Scenario: Desktop shows full-size images
     Given I am on a desktop
     When I go to "/products"
     And wait for AJAX to finish
-    And wait for the page to load
+    And wait until the page is loaded
     Then I should see "Products"
 ```
 

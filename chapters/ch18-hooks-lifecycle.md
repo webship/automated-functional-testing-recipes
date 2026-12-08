@@ -64,7 +64,7 @@ This runs before every scenario:
 3. Creates a new page/tab
 4. Optionally waits the configured `before_scenario` time
 
-**How It Works:** The hook reads its launch options from `playwright.config.ts`: `BROWSER` picks chromium, firefox, or webkit; `HEADLESS=false` gives you a visible window; `SLOW_MO` throttles every action (default 0 in CI, 300ms headless, 800ms headed -- slow enough to watch). The fresh context per scenario is the part worth internalizing: cookies, localStorage, and sessions from the previous scenario are gone, which is what makes scenario order irrelevant. This is also where webship-js plants its smart-wait instrumentation -- `addInitScript` installs `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and `window.__webshipLastMutation` into every page before your app's first line of JavaScript runs. Every smartSettle call for the rest of the scenario reads those three globals.
+**How It Works:** The hook reads its launch options from `playwright.config.ts`: `BROWSER` picks chromium, firefox, or webkit; `HEADLESS=false` gives you a visible window; `SLOW_MO` throttles every action (default 300ms headless, 800ms headed -- slow enough to watch; `SLOW_MO=0` for full speed, in CI too). The fresh context per scenario is the part worth internalizing: cookies, localStorage, and sessions from the previous scenario are gone, which is what makes scenario order irrelevant. This is also where webship-js plants its smart-wait instrumentation -- `addInitScript` installs `window.__webshipAjaxCount`, `window.__webshipPendingTimers`, and `window.__webshipLastMutation` into every page before your app's first line of JavaScript runs. Every smartSettle call for the rest of the scenario reads those three globals.
 
 **At scale:** Resist the urge to copy this hook into your project and modify it -- that fork is how twenty projects end up on twenty slightly different lifecycles. Configure instead: `BROWSER`, `HEADLESS`, and `LAUNCH_URL` as environment variables in CI mean the identical test code runs against chromium on the staging URL tonight and webkit on production tomorrow, with the pipeline -- not the repo -- deciding which.
 
@@ -85,13 +85,14 @@ After(async function () {
   if (this.minWaitTime.after_scenario > 0) {
     await this.page.waitForTimeout(this.minWaitTime.after_scenario);
   }
-  await this.closeBrowser();
+  await this.context.close();
+  await this.playwrightBrowser.close();
 });
 ```
 
 The After hook ALWAYS runs, even if the scenario fails. This prevents browser instances from accumulating.
 
-**How It Works:** Cucumber treats After hooks like a `finally` block: a step can throw, an assertion can fail, the scenario can be marked failed -- the After hook still executes. `closeBrowser()` tears down page, context, and browser in order, releasing the OS process. This ordering also explains why failure screenshots (Recipe 173) must be captured in an After hook *before* this one runs -- once the browser closes, the page you want to photograph no longer exists. Remember the reverse-execution rule from the end of this chapter: After hooks run last-defined-first, and webship-js defines its cleanup hook early, so your custom After hooks get the still-open browser.
+**How It Works:** Cucumber treats After hooks like a `finally` block: a step can throw, an assertion can fail, the scenario can be marked failed -- the After hook still executes. Closing the context and then the browser tears down page, context, and browser in order, releasing the OS process. This ordering also explains why failure screenshots (Recipe 173) must be captured in an After hook *before* this one runs -- once the browser closes, the page you want to photograph no longer exists. Remember the reverse-execution rule from the end of this chapter: After hooks run last-defined-first, and webship-js defines its cleanup hook early, so your custom After hooks get the still-open browser.
 
 **At scale:** On shared CI runners, leaked browsers are not just your problem -- they starve the next project's job on the same machine. If you ever bypass the built-in lifecycle (custom worlds, experimental hooks), add a belt-and-suspenders `pkill -f chromium` or a container-per-job policy in the pipeline. A container that dies with the job is the only cleanup that never has a bug.
 
@@ -348,7 +349,7 @@ Feature: User Management
     # After hook will clean up the created user
 ```
 
-**How It Works:** The hook calls a test-only reset endpoint with axios -- the same HTTP client behind webship-js's built-in API steps -- instead of clicking through admin delete screens, because cleanup through the UI is slow and can itself fail. Because the hook is tagged `@db-cleanup`, only scenarios that create data pay the reset cost. Three rules keep this safe. First, the endpoint must exist only in test environments -- guard it behind the `X-Test-Key` header *and* an environment check on the server, because a reset endpoint reachable in production is a career-defining incident. Second, make the reset idempotent: it must succeed whether the scenario created one record or crashed before creating any. Third, prefer deleting by a recognizable marker (everything matching `test-*@example.com`) over truncating tables, so two suites sharing a staging database cannot wipe each other's fixtures. One more note on the scenario itself: the explicit AJAX wait is belt-and-suspenders here -- in webship-js 2.0 the AfterStep hook already settles after "Save" via smartSettle, so the assertion never races the request.
+**How It Works:** The hook calls a test-only reset endpoint with axios -- installed with webship-js as a dependency -- instead of clicking through admin delete screens, because cleanup through the UI is slow and can itself fail. Because the hook is tagged `@db-cleanup`, only scenarios that create data pay the reset cost. Three rules keep this safe. First, the endpoint must exist only in test environments -- guard it behind the `X-Test-Key` header *and* an environment check on the server, because a reset endpoint reachable in production is a career-defining incident. Second, make the reset idempotent: it must succeed whether the scenario created one record or crashed before creating any. Third, prefer deleting by a recognizable marker (everything matching `test-*@example.com`) over truncating tables, so two suites sharing a staging database cannot wipe each other's fixtures. One more note on the scenario itself: the explicit AJAX wait is belt-and-suspenders here -- in webship-js 2.0 the AfterStep hook already settles after "Save" via smartSettle, so the assertion never races the request.
 
 **At scale:** Per-scenario cleanup keeps shared environments healthy, but defense in depth wins: pair it with a nightly environment reset job owned by DevOps, so a crashed runner that skipped its After hooks cannot poison Wednesday's runs for every project pointed at that database. And standardize the test-data marker convention (`test-` prefix, reserved email domain) across all projects -- it makes the nightly sweep one query instead of forty.
 
@@ -376,7 +377,7 @@ Before(async function () {
 // After hooks run in REVERSE order: last defined = first executed
 After(async function () {
   console.log('Hook A: Close browser');
-  await this.closeBrowser();
+  await this.playwrightBrowser.close();
 });
 
 After(async function () {

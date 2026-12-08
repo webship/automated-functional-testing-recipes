@@ -17,7 +17,7 @@ Under the hood, webship-js combines three technologies:
 
 2. **Playwright** -- Microsoft's browser automation library (version 1.58 in webship-js 2.0). Controls Chromium, Firefox, and WebKit browsers. Handles navigation, clicking, typing, waiting, screenshots, and more.
 
-3. **Pre-built step definitions** -- 411 built-in steps organized into 36 step files, covering navigation, form interactions, web-first assertions, waiting, scrolling, modals and dialogs, cookies, accessibility audits, network mocking, video recording, and API testing. Each step file owns one domain (`form.steps.js`, `api.steps.js`, `a11y.steps.js`, and so on), which is also how you will find things when you want to read what a step really does.
+3. **Pre-built step definitions** -- 428 built-in steps organized into 36 step files, covering navigation, form interactions, web-first assertions, waiting, scrolling, modals and dialogs, cookies, accessibility audits, network mocking, video recording, and API testing. Each step file owns one domain (`form.steps.js`, `api.steps.js`, `a11y.steps.js`, and so on), which is also how you will find things when you want to read what a step really does.
 
 ### Architecture Diagram
 
@@ -53,7 +53,7 @@ Under the hood, webship-js combines three technologies:
 │  │      // Playwright fills the field                        │  │
 │  │    });                                                    │  │
 │  │                                                           │  │
-│  │  WEBSHIP-JS PROVIDES THESE (411 built-in)                │  │
+│  │  WEBSHIP-JS PROVIDES THESE (428 built-in)                │  │
 │  └─────────────────────────────┬─────────────────────────────┘  │
 │                                │                                │
 │                                │ Step definitions use           │
@@ -117,7 +117,7 @@ You might be wondering how webship-js compares to other testing tools. Here is a
 │                  │ Firefox    │ Firefox    │            │ Firefox    │
 │                  │ WebKit     │ (limited)  │            │ WebKit     │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
-│ Pre-built Steps  │ 411        │ None       │ None       │ None       │
+│ Pre-built Steps  │ 428        │ None       │ None       │ None       │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
 │ Setup Time       │ Minutes    │ Minutes    │ Hours      │ Minutes    │
 ├──────────────────┼────────────┼────────────┼────────────┼────────────┤
@@ -133,7 +133,7 @@ You might be wondering how webship-js compares to other testing tools. Here is a
 
 The key advantage of webship-js is **time to first test**. With Cypress or raw Playwright, you need to write all your test logic in JavaScript. With webship-js, you write Gherkin and the step definitions are already there.
 
-**At scale:** Time to first test compounds across a portfolio. With a JavaScript-first tool, every new project starts with a developer building helpers, waits, and page objects before QA writes test one -- and every project's helpers end up slightly different, so nothing transfers. With webship-js, the 411 steps are the same on project one and project forty. A QA engineer who can test your flagship product can open any other repo in your organization and be writing scenarios within the hour. That portability is the difference between a testing tool and a testing standard.
+**At scale:** Time to first test compounds across a portfolio. With a JavaScript-first tool, every new project starts with a developer building helpers, waits, and page objects before QA writes test one -- and every project's helpers end up slightly different, so nothing transfers. With webship-js, the 428 steps are the same on project one and project forty. A QA engineer who can test your flagship product can open any other repo in your organization and be writing scenarios within the hour. That portability is the difference between a testing tool and a testing standard.
 
 ---
 
@@ -141,7 +141,7 @@ The key advantage of webship-js is **time to first test**. With Cypress or raw P
 
 ### System Requirements
 
-- **Node.js**: Version 20 or higher (LTS recommended)
+- **Node.js**: Version 24 or higher (LTS recommended)
 - **npm**: Version 9 or higher (comes with Node.js)
 - **Operating System**: Linux, macOS, or Windows
 - **Disk Space**: ~500MB (for Playwright browsers)
@@ -154,7 +154,7 @@ Open your terminal and verify:
 ```bash
 # Check Node.js version
 node --version
-# Expected: v20.x.x or higher
+# Expected: v24.x.x or higher
 
 # Check npm version
 npm --version
@@ -206,7 +206,7 @@ The `--save-dev` flag adds it to your devDependencies, which is correct because 
 
 These are stored in your home directory's cache, not in the project. They are shared across all Playwright projects on your machine.
 
-Note the Node.js requirement: webship-js 2.0 needs Node 20 or newer. If `npm install` succeeds but tests crash with syntax errors from inside `node_modules`, an old Node version is the first thing to check.
+Note the Node.js requirement: webship-js 2.0 needs Node 24 or newer. If `npm install` succeeds but tests crash with syntax errors from inside `node_modules`, an old Node version is the first thing to check.
 
 **At scale:** If this is the third or tenth project you are setting up, stop typing these commands by hand. Put the directory skeleton, a `cucumber.js` template, and the npm scripts into a starter repository (or a small `init` script) and clone it for every new product. The win is not the saved minutes -- it is that every suite in your organization ends up with the same folder layout, so anyone can navigate any project's tests without asking where things live.
 
@@ -346,7 +346,8 @@ my-app-tests/
     └── webship-js/
         └── tests/
             └── step-definitions/
-                └── webship.js     # 100+ pre-built steps
+                ├── *.steps.js     # 428 pre-built steps
+                └── webship.js     # PlaywrightWorld + helpers
 ```
 
 ### Key Principles
@@ -377,7 +378,8 @@ module.exports = {
     // Where to find step definitions
     requireModule: [],
     require: [
-      'node_modules/webship-js/tests/step-definitions/*.js'
+      'node_modules/webship-js/tests/step-definitions/*.js',
+      'tests/step-definitions/**/*.js'
     ],
 
     // Where to find feature files
@@ -387,20 +389,18 @@ module.exports = {
 
     // webship-js configuration
     worldParameters: {
-      launchUrl: 'http://localhost:8080',
+      launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080',
       minWaitTime: {
         page: 3000,
         before_scenario: 0,
         after_scenario: 0,
         before_step: 0,
         after_step: 0
-      },
-      assets_folder: './tests/assets/'
+      }
     },
 
     // Output format
-    format: ['progress-bar'],
-    publishQuiet: true
+    format: ['progress-bar']
   }
 };
 ```
@@ -411,7 +411,7 @@ The configuration file is a CommonJS module that exports profiles. The `default`
 
 Let me explain each section:
 
-**requireModule**: Preprocessors to load before step definitions. Empty for standard JavaScript projects. You would add `['ts-node/register']` for TypeScript.
+**requireModule**: Preprocessors to load before step definitions. Empty for standard JavaScript projects. You would add `['tsx/cjs']` for TypeScript (webship-js ships `tsx`).
 
 **require**: Paths to step definition files. The glob `*.js` loads all JavaScript files. The order matters -- webship-js steps are loaded first, then your custom steps.
 
@@ -425,8 +425,6 @@ Let me explain each section:
 - `summary`: Just the final summary
 - `json:path/to/file.json`: JSON output for reporting tools
 - `html:path/to/file.html`: HTML report
-
-**publishQuiet**: Suppresses the "publish your results" prompt from Cucumber.
 
 Two defaults worth knowing because you will hit them eventually. First, the webship-js default profile sets the step timeout to **45000ms** -- any single step that runs longer than 45 seconds fails the scenario, which is your safety net against a hung page stalling the whole suite. Second, the shipped configuration writes a JSON report to `tests/reports/cucumber_report.json` on every run; that file is the raw material the report generator (and your CI dashboard) reads later, so do not be surprised when it appears.
 
@@ -442,7 +440,7 @@ The `launchUrl` in `cucumber.js` sets the default:
 
 ```javascript
 worldParameters: {
-  launchUrl: 'http://localhost:8080'
+  launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080'
 }
 ```
 
@@ -466,9 +464,8 @@ npm test
 **How It Works:**
 
 webship-js resolves the base URL in this order:
-1. `LAUNCH_URL` environment variable (highest priority)
-2. `worldParameters.launchUrl` in `cucumber.js` (default)
-3. Built-in fallback: `http://localhost:8080` if neither is set
+1. `LAUNCH_URL` environment variable (highest priority, read by `cucumber.js`)
+2. The fallback in `worldParameters.launchUrl` (`http://localhost:8080` in the shipped `cucumber.js`)
 
 When you write `Given I am on homepage`, webship-js navigates to this URL. When you write `When I go to "/login"`, it navigates to `{launchUrl}/login`. The resolution happens once, when the PlaywrightWorld is constructed for each scenario -- so the variable must be set when the process starts, not exported mid-run.
 
@@ -525,7 +522,7 @@ npm test
 
 **How It Works:**
 
-These variables are read by `playwright.config.ts` when the browser launches. `BROWSER` accepts `chromium`, `firefox`, or `webkit`. `HEADLESS` is headed only when set to the literal string `'false'`. `SLOW_MO` inserts a pause between every Playwright action; if you do not set it, webship-js picks a sensible default for the context -- 0 in CI (full speed), 300ms when running headless locally, and 800ms in headed mode so your eyes can follow what the browser is doing. Because everything is an environment variable, your debugging session leaves no trace in the repository: close the terminal and the suite is back to its defaults.
+These variables are read by `playwright.config.ts` when the browser launches. `BROWSER` accepts `chromium`, `firefox`, or `webkit`. `HEADLESS` is headed only when set to the literal string `'false'`. `SLOW_MO` inserts a pause between every Playwright action; if you do not set it, webship-js uses 300ms, and 800ms in headed mode so your eyes can follow what the browser is doing; set `SLOW_MO=0` for full speed, in CI too. Because everything is an environment variable, your debugging session leaves no trace in the repository: close the terminal and the suite is back to its defaults.
 
 **Pro Tip:** Combine them in one line for a debug run: `HEADLESS=false SLOW_MO=1000 BROWSER=firefox npx cucumber-js tests/features/auth/login.feature`. One command, one feature file, watchable speed, gone when you are done.
 
@@ -583,12 +580,7 @@ Here is the part that surprises people coming from older frameworks: these are b
 
 **Solution:**
 
-```javascript
-worldParameters: {
-  launchUrl: 'http://localhost:8080',
-  assets_folder: './tests/assets/'
-}
-```
+webship-js reads test files from `tests/assets/` in the project root (the World's `assetsFolder`); a path from the project root also works. No setting is needed.
 
 Populate the folder with test files:
 
@@ -610,8 +602,8 @@ tests/assets/
 Use them in features:
 
 ```gherkin
-When I attach the file "images/test-avatar.png" to "profile_picture"
-When I attach the file "documents/sample.pdf" to "resume"
+When I attach the file "images/test-avatar.png" to "input[name=profile_picture]"
+When I attach the file "documents/sample.pdf" to "input[name=resume]"
 ```
 
 **Pro Tip:** Keep assets small and synthetic. A 100x100 PNG tests an avatar upload as well as a 4MB photo does, and across hundreds of CI runs the difference shows up in checkout times and runner storage. The exception: keep exactly one deliberately large file for the "rejects oversized uploads" scenario.
@@ -630,22 +622,23 @@ The Playwright configuration can be customized. webship-js uses these defaults:
 │                                                      │
 │ Browser:     Chromium (BROWSER env to change)        │
 │ Headless:    true (HEADLESS='false' for headed)      │
-│ Slow Motion: 0 in CI / 300ms headless / 800ms headed │
+│ Slow Motion: 300ms / 800ms headed (SLOW_MO=0: full)  │
 │ Viewport:    null (uses the real window size)        │
 │ HTTPS:       ignoreHTTPSErrors: true                 │
 │ Args:        --no-sandbox                            │
-│              --disable-setuid-sandbox                │
 │              --disable-dev-shm-usage                 │
-│              --disable-accelerated-2d-canvas         │
-│              --no-first-run                          │
-│              --no-zygote                             │
-│              --disable-gpu                           │
+│              --disable-setuid-sandbox                │
+│              --ignore-certificate-errors             │
+│              --disable-extensions                    │
+│              --incognito                             │
+│              --disable-infobars                      │
+│              --start-maximized                       │
 └──────────────────────────────────────────────────────┘
 ```
 
 **How It Works:**
 
-Three of these defaults deserve a closer look. The slow-motion value adapts to context: 0 in CI because nobody is watching and speed is money, 300ms for local headless runs, 800ms when headed so a human can follow along -- override any of them with `SLOW_MO`. The `viewport: null` setting means the page gets the browser window's actual size rather than an emulated fixed viewport; when you need specific dimensions, the responsive steps and the named breakpoints (xs through xxxl) handle that explicitly per scenario. And `ignoreHTTPSErrors: true` exists because staging environments live on self-signed certificates -- without it, half your environments would fail at the TLS handshake before the first step ran.
+Three of these defaults deserve a closer look. The slow-motion value adapts to context: 300ms by default, 800ms when headed so a human can follow along -- override either with `SLOW_MO`, and set `SLOW_MO=0` in CI because nobody is watching and speed is money. The `viewport: null` setting means the page gets the browser window's actual size rather than an emulated fixed viewport; when you need specific dimensions, the responsive steps and the named breakpoints (xs through xxxl) handle that explicitly per scenario. And `ignoreHTTPSErrors: true` exists because staging environments live on self-signed certificates -- without it, half your environments would fail at the TLS handshake before the first step ran.
 
 **At scale:** The browser args list is tuned for containerized CI (`--no-sandbox`, `--disable-dev-shm-usage` are the classic fixes for Chromium dying inside Docker with cryptic crashes). If your platform team builds custom runner images, keep these defaults -- removing them is the most common cause of "the suite segfaults only on the new runners."
 
@@ -833,10 +826,8 @@ const common = {
     'tests/step-definitions/*.js'
   ],
   worldParameters: {
-    launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080',
-    assets_folder: './tests/assets/'
-  },
-  publishQuiet: true
+    launchUrl: process.env.LAUNCH_URL || 'http://localhost:8080'
+  }
 };
 
 module.exports = {
@@ -915,7 +906,7 @@ The `common` object plus spread syntax (`...common`) is the whole trick: shared 
 
 ## Chapter Summary
 
-- webship-js = Cucumber-js + Playwright + 411 pre-built step definitions in 36 step files
+- webship-js = Cucumber-js + Playwright + 428 pre-built step definitions in 36 step files
 - Installation is three commands: `npm install`, `npx playwright install`, create config
 - The `cucumber.js` config file controls paths, URLs, wait times, and output
 - `launchUrl` is the most important setting -- override with `LAUNCH_URL` env var

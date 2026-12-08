@@ -314,7 +314,7 @@ The webship-js source, the AI agent, the Claude plugin, the skill set, the examp
 ### webshipco/webshipco-automated-testing
 **<https://github.com/webshipco/webshipco-automated-testing>**
 
-The small webshipco.co marketing-site test suite used as the case study in Chapter 50. Two custom steps, ten feature files. Reading the repo in 20 minutes is the cheapest possible TDD case study.
+The small webship.co marketing-site test suite used as the case study in Chapter 50. Two custom steps, ten feature files. Reading the repo in 20 minutes is the cheapest possible TDD case study.
 
 ---
 

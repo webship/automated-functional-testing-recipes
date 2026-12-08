@@ -120,7 +120,7 @@ Feature: Admin Dashboard
     Then I should see "Dashboard"
 ```
 
-**How It Works:** Cucumber matches the Gherkin line against the Cucumber Expression `'I am a logged in user with the {string} user'`, extracts `"admin"` into the `role` parameter, and calls your function with `this` bound to the World -- the same object the 411 built-in webship-js steps use. That is why `this.page` and `this.launchUrl` are already there: the built-in Before hook created the browser context and stored them before your step ran. The user map keeps credentials in one place; the `throw` on an unknown role turns a typo in a feature file into a clear error instead of a confusing login failure. Because your custom step lives in `tests/step-definitions/`, the default cucumber.js profile picks it up automatically -- no registration, no imports in the feature file.
+**How It Works:** Cucumber matches the Gherkin line against the Cucumber Expression `'I am a logged in user with the {string} user'`, extracts `"admin"` into the `role` parameter, and calls your function with `this` bound to the World -- the same object the 428 built-in webship-js steps use. That is why `this.page` and `this.launchUrl` are already there: the built-in Before hook created the browser context and stored them before your step ran. The user map keeps credentials in one place; the `throw` on an unknown role turns a typo in a feature file into a clear error instead of a confusing login failure. Because your custom step lives in `tests/step-definitions/`, the default cucumber.js profile picks it up automatically -- no registration, no imports in the feature file.
 
 **At scale:** When you run twenty projects, do not hardcode the user map per project. Read it from an environment-driven JSON file (`TEST_USERS_FILE`) or environment variables, so the same step definition file can be copied -- or better, shared as a small npm package -- across every suite. Your CI then injects per-environment credentials as secrets, and no password ever lives in a repository. Also consider the built-in auth-state steps (save/restore storageState) so login happens once per run, not once per scenario -- across 40 nightly suites that is real CI minutes saved.
 
@@ -171,7 +171,7 @@ Feature: Shopping Cart
     And I should not see "Wireless Mouse"
 ```
 
-**How It Works:** The pattern here is *scope, then act*. `locator('.product-card').filter({ hasText: productName })` narrows the page to the one card containing the product name, and the second `locator()` call searches only inside that card. The position of the card on the page no longer matters -- reorder the grid, add a banner, paginate the list, and the step still finds the right button. Because these are `When` steps that change state, webship-js's AfterStep hook fires `smartSettle(page, 1500)` after each one: it waits for `window.__webshipAjaxCount` to hit zero, pending timers to drain, and the DOM to stay quiet for 250ms before the next step runs. That is why there is no explicit wait after the click -- the cart badge update the next assertion depends on has already settled.
+**How It Works:** The pattern here is *scope, then act*. `locator('.product-card').filter({ hasText: productName })` narrows the page to the one card containing the product name, and the second `locator()` call searches only inside that card. The position of the card on the page no longer matters -- reorder the grid, add a banner, paginate the list, and the step still finds the right button. Because the words of the add and remove steps carry an action verb ("add", "remove"), webship-js's AfterStep hook fires `smartSettle(page, 1500)` after each one: it waits for `window.__webshipAjaxCount` to hit zero, pending timers to drain, and the DOM to stay quiet for 250ms before the next step runs. That is why there is no explicit wait after the click -- the cart badge update the next assertion depends on has already settled.
 
 **At scale:** Notice that all three steps share the same two-line scoping idiom. When this pattern appears in your third project, extract a helper -- `cartItem(page, name)` -- into a shared support module so every suite scopes the same way. Teams that skip this end up with five slightly different `filter({ hasText })` variants per project, and nobody knows which one handles the edge cases.
 
@@ -268,7 +268,7 @@ Then('I should see {int} results', async function (count) {
   assert.strictEqual(results, count);
 });
 
-When('I wait {int} seconds', async function (seconds) {
+When('I pause for {int} seconds', async function (seconds) {
   await this.page.waitForTimeout(seconds * 1000);
 });
 
@@ -281,7 +281,7 @@ Then(/^I should see (\d+) results$/, async function (count) {
 
 Note: With regex, captured values are always strings -- you need `parseInt()`. With Cucumber Expressions, `{int}` automatically converts to a number.
 
-**How It Works:** `{int}` does two things: it matches a run of digits (with optional minus sign) in the Gherkin text, and it converts the match to a JavaScript number before your function sees it. That conversion is what makes `assert.strictEqual(results, count)` safe -- `locator().count()` returns a number, and strict equality between a number and a string always fails. The regex version skips the conversion, which is exactly the trap the `parseInt(count, 10)` call defuses. And a word about that `I wait {int} seconds` example: it shows the mechanics of `{int}`, but treat it as a debugging tool only. webship-js has a hard rule -- no static sleeps. Every built-in step settles through smartSettle (ajax count zero, timers drained, DOM quiet for 250ms), so a scenario that needs a hand-written sleep is usually telling you an assertion should be a polling web-first check instead.
+**How It Works:** `{int}` does two things: it matches a run of digits (with optional minus sign) in the Gherkin text, and it converts the match to a JavaScript number before your function sees it. That conversion is what makes `assert.strictEqual(results, count)` safe -- `locator().count()` returns a number, and strict equality between a number and a string always fails. The regex version skips the conversion, which is exactly the trap the `parseInt(count, 10)` call defuses. And a word about that `I pause for {int} seconds` example: it shows the mechanics of `{int}`, but treat it as a debugging tool only. webship-js has a hard rule -- no static sleeps. Every built-in step settles through smartSettle (ajax count zero, timers drained, DOM quiet for 250ms), so a scenario that needs a hand-written sleep is usually telling you an assertion should be a polling web-first check instead.
 
 ---
 
@@ -493,8 +493,8 @@ When(/^I (add|remove) (\d+) items? (to|from) the cart$/, async function (action,
 });
 
 // Optional pronoun
-When(/^(?:I |we )?click the submit button$/, async function () {
-  // Matches: "I click the submit button" AND "click the submit button"
+When(/^(?:I |we )?submit the form$/, async function () {
+  // Matches: "I submit the form" AND "submit the form"
 });
 
 // Alternative words
@@ -518,8 +518,7 @@ Then(/^the (page|screen|view) should (show|display|contain) "([^"]*)"$/, async f
 ```
 tests/
 ├── step-definitions/
-│   ├── webship.js           ← Built-in (from webship-js)
-│   ├── webship-api.js       ← Built-in API (from webship-js)
+│   ├── custom.js            ← Your general steps (scaffolded by webship-js)
 │   ├── custom-auth.js       ← Your login/logout steps
 │   ├── custom-cart.js       ← Your e-commerce steps
 │   ├── custom-admin.js      ← Your admin panel steps
@@ -538,6 +537,8 @@ tests/
 └── support/
     └── hooks.js             ← Custom hooks
 ```
+
+The built-in steps load from `node_modules/webship-js/tests/step-definitions/`; the scaffolded `cucumber.js` requires both folders.
 
 ---
 
