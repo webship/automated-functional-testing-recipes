@@ -1093,7 +1093,7 @@ cucumber-js --retry 1 features/flaky.feature
 
 ### Recipe 665: The Drupal Pattern
 
-**Problem:** Your team runs Drupal sites -- a lot of them, if you live anywhere near the Varbase world -- and every one needs the same admin smoke: log in as a privileged user, reach the admin area, confirm it loaded. Writing the login dance by hand for each project is the duplication that the rest of this chapter keeps warning against, and Drupal's user model has its own vocabulary (named users, roles like Webmaster) that generic steps do not speak.
+**Problem:** Your team runs Drupal sites -- a lot of them, if you run a distribution -- and every one needs the same admin smoke: log in as a privileged user, reach the admin area, confirm it loaded. Writing the login dance by hand for each project is the duplication that the rest of this chapter keeps warning against, and Drupal's user model has its own vocabulary (named users, roles like Webmaster) that generic steps do not speak.
 
 ```gherkin
   Scenario: Drupal admin

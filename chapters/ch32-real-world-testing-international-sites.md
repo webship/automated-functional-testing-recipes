@@ -4,7 +4,7 @@
 
 The recipes in this book work for any website. But there is a class of websites that demands extra discipline: international organization sites, government portals, multilingual platforms, and enterprise CMS applications. These sites have unique characteristics -- multiple languages, complex navigation hierarchies, accessibility mandates, content approval workflows, and millions of users who depend on them.
 
-I spent years at Vardot testing exactly this class of site -- Varbase-powered portals for international organizations, governments, and universities, most of them bilingual or trilingual, many of them RTL. The patterns in this chapter are not theory. They are the ones that survived dozens of real projects -- the ones a single QA team can carry from site to site without rewriting everything from scratch.
+I spent years testing exactly this class of site -- distribution-powered portals for international organizations, governments, and universities, most of them bilingual or trilingual, many of them RTL. The patterns in this chapter are not theory. They are the ones that survived dozens of real projects -- the ones a single QA team can carry from site to site without rewriting everything from scratch.
 
 This chapter takes everything you have learned and applies it to the kind of sites that cannot afford to break. The kind of sites where a broken link, a missing translation, or a failed form costs real credibility -- and where the team that finds the break first should be yours, not a visitor's.
 

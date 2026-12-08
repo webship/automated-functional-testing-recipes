@@ -490,7 +490,7 @@ Scenario: Cart totals
 
 Name collisions are resolved by last-write: scenario beats file beats worldParameters. That is the intended order. It is the merge mechanics from Recipe 312 doing governance work -- the most local intent always wins, and an override is visible right there in the scenario that needs it, instead of hidden in a config file three directories away.
 
-**At scale:** treat the shared layer like an API. Names are the interface; CSS values are the implementation. Front-end may change values freely -- but renaming or deleting a *name* requires a deprecation window where the old name keeps working (two names, one selector) and a heads-up to every consuming team. Version the shared file and distribute it like any dependency, so a project can pin it during a release freeze. This is the pattern we converged on while maintaining suites across dozens of Varbase sites at Vardot: the day selector names became a reviewed contract instead of a free-for-all was the day cross-project breakage stopped being a weekly event.
+**At scale:** treat the shared layer like an API. Names are the interface; CSS values are the implementation. Front-end may change values freely -- but renaming or deleting a *name* requires a deprecation window where the old name keeps working (two names, one selector) and a heads-up to every consuming team. Version the shared file and distribute it like any dependency, so a project can pin it during a release freeze. This is the pattern we converged on while maintaining suites across dozens of sites built on one distribution: the day selector names became a reviewed contract instead of a free-for-all was the day cross-project breakage stopped being a weekly event.
 
 ---
 

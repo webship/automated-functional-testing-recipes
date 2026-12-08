@@ -185,14 +185,14 @@ Feature: Page Reload Behavior
   Scenario: Form data handling on reload
     Given I am on homepage
     When I go to "/settings"
-    And I fill in "Display Name" with "Rajab"
+    And I fill in "Display Name" with "Jane"
     And I press "Save"
     And wait for AJAX to finish
     Then I should see "Settings saved"
 
     When I reload the page
     And wait for AJAX to finish
-    Then I should see "Rajab" value in the "Display Name" input element
+    Then I should see "Jane" value in the "Display Name" input element
 ```
 
 **How It Works:**

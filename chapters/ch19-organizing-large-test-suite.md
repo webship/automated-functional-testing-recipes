@@ -70,7 +70,7 @@ tests/
 
 **How It Works:** The default cucumber.js profile loads every step file matching `tests/step-definitions/**/*.js` and every feature matching `tests/features/**/*.feature` -- recursively. That `**` is what makes this structure free: you can nest folders as deep as the domains demand and never touch configuration. The deeper win is that the directory tree doubles as a coverage map. `ls tests/features/auth/` answers "what do we test about authentication?" without opening a single file, and `npx cucumber-js tests/features/auth/` runs exactly that answer. Add `tests/selectors/` to the picture too -- named-selector JSON files auto-load from there via `worldParameters.selectors.filesPath` -- and a stranger can navigate the whole suite from the folder names alone.
 
-**At scale:** Make this tree *identical* across every project you maintain. When all twenty suites share the same skeleton -- same folder names, same domains where they apply -- a QA engineer rotating from project A to project B knows where everything lives before opening the repo, and your scaffolding scripts, CI templates, and onboarding docs are written once. At Vardot this was the quiet rule that made Varbase testing survivable: the structure was boring on purpose, and boring scales.
+**At scale:** Make this tree *identical* across every project you maintain. When all twenty suites share the same skeleton -- same folder names, same domains where they apply -- a QA engineer rotating from project A to project B knows where everything lives before opening the repo, and your scaffolding scripts, CI templates, and onboarding docs are written once. This was the quiet rule that made testing a large distribution survivable: the structure was boring on purpose, and boring scales.
 
 ---
 

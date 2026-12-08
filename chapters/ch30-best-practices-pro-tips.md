@@ -146,7 +146,7 @@ And the JWT token should contain the user ID
 
 # GOOD: Testing behavior
 Then I should see "Dashboard"
-And I should see "Welcome, Rajab"
+And I should see "Welcome, Jane"
 ```
 
 **How It Works:** Behavior assertions survive refactors because they pin down the contract, not the mechanism. `I should see "Dashboard"` polls the page's visible text for up to five seconds -- the same check a human makes, indifferent to whether the session lives in a JWT, a cookie, or carrier pigeons. The flip side: when a requirement genuinely lives below the UI -- a compliance rule that a session cookie must exist, say -- assert it at that level deliberately. webship-js ships twelve cookie matchers (`Then a cookie with the name "session" should exist`) for exactly those cases. The rule is not "never look under the hood." It is "assert at the level where the requirement lives."

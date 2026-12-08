@@ -300,8 +300,8 @@ Feature: Touch-Friendly UI
     And I should see "Email"
     And I should see "Message"
     # Fields should be tappable and fillable on mobile
-    When I fill in "Name" with "Rajab"
-    And I fill in "Email" with "rajab@example.com"
+    When I fill in "Name" with "Jane"
+    And I fill in "Email" with "jane@example.com"
     And I fill in "Message" with "Mobile message"
     And I press "Send"
     And wait for AJAX to finish

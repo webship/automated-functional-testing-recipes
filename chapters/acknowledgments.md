@@ -16,16 +16,15 @@ To our Father -- for the values that shape every line of work.
 
 ### Mohammed Razem
 
-**Founder and CEO of Vardot.**
+**Mentor and colleague.**
 
-Mohammed has been part of the Drupal community since 2007 -- back in the Drupal 5 era -- and in 2011 he founded **Vardot**, which he has grown into one of the largest Drupal-based digital-solutions providers, a team of more than seventy consultants serving enterprises, governments, and non-profits. Vardot's enterprise distribution, **Varbase**, became the most-installed Drupal 9 and 10 distribution in the world, and its acceptance suite is the proving ground where much of webship-js was first stress-tested.
+Mohammed has been part of the Drupal community since 2007 -- back in the Drupal 5 era -- and in 2011 he founded a Drupal company that he has grown into a team of more than seventy consultants serving enterprises, governments, and non-profits. Its enterprise distribution became one of the most-installed Drupal distributions, and its acceptance suite is the proving ground where much of webship-js was first stress-tested.
 
-Rajab works with Mohammed at Vardot, and it was Mohammed who made room for an automated-testing product to be built inside the company: who signed the time, backed the engineering, and endorsed the public release of the tooling under permissive licences. He has spent close to two decades arguing -- by example -- that an agency does best when it gives back to the open-source projects it depends on.
+Rajab works with Mohammed, and it was Mohammed who made room for an automated-testing product to be built inside the company: who signed the time, backed the engineering, and endorsed the public release of the tooling under permissive licences. He has spent close to two decades arguing -- by example -- that an agency does best when it gives back to the open-source projects it depends on.
 
 The shorthand is simple: webship-js exists because Rajab believed in it and **because Mohammed Razem made the room to build it**.
 
 - LinkedIn: [linkedin.com/in/razem](https://www.linkedin.com/in/razem/)
-- Vardot: [vardot.com](https://www.vardot.com/)
 
 To Mohammed -- for the room and the mentorship that turned a side-project into a published tool.
 

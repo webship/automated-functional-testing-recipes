@@ -267,8 +267,8 @@ const viewer = user();
 // { firstName: 'Test', lastName: 'User1', email: 'test-user-1-...', role: 'viewer' }
 
 // Admin user
-const admin = user({ role: 'admin', firstName: 'Rajab' });
-// { firstName: 'Rajab', lastName: 'User2', email: 'test-user-2-...', role: 'admin' }
+const admin = user({ role: 'admin', firstName: 'Jane' });
+// { firstName: 'Jane', lastName: 'User2', email: 'test-user-2-...', role: 'admin' }
 
 // Expensive product
 const laptop = product({ name: 'Laptop Pro', price: 999.99 });

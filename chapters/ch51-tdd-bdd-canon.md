@@ -715,7 +715,7 @@ The scary version is the rewrite nobody can verify. The old checkout "just works
 
 Before refactoring a UI feature, write the acceptance scenario for the **current** behaviour. Run it. Green. Then refactor. The scenario tells you when you've broken something.
 
-**At scale:** characterisation suites are how a platform team survives portfolio-wide upgrades. When we moved Varbase through major Drupal upgrades at Vardot, the acceptance suite was the characterisation suite -- the same scenarios ran against the old major and the new one, and every difference was either a planned change or a regression caught before a single site upgraded. One suite, written once, de-risked the same migration for every site built on the distribution.
+**At scale:** characterisation suites are how a platform team survives portfolio-wide upgrades. When we moved a large distribution through major Drupal upgrades, the acceptance suite was the characterisation suite -- the same scenarios ran against the old major and the new one, and every difference was either a planned change or a regression caught before a single site upgraded. One suite, written once, de-risked the same migration for every site built on the distribution.
 
 ### Recipe
 For any feature you're about to rewrite, write the acceptance scenarios first as a characterisation suite. Spend a day on it. The day pays back tenfold during the rewrite.

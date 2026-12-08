@@ -1,34 +1,28 @@
-# Chapter 47: Lessons From Varbase
+# Chapter 47: Lessons from a Large Distribution
 
 ---
 
-A lot of webship-js's design did not come from a whiteboard. It came from years of running automated acceptance tests against **Varbase**, the enterprise Drupal distribution maintained at Vardot. Varbase is a starter kit used by global non-profits, governments, universities, and media houses. Every release ships through a Cucumber-driven acceptance suite that has, over time, grown into one of the most-tested Drupal distributions in the world. The lessons in this chapter come from that suite -- patterns we kept, patterns we ditched, and surprises that changed how we wrote later steps.
+A lot of webship-js's design did not come from a whiteboard. It came from years of running automated acceptance tests against a large enterprise Drupal distribution. The distribution is a starter kit used by global non-profits, governments, universities, and media houses. Every release ships through a Cucumber-driven acceptance suite that has, over time, grown into one of the most-tested Drupal distributions in the world. The lessons in this chapter come from that suite -- patterns we kept, patterns we ditched, and surprises that changed how we wrote later steps.
 
-If you want to read the source, the test fixtures live at:
-
-- `github.com/Vardot/varbase/tree/10.1.x/tests/features/varbase`
-- `github.com/Vardot/varbase-project/tree/11.0.x/tests/features`
-- `github.com/Vardot/varbase-project/blob/11.0.x/tests/step-definitions/varbase-step-definitions.js`
-
-Reading them is the fastest tour of webship-js in production. Below are the lessons distilled into recipes.
+Below are the lessons distilled into recipes.
 
 ### Three Principles From the Practice
 
-Much of how the Varbase suite is written traces back to a couple of rules of thumb Mohammed Razem pressed on the team early, and which the suite then proved out release after release:
+Much of how the distribution's suite is written traces back to a couple of rules of thumb Mohammed Razem pressed on the team early, and which the suite then proved out release after release:
 
 > **Test the scenario, not the configuration.** Assert what a user can do, not what a settings form contains, and do not walk the configuration checkbox by checkbox. Configuration drifts and gets refactored; the behaviour it is supposed to produce is the contract worth pinning. A scenario that logs in and creates an article survives a dozen config refactors that a "the checkbox is checked" assertion would break on.
 
-> **One basic scenario exercises the whole stack.** A single plain path, log in, create, save, see it published, runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. Varbase was built on exactly this, which is why its suite stays fast enough to run on every release.
+> **One basic scenario exercises the whole stack.** A single plain path, log in, create, save, see it published, runs through the front-end, the back-end, *and* the configuration that wires them together, all in one pass. So a small number of basic scenarios covers what dozens of config-by-config checks would, and catches the breakages that actually ship, without an elaborate suite. The distribution was built on exactly this, which is why its suite stays fast enough to run on every release.
 
 These two show up throughout the recipes below.
 
 ---
 
-## How the Varbase Test Suite Is Organised
+## How the Distribution Test Suite Is Organised
 
 <!-- diagram: webship-ecosystem -->
 
-Early Varbase shipped five numbered groups. A fresh Varbase 11 install has grown that into a **fifteen-group matrix**, still in the order a real installation builds itself up:
+The early suite shipped five numbered groups. A fresh install of the current release has grown that into a **fifteen-group matrix**, still in the order a real installation builds itself up:
 
 ```
 01-website-base-requirements   ─ smoke tests, install profile, base config
@@ -43,14 +37,14 @@ Early Varbase shipped five numbered groups. A fresh Varbase 11 install has grown
 10-content-permissions         ─ per-role content access matrix
 11-content-workflow            ─ moderation states, transitions
 12-content-access-and-lock     ─ unpublished access, content lock
-13-varbase-recipes             ─ recipe-driven feature installs
+13-recipes                     ─ recipe-driven feature installs
 14-ai                          ─ AI agents and assisted authoring
 15-quality                     ─ accessibility, performance, audits
 ```
 
 Every scenario carries environment tags: `@local @development @staging @production`. The tag set determines where the scenario runs. The smoke tests run everywhere; the destructive admin tests run only on `@local` and `@development`.
 
-The matrix grew because the product did, AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five, but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on Varbase. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one Varbase suite can navigate all fifteen groups without a map.
+The matrix grew because the product did, AI authoring, the Canvas editor, recipe installs, and a dedicated quality group are all newer than the original five, but the shape did not change: numbered groups, environment-aware tags, smoke-first ordering. That is the shape recommended in Chapter 19, and it comes from years of pain on that distribution. Other organisations were tried: by module, by author, one giant directory. Each collapsed under its own weight within a year. The numbered-group shape survived because it encodes two things at once, *dependency order* (groups run in the order a real installation builds itself up) and *blast radius* (a failure in `01-` means stop reading, everything downstream is noise). Adding a group is just appending the next number, so the suite scales without ever being reorganised, and anyone who has worked on one such suite can navigate all fifteen groups without a map.
 
 ---
 
@@ -59,7 +53,7 @@ The matrix grew because the product did, AI authoring, the Canvas editor, recipe
 ### Lesson
 It is 11pm on release night and the full suite has been running for forty minutes when scenario 214 fails -- because the install profile broke an hour ago and nothing was watching. Every failure after that is noise from the same root cause. Run the cheapest, broadest tests first. If the foundation broke, you want the first failure to be the actionable one, three minutes in, not the two-hundredth, forty minutes in.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 The `01-website-base-requirements/` directory contains tests like "homepage loads", "admin login page renders", "system status report has zero errors". They run in 30 seconds. If they fail, the rest of the suite is skipped.
 
 ```gherkin
@@ -83,7 +77,7 @@ Reserve the lowest-numbered group for tests that take seconds and cover assumpti
 
 There is more happening in those two scenarios than the Gherkin shows. Every `Given I am on` navigation goes through webship-js's smartSettle -- fetch/XHR counters at zero, no pending timers, DOM quiet for 250ms -- so "homepage is reachable" really means "homepage loaded, finished its AJAX, and stopped mutating." And because webship-js watches the console on every step (`WEBSHIP_JS_ERROR_MODE` defaults to `warn`; flip it to `fail` for smoke runs, or tag the feature `@js-fail`), the smoke pass doubles as a JavaScript health check without a single extra step.
 
-**At scale:** the smoke gate is where this pattern pays for itself. At Vardot the same `@smoke` convention runs across every project pipeline, so one CI template serves all of them: stage one runs `--tags @smoke` and kills the build in under five minutes if red; stage two runs the full suite only on green. Across dozens of nightly pipelines, that single gate is the difference between burning forty runner-minutes per broken site and burning four.
+**At scale:** the smoke gate is where this pattern pays for itself. Across our projects the same `@smoke` convention runs across every project pipeline, so one CI template serves all of them: stage one runs `--tags @smoke` and kills the build in under five minutes if red; stage two runs the full suite only on green. Across dozens of nightly pipelines, that single gate is the difference between burning forty runner-minutes per broken site and burning four.
 
 ---
 
@@ -92,7 +86,7 @@ There is more happening in those two scenarios than the Gherkin shows. Every `Gi
 ### Lesson
 A test that drops the database is fine on `@local`. The same test on `@production` would be a career-limiting move -- and the scary part is how easy that move is: one wrong `LAUNCH_URL` in a CI variable and your destructive suite is pointed at the live site. Tag every scenario with the environments it is safe to run in, so the protection lives in the test itself instead of in everyone remembering to be careful.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @local @development
@@ -117,17 +111,17 @@ ENV=production cucumber-js --tags "@$ENV"
 
 Two details make this fail safe rather than merely tidy. Tags are an allow-list: under a positive tag filter, a scenario carrying no environment tag never runs in any pipeline -- so a forgotten tag means a skipped test, not a destructive one loose on production. And the target site comes from `LAUNCH_URL` -- webship-js reads it into `worldParameters.launchUrl`, defaulting to `http://localhost:8080` -- so one pipeline definition serves every environment by swapping two variables: `ENV` picks *which* scenarios run, `LAUNCH_URL` picks *where* they run. The pairing is the protection: the production pipeline physically cannot select a `@local`-only scenario, no matter whose finger slips.
 
-**At scale:** this is how one suite serves a whole fleet. At Vardot the CI template is identical across projects; only `ENV` and `LAUNCH_URL` differ per pipeline, and both live in CI variables rather than in the repo. Nobody edits a config file to point tests at a new environment -- which also means nobody fat-fingers one. And when a security review asks "what stops the destructive suite from reaching production?", the answer is a tag expression in version control, not a promise that everyone stays careful.
+**At scale:** this is how one suite serves a whole fleet. Across our projects the CI template is identical across projects; only `ENV` and `LAUNCH_URL` differ per pipeline, and both live in CI variables rather than in the repo. Nobody edits a config file to point tests at a new environment -- which also means nobody fat-fingers one. And when a security review asks "what stops the destructive suite from reaching production?", the answer is a tag expression in version control, not a promise that everyone stays careful.
 
 ---
 
 ## Recipe 528: The "Logged In As" Custom Step
 
 ### Lesson
-Open a feature file from the early Varbase suite and the first six lines of every scenario were identical: go to the login page, fill in the name, fill in the password, press the button, wait. Multiply by a few hundred scenarios and you are paying ten seconds of login per scenario and forcing every reviewer to re-read the same six lines until their eyes learn to skip them -- and eyes that skip the setup also skip the one scenario where the setup is subtly wrong, which is the one hiding the bug.
+Open a feature file from the early distribution suite and the first six lines of every scenario were identical: go to the login page, fill in the name, fill in the password, press the button, wait. Multiply by a few hundred scenarios and you are paying ten seconds of login per scenario and forcing every reviewer to re-read the same six lines until their eyes learn to skip them -- and eyes that skip the setup also skip the one scenario where the setup is subtly wrong, which is the one hiding the bug.
 
-### Pattern from Varbase
-Varbase ships a single custom step that handles the entire login flow:
+### Pattern from the Distribution
+The distribution ships a single custom step that handles the entire login flow:
 
 ```js
 Given(/^I am a logged in user with( the)*( username)* "([^"]*)?"( user)*$/,
@@ -151,11 +145,11 @@ Given I am a logged in user with the "Webmaster" user
 
 Build one custom step per long, repeated flow. Wrap the dance once; use the readable name everywhere. Login is the most common -- but the same pattern applies to "I have a published article", "I have an active reservation", "the cart contains 3 items". Each becomes a one-liner that reads like a domain sentence.
 
-Two implementation details in the Varbase step are worth stealing. The regex's optional groups (`( the)*`, `( username)*`) let one definition match several natural phrasings, so authors never have to memorise a single blessed wording. And the final `waitForSelector('.toolbar-user')` defines success as *an element that only exists when you are logged in* -- the step waits for evidence, not for time. When login gets slower, the step still passes; when login silently fails, the step fails right there instead of three steps later in some unrelated assertion.
+Two implementation details in that step are worth stealing. The regex's optional groups (`( the)*`, `( username)*`) let one definition match several natural phrasings, so authors never have to memorise a single blessed wording. And the final `waitForSelector('.toolbar-user')` defines success as *an element that only exists when you are logged in* -- the step waits for evidence, not for time. When login gets slower, the step still passes; when login silently fails, the step fails right there instead of three steps later in some unrelated assertion.
 
 If even one scripted login per scenario is too slow, webship-js 2.0 ships auth-state steps that save and restore Playwright's `storageState`: log in once, save the state, and every later scenario restores cookies and local storage in milliseconds. The custom step stays as the readable front door; the storage-state steps are the fast lane behind it.
 
-**At scale:** this step is the reason the login line reads identically on every Vardot project. The definition ships in the shared package; only the fixture file mapping labels like "Webmaster" to real credentials differs per site. A QA engineer who rotates across three projects in a week types the same sentence on all three -- and when one client adds a 2FA screen, the fix lands in one step file, not in forty copies of a login dance.
+**At scale:** this step is the reason the login line reads identically on every project we run. The definition ships in the shared package; only the fixture file mapping labels like "Webmaster" to real credentials differs per site. A QA engineer who rotates across three projects in a week types the same sentence on all three -- and when one client adds a 2FA screen, the fix lands in one step file, not in forty copies of a login dance.
 
 ---
 
@@ -164,7 +158,7 @@ If even one scripted login per scenario is too slow, webship-js 2.0 ships auth-s
 ### Lesson
 The staging password rotates on a Tuesday and forty scenarios go red at once. Someone greps the feature files and finds the old password hard-coded in thirty places, each pasted from the scenario before it. The fix eats an afternoon of find-and-replace -- and the same afternoon repeats at the next rotation, because the data lives *in* the scenarios instead of behind them.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```js
 // fixtures/users.js
@@ -195,7 +189,7 @@ Maintain a single fixture file for test data. Use environment variables for secr
 
 Notice the shape of the fixture: the key is a human label ("Webmaster", "Normal user"), the value is machine detail (account name, password, roles). Features speak only the label. That one level of indirection is what lets the suite survive credential rotation, environment differences, even a rename of the underlying account -- the Gherkin sentence `I am a logged in user with the "Webmaster" user` outlives all of it. And the `process.env.WEBMASTER_PASS || 'dD.123123ddd'` pattern gives you a safe local default and a CI override in the same line: developers run against a known local password, pipelines inject the real secret, and no production credential ever lands in the repo.
 
-**At scale:** standardise the labels, not the credentials. Every Vardot project has a "Webmaster", a "Content editor", and a "Normal user" -- different real accounts on every site, same labels everywhere. That convention makes feature files portable between projects, lets onboarding docs say "use the Webmaster fixture" instead of circulating passwords, and gives the security team exactly one answer to "where do test credentials live?": in each pipeline's secret store, injected as env vars.
+**At scale:** standardise the labels, not the credentials. Every project we run has a "Webmaster", a "Content editor", and a "Normal user" -- different real accounts on every site, same labels everywhere. That convention makes feature files portable between projects, lets onboarding docs say "use the Webmaster fixture" instead of circulating passwords, and gives the security team exactly one answer to "where do test credentials live?": in each pipeline's secret store, injected as env vars.
 
 ---
 
@@ -204,7 +198,7 @@ Notice the shape of the fixture: the key is a human label ("Webmaster", "Normal 
 ### Lesson
 The create form has a test. The edit form has a test. Both pass, and the bug ships anyway -- because it only appears when an editor creates an article, then edits it, then unpublishes it, and the unpublish drops the revision the edit just made. The bugs that matter happen at workflow seams, and a suite built only from single-action scenarios never crosses a seam.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @content-management @local @development
@@ -241,7 +235,7 @@ When in doubt, mirror what a human would do. A 20-step scenario that follows a u
 ### Lesson
 Five scenarios in a feature, and each one opens with the same two lines of setup. The duplication looks harmless until the admin path changes and the fix is a five-line diff that should have been one -- or until a new scenario quietly gets the setup slightly wrong and spends six months testing a different page than its siblings.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 Feature: Admin content management
@@ -276,7 +270,7 @@ Remember what `Background:` is not: it is not run-once setup. It executes before
 ### Lesson
 Your commit changes one stylesheet, and CI makes you wait forty minutes while 500 scenarios re-verify the password-reset flow. By Thursday, developers are merging without waiting for green -- and once people stop waiting for the suite, the suite has stopped doing its job. A suite that can only run all-or-nothing will eventually run as nothing.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```bash
 # Full suite (nightly)
@@ -308,14 +302,14 @@ Wire each tag to a CI workflow. The result is a test suite that's responsive at 
 
 One thing the taxonomy gives you that is easy to miss: in webship-js, tags don't just *select* scenarios, they change how scenarios *run*. `@screenshots` switches on per-step capture, `@video` forces a recording, `@js-fail` makes any console error fail the scenario, and `@no-video` and `@js-off` switch those back off. So `cucumber-js --tags @flaky` doesn't just isolate your problem children -- tag those same scenarios `@video @screenshots` and the next run comes back with full forensics, no config edits anywhere.
 
-**At scale:** the taxonomy is only useful if it is the *same* taxonomy everywhere. Vardot fixed the tag names once, org-wide, and every project inherits them -- which means one CI template serves every repo, a QA lead can ask "show me @smoke across all thirty sites" and get a real answer, and an engineer borrowed from another team already knows what `@flaky` means before they open the README. The worst version of tagging is each project inventing its own dialect.
+**At scale:** the taxonomy is only useful if it is the *same* taxonomy everywhere. We fixed the tag names once, org-wide, and every project inherits them -- which means one CI template serves every repo, a QA lead can ask "show me @smoke across all thirty sites" and get a real answer, and an engineer borrowed from another team already knows what `@flaky` means before they open the README. The worst version of tagging is each project inventing its own dialect.
 
 ---
 
 ## Recipe 533: The Three-File Setup
 
 ### Lesson
-The third project you onboard is where layout drift starts to bite: the first repo keeps step definitions in `tests/steps/`, the second in `features/support/`, the third somewhere only its author remembers. The new hire's first PR puts files in the wrong directory because there was no right one. A real Varbase test project has exactly three top-level pieces, and every project keeps them in the same place:
+The third project you onboard is where layout drift starts to bite: the first repo keeps step definitions in `tests/steps/`, the second in `features/support/`, the third somewhere only its author remembers. The new hire's first PR puts files in the wrong directory because there was no right one. A real distribution test project has exactly three top-level pieces, and every project keeps them in the same place:
 
 ```
 cucumber.js                  ─ Cucumber runtime config
@@ -341,7 +335,7 @@ Don't over-architect. Three top-level config files, one step-definitions directo
 
 This layout is not just convention -- it is what webship-js's defaults already expect. The stock `cucumber.js` profile loads steps from `tests/step-definitions/**/*.js`, features from `tests/features/**/*.feature`, and writes the JSON report to `tests/reports/cucumber_report.json`, with a 45-second step timeout. The stock `playwright.config.ts` reads `BROWSER`, `HEADLESS`, and `SLOW_MO` from the environment. Keep the standard shape and your per-project configuration shrinks to a handful of env vars; fight the shape and every project grows a bespoke config somebody has to maintain forever.
 
-**At scale:** identical layout is an onboarding feature. At Vardot, anyone who has touched one suite can open any other repo and know where the features, steps, and reports live before the clone finishes. Project differences are expressed in env vars -- `LAUNCH_URL`, `BROWSER`, credentials -- never in moved directories. When something genuinely must differ structurally, write down why, because that difference will tax every engineer who visits the repo after you.
+**At scale:** identical layout is an onboarding feature. Across our projects, anyone who has touched one suite can open any other repo and know where the features, steps, and reports live before the clone finishes. Project differences are expressed in env vars -- `LAUNCH_URL`, `BROWSER`, credentials -- never in moved directories. When something genuinely must differ structurally, write down why, because that difference will tax every engineer who visits the repo after you.
 
 ---
 
@@ -350,7 +344,7 @@ This layout is not just convention -- it is what webship-js's defaults already e
 ### Lesson
 The disk fills up on a Friday night, the files directory turns read-only, and nothing visibly breaks -- pages render, login works, the suite stays green. Monday morning an editor tries to upload an image and the support queue lights up. Drupal's status report had been flagging the problem all weekend; nobody was looking at it. That report aggregates DB connectivity, file permissions, module health, and update availability into one page -- which makes it one page a robot should read every night.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @smoke @local @development @staging @production
@@ -378,7 +372,7 @@ The scenario is two assertions, but each is wider than it looks. `I should not s
 ### Lesson
 A deploy goes out with a broken template on the search page. Every test passes -- because every test starts at the homepage and follows the happy paths, and none of them ever visits `/search`. The first person to find the white screen is a visitor, the second is your client, and the third, finally, is you. Half of acceptance testing is "this page renders without exploding." Don't underestimate it.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @smoke
@@ -414,7 +408,7 @@ The outline earns more than it shows. Each `Given I am on "<path>"` runs through
 ### Lesson
 A permissions refactor lands, and in review someone asks the simple question: "can a Content editor still reach /admin/people?" Nobody knows. Answering by hand means logging in as four different users and clicking through every admin path -- so nobody does, and the regression ships. "Who can access what" is the most regression-prone area in any CMS precisely because checking it manually is tedious enough that humans skip it.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 Scenario Outline: <role> access to <path>
@@ -451,7 +445,7 @@ The negative rows matter more than the positive ones. A role that *gains* access
 ### Lesson
 The incident review is the worst possible moment to learn your audit log stopped recording two releases ago. Audit trails fail silently by nature -- no user complains, no page breaks, the table just quietly stops growing. Sensitive systems need an audit trail, and the audit trail itself needs a test, because the day you consult it is the day you cannot afford it to be empty.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @audit @local @development
@@ -483,7 +477,7 @@ Note the structure: the scenario *causes* an event as one identity, then *verifi
 ### Lesson
 The mobile team builds against your JSON-API. Six months later a module update renames a field, their app breaks on launch, and you find out from their bug report -- filed after their users filed theirs. Nothing in your UI suite noticed, because your UI never reads that field. A REST API contract is a contract whether you wrote it or someone else did, and the side that can test it cheapest is yours.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @api @local @development @staging
@@ -500,9 +494,9 @@ Scenario: JSON-API exposes articles
 
 For every JSON-API resource, write a contract test that asserts: response code, the presence of `data`, the presence of canonical `links`, and the absence of `errors`. If the contract drifts, the test fails. Stakeholders who depend on the API get a heads-up before they file a bug.
 
-The block above shows the Behat-era phrasing from the Varbase suite; webship-js 2.0 runs API scenarios through axios with no browser involved, which makes them the fastest tests you own. The modern shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
+The block above shows the Behat-era phrasing from the distribution suite; webship-js 2.0 runs API scenarios through axios with no browser involved, which makes them the fastest tests you own. The modern shape: `Given the API base URL is "..."` to point at the service, `Given I set header "H" with value "V"` for the auth token, then `Then the API response code should be 200` plus JSON-pointer assertions like `Then the JSON response should have "/data" equal to value` -- pointers reach into nested structures without brittle string matching. Either way, assert the *shape* (data, links, no errors), not the full payload: contract tests that pin every byte break on every harmless change, and tests that cry wolf get ignored.
 
-**At scale:** contract tests are the cheapest cross-team insurance you can buy. Tag them `@api`, run them on every backend deploy -- no browser, so they cost seconds -- and publish the report where the consuming teams can see it. At Vardot, the JSON-API contract checks are what let a distribution update roll out to client sites without a round of "did this break your integration?" emails.
+**At scale:** contract tests are the cheapest cross-team insurance you can buy. Tag them `@api`, run them on every backend deploy -- no browser, so they cost seconds -- and publish the report where the consuming teams can see it. In our projects, the JSON-API contract checks are what let a distribution update roll out to client sites without a round of "did this break your integration?" emails.
 
 ---
 
@@ -511,7 +505,7 @@ The block above shows the Behat-era phrasing from the Varbase suite; webship-js 
 ### Lesson
 A designer reorders the admin toolbar, ships it, and the product tour now anchors its third tooltip to empty space. No error fires, no test fails, no log line appears -- a tour pointing at nothing is, to every machine involved, working as intended. You learn about it months later from a customer-success call, after every new user in between took a broken first-run experience as their introduction to your product.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @tour
@@ -519,7 +513,7 @@ Scenario: Admin tour runs end-to-end
   Given I am a logged in user with the "Webmaster" user
   When I am on "/admin"
   And I click "Tour"
-  Then I should see "Welcome to Varbase" in the tour
+  Then I should see "Welcome to the site" in the tour
   When I click next button in tour
   Then I should see "Manage content" in the tour
   When I click next button in tour
@@ -542,7 +536,7 @@ The custom step is the load-bearing decision here. `click next button in tour` h
 ### Lesson
 No developer manually tests "Remember me" -- doing it honestly means closing the browser and coming back tomorrow, or thirty days from now. So the checkbox ships, the persistent cookie silently never gets set, and the bug lives for a quarter until a pattern surfaces in support tickets: "the site keeps logging me out." Easy to write, impossible to test by clicking around. Exactly the kind of feature automation exists for.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @auth @local @development
@@ -571,7 +565,7 @@ The trick in the scenario is simulating time instead of waiting for it: delete t
 ### Lesson
 A deploy swaps the mail backend, the password-reset email silently stops sending, and the users who hit the bug are by definition the ones who cannot log in to complain. They retry, fail, and leave. Password reset is the single most-tested feature in any auth system and the single most-broken after a deploy goes wrong -- because it spans the app, the queue, and the mail service, and most suites only test the first third.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @auth @local @development
@@ -602,7 +596,7 @@ Test the request half always. Test the email-receipt half whenever you have a lo
 ### Lesson
 WYSIWYG editors have a thousand small ways to break. The fix for one breaks two more. Test the editor as a workflow, not a widget.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @content-management
@@ -633,7 +627,7 @@ For every rich-text editor, write a round-trip test. The bug it catches is the o
 ### Lesson
 File uploads sit at the seam between browser, app server, and storage backend. The seam leaks regularly.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @media @local @development
@@ -668,7 +662,7 @@ Test uploads end-to-end. Don't stop at "the file uploaded" -- assert the derivat
 ### Lesson
 Admin tools that switch users (masquerade, switch-user, sudo-to) need a test because they're exactly the kind of feature that breaks without anyone noticing.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @admin @local @development
@@ -696,7 +690,7 @@ For any "switch user" admin tool, write a switch-and-return scenario. Test what 
 ### Lesson
 "Cache invalidation is one of two hard things in computer science." It's also one of two regression hotspots.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @cache @local @development
@@ -723,8 +717,8 @@ Identify the listing pages that should refresh when a piece of content changes. 
 ### Lesson
 A test that passes in Chromium and fails in WebKit is a real bug. Catch it before users do.
 
-### Pattern from Varbase
-The Varbase CI matrix runs the smoke suite across three browsers:
+### Pattern from the Distribution
+The distribution's CI matrix runs the smoke suite across three browsers:
 
 ```yaml
 strategy:
@@ -745,14 +739,14 @@ Run smoke-tagged scenarios across all three Playwright browsers. Run the full su
 ### Lesson
 A Drupal update path can break in ways unit tests can't detect. The only protection is to actually run the update and see what survives.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @update-path @local
 Scenario: Update from 10.0 to 10.1 preserves content
-  Given I am running Varbase 10.0
+  Given I am running version 10.0
   And there are 5 published articles
-  When I update to Varbase 10.1
+  When I update to version 10.1
   And I am on "/blog"
   Then I should see 5 published articles
   And I should not see "There was an error executing the update"
@@ -771,7 +765,7 @@ For any product with an update path (CMS, framework, library), build a regressio
 ### Lesson
 A test that passes too slowly is also a kind of bug. Catch large regressions in performance.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```gherkin
 @performance @smoke
@@ -795,7 +789,7 @@ Add a small set of performance-sentinel scenarios. They shouldn't replace real p
 ### Lesson
 A page with an `<img>` whose `src` returns 404 is broken from the user's perspective. The page still renders, so no other test catches it.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```js
 Then(/^there should be no broken images$/, async function() {
@@ -828,7 +822,7 @@ Add the "no broken images" assertion to every smoke scenario. The 10 lines of cu
 ### Lesson
 Before a release, you want one fast, comprehensive sweep that confirms the basics. Build it as a tagged collection.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```bash
 # Pre-release check
@@ -848,8 +842,8 @@ Define what "safe to release" means in your project and tag the scenarios that p
 ### Lesson
 A test suite that runs scenarios serially scales as O(N). One in parallel scales as O(N/cores). Big difference at 500 scenarios.
 
-### Pattern from Varbase
-The Varbase CI matrix shards scenarios across 4 parallel jobs by feature directory. Each job runs ~125 scenarios in 7-9 minutes. Total wall time: 9 minutes for the full suite vs 36 minutes serial.
+### Pattern from the Distribution
+The distribution's CI matrix shards scenarios across 4 parallel jobs by feature directory. Each job runs ~125 scenarios in 7-9 minutes. Total wall time: 9 minutes for the full suite vs 36 minutes serial.
 
 ### Recipe
 
@@ -862,8 +856,8 @@ When your suite passes 50 scenarios, look at parallelisation. Cucumber-js's `--p
 ### Lesson
 A scenario that tests three things will, on failure, give you three guesses about which thing broke. A scenario that tests one thing will tell you exactly.
 
-### Pattern from Varbase
-Every Varbase scenario answers one question. The scenario name reads as the question:
+### Pattern from the Distribution
+Every distribution scenario answers one question. The scenario name reads as the question:
 
 ```
 Scenario: User can request a password reset
@@ -890,8 +884,8 @@ When the scenario name doesn't fit on one line, split. When the scenario has mor
 ### Lesson
 Production code is DRY (Don't Repeat Yourself). Test code is DAMP (Descriptive And Meaningful Phrases). The two have different rules.
 
-### Pattern from Varbase
-Varbase tests repeat short fragments deliberately:
+### Pattern from the Distribution
+The distribution's tests repeat short fragments deliberately:
 
 ```gherkin
 And I press "Save"
@@ -911,7 +905,7 @@ Repeat short, readable phrases across scenarios. Extract only when the extractio
 ### Lesson
 Test data living in JSON files is fine until you need to derive one record from another, or compute a timestamp, or branch by environment. Then you want code.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 
 ```js
 // fixtures/articles.js
@@ -944,8 +938,8 @@ When fixture JSON starts repeating itself or needs computed values, move to fact
 ### Lesson
 Every bug you fix is a lesson. Capture it as a test before you fix the bug.
 
-### Pattern from Varbase
-Varbase's `tests/features/regressions/` directory has a feature per closed bug:
+### Pattern from the Distribution
+The distribution's `tests/features/regressions/` directory has a feature per closed bug:
 
 ```
 regressions/
@@ -965,7 +959,7 @@ Adopt the convention. The next time someone files a bug, write the reproduction 
 ## Recipe 556: The Webship-js Origin Story
 
 ### Lesson
-We did not set out to build webship-js. We set out to test Varbase. Webship-js is what we extracted from the Varbase test rig once we noticed we were rebuilding the same thing every time a new project started.
+We did not set out to build webship-js. We set out to test a distribution. Webship-js is what we extracted from its test rig once we noticed we were rebuilding the same thing every time a new project started.
 
 The pattern recurred:
 
@@ -996,20 +990,20 @@ When you write a step, ask: does the step name describe user behaviour or framew
 
 ---
 
-## Recipe 558: The Vardot Stack as Reference Implementation
+## Recipe 558: Our Own Stack as Reference Implementation
 
 ### Lesson
-We use webship-js on every Vardot project. The Vardot stack is, in effect, the reference implementation -- the codebase we hit every edge case against.
+We use webship-js on every project we run. Our stack is, in effect, the reference implementation -- the codebase we hit every edge case against.
 
 If you want to see webship-js in production, look at:
 
-- The Varbase 10.1.x test suite (Drupal 10)
-- The Varbase 11.0.x project test suite (Drupal 11)
-- Vardot client projects (private, but the patterns are documented here)
+- The distribution's test suite on Drupal 10
+- Its project test suite on Drupal 11
+- Client projects (private, but the patterns are documented here)
 
 ### Recipe
 
-When you adopt webship-js, treat the Varbase test suite as your reading room. The patterns we ship in this book are the ones we'd adopt in any new project, distilled from years of running Varbase tests. Adapt, don't copy verbatim -- but the shape will help you start.
+When you adopt webship-js, treat a mature distribution's test suite as your reading room. The patterns we ship in this book are the ones we'd adopt in any new project, distilled from years of running distribution tests. Adapt, don't copy verbatim -- but the shape will help you start.
 
 ---
 
@@ -1024,7 +1018,7 @@ Three things we got wrong in the early days:
 
 ### Recipe
 
-If your suite resembles any of those three early-Varbase patterns, plan a migration. The cost is real but bounded; the payoff is permanent.
+If your suite resembles any of those three early patterns, plan a migration. The cost is real but bounded; the payoff is permanent.
 
 ---
 
@@ -1033,7 +1027,7 @@ If your suite resembles any of those three early-Varbase patterns, plan a migrat
 ### Lesson
 A test suite is a long-term asset. The patterns that matter most aren't the clever ones; they're the boring ones. Naming conventions. Tag taxonomies. Stable fixtures. Predictable file structure. Small scenarios. Readable failures.
 
-### Pattern from Varbase
+### Pattern from the Distribution
 Ten years in, the suite that started as one developer's Behat experiment has run on every CI run for thousands of releases. The patterns that survived are in this chapter. The ones that didn't -- single-file mega-features, mocked DBs, complex inheritance hierarchies in step definitions -- got refactored out years ago.
 
 ### Recipe
@@ -1042,4 +1036,4 @@ Build for the version of yourself who maintains the suite three years from now. 
 
 ---
 
-We learned a lot by experimenting and working on Varbase. Every recipe in this book carries some fingerprint of that experience -- the patterns kept, the patterns discarded, and the surprises that taught us how acceptance testing actually works in production. If you only adopt one chapter into your own practice, make it this one.
+We learned a lot by experimenting and working on that distribution. Every recipe in this book carries some fingerprint of that experience -- the patterns kept, the patterns discarded, and the surprises that taught us how acceptance testing actually works in production. If you only adopt one chapter into your own practice, make it this one.

@@ -972,7 +972,7 @@ Feature: Tabbed Modal
     # Go back to first tab and make changes
     When I click "General" in the modal
     And wait 1s
-    And I fill in "First Name" with "Rajab"
+    And I fill in "First Name" with "Jane"
     And I click "Save" in the modal
     And wait for AJAX to finish
     Then I should not see a modal dialog
@@ -985,7 +985,7 @@ The tab clicks are scoped (`click "Security" in the modal`), so a page that also
 
 Two details make this scenario stronger than a simple tab walk. First, each tab switch is followed by assertions on fields that exist *only* in that pane -- "Current Password" can only mean the Security tab rendered, not merely highlighted its tab button. Second, inactive panes typically keep their fields in the DOM but hidden, and `fill in` targets the visible match -- which is why the scenario navigates back to General *before* typing the first name. Fill while the wrong tab is active and the step either finds nothing or, worse, a hidden duplicate.
 
-The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then I should see "Rajab" value in the "First Name" input element` before saving.
+The ending carries the real verdict: filling on tab one, after visiting tabs two and three, then saving and seeing "Profile updated" proves edits survive tab switches -- the exact thing the wipe-on-switch bug breaks. If your team has been bitten by that bug before, extend the pattern: type on General, visit Security, come back, and assert the value is still in the field with `Then I should see "Jane" value in the "First Name" input element` before saving.
 
 ---
 

@@ -4,7 +4,7 @@ This book was written by three of the five Natshah siblings -- Rajab, Tasneem, a
 
 ## Rajab Natshah
 
-Lead author of this book and the original author of webship-js, which he created in 2021. A Drupal contributor since 2011 and a senior engineer / Technical Product Lead at **Vardot**, he was ranked among the top Drupal contributors worldwide for his work readying **Varbase** -- the enterprise distribution he maintains -- for Drupal 9. His public profile spans more than a hundred maintained modules and tools, from Behat UI and Cucumber UI to Bootstrap Layout Builder, and now webship-js on Playwright and Cucumber-js. He is a founder of **Webship.co** and a long-time community mentor and conference speaker.
+Lead author of this book and the original author of webship-js, which he created in 2021. A Drupal contributor since 2011 and a senior engineer and Technical Product Lead, he was ranked among the top Drupal contributors worldwide for his work readying a leading enterprise Drupal distribution for Drupal 9. His public profile spans more than a hundred maintained modules and tools, from Behat UI and Cucumber UI to Bootstrap Layout Builder, and now webship-js on Playwright and Cucumber-js. He is a founder of **Webship.co** and a long-time community mentor and conference speaker.
 
 - GitHub: [github.com/RajabNatshah](https://github.com/RajabNatshah) · Drupal.org: [drupal.org/u/rajab-natshah](https://www.drupal.org/u/rajab-natshah) · Webship.co: [webship.co](https://webship.co)
 

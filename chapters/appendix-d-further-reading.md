@@ -311,16 +311,6 @@ Articles by Rajab Natshah and the Webship team on automated functional acceptanc
 
 The webship-js source, the AI agent, the Claude plugin, the skill set, the example automated-testing repo, and the documentation. Read the example repos for production-grade Gherkin patterns.
 
-### Vardot/varbase Test Suite
-**<https://github.com/Vardot/varbase/tree/10.1.x/tests/features/varbase>**
-
-The Varbase acceptance suite (covered in Chapter 47). A fresh Varbase 11 install ships a fifteen-group test matrix, from base requirements through content, workflow, AI authoring, and a dedicated quality group. One of the most-tested Drupal distributions in the wild; reading the feature files is a free seminar in Gherkin patterns.
-
-### Vardot/varbase-project Test Suite
-**<https://github.com/Vardot/varbase-project/tree/11.0.x/tests/features>**
-
-The Drupal 11 evolution of the same suite. Demonstrates upgrade-path testing patterns and modernised conventions.
-
 ### webshipco/webshipco-automated-testing
 **<https://github.com/webshipco/webshipco-automated-testing>**
 

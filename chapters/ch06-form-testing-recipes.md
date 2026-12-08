@@ -23,10 +23,10 @@ Feature: Text Input
     When I go to "/register"
 
     # Standard text input
-    And I fill in "First Name" with "Rajab"
+    And I fill in "First Name" with "Jane"
 
     # Email input
-    And I fill in "Email" with "rajab@example.com"
+    And I fill in "Email" with "jane@example.com"
 
     # Password input
     And I fill in "Password" with "SecureP@ss123"
@@ -35,7 +35,7 @@ Feature: Text Input
     And I fill in "Phone" with "+962-79-1234567"
 
     # URL input
-    And I fill in "Website" with "https://natshah.com"
+    And I fill in "Website" with "https://example.com"
 
     And I press "Register"
     And wait for AJAX to finish
@@ -44,7 +44,7 @@ Feature: Text Input
 
 **How It Works:**
 
-`When I fill in "First Name" with "Rajab"` resolves the field **label-first**, then falls back to id, name, and placeholder:
+`When I fill in "First Name" with "Jane"` resolves the field **label-first**, then falls back to id, name, and placeholder:
 
 ```
 ┌────────────────────────────────────────────────────────────────┐
@@ -71,12 +71,12 @@ Two variants worth knowing. For long forms, the table form fills everything in o
 
 ```gherkin
 When I fill in the following:
-  | First Name | Rajab               |
-  | Email      | rajab@example.com   |
+  | First Name | Jane                |
+  | Email      | jane@example.com    |
   | Phone      | +962-79-1234567     |
 ```
 
-And when a field genuinely has no usable label -- custom widgets, generated markup -- you can target a test attribute directly: `When I fill in "user-email" with "rajab@example.com" by its "data-test" attribute`.
+And when a field genuinely has no usable label -- custom widgets, generated markup -- you can target a test attribute directly: `When I fill in "user-email" with "jane@example.com" by its "data-test" attribute`.
 
 **At scale:** Across many projects, the rule that pays for itself is: fill by label, and if there is no label, that is a bug to file -- not a CSS selector to write. Unlabeled inputs fail accessibility audits too (Chapter 15), so the test convention and the a11y requirement reinforce each other. Teams that adopt `data-test` attributes as the agreed fallback get a second win: frontend developers know exactly which attributes the test suite depends on, and code review can protect them.
 
@@ -420,7 +420,7 @@ This is more reliable than trying to type into the editor, because keyboard inpu
 
 Setting content through the editor's own API also means the editor's change events fire, so "unsaved changes" warnings, autosave timers, and character counters all behave as if a human had typed. Those autosave timers, by the way, are exactly the kind of `setTimeout` work that `window.__webshipPendingTimers` tracks -- which is why webship-js's settle logic does not move on while the editor is still mid-autosave.
 
-**At scale:** Rich text editors are where CMS portfolios feel version drift first. We learned this maintaining tests across dozens of Varbase sites: a CKEditor major upgrade changes the DOM completely, and every suite that poked at editor internals with CSS selectors broke at once -- while suites using the field-name step kept passing, because the step targets the field, not the editor's markup. Keep editor interaction behind this one step, and an editor upgrade becomes one framework update instead of fifty broken feature files.
+**At scale:** Rich text editors are where CMS portfolios feel version drift first. We learned this maintaining tests across dozens of sites on one distribution: a CKEditor major upgrade changes the DOM completely, and every suite that poked at editor internals with CSS selectors broke at once -- while suites using the field-name step kept passing, because the step targets the field, not the editor's markup. Keep editor interaction behind this one step, and an editor upgrade becomes one framework update instead of fifty broken feature files.
 
 ### Recipe 56: Mixing Rich Text with Regular Fields
 
@@ -549,7 +549,7 @@ Feature: Contact Form
 
     # Fill all fields
     And I fill in "Name" with "Tester Demo"
-    And I fill in "Email" with "rajab@example.com"
+    And I fill in "Email" with "jane@example.com"
     And I select "Technical Support" from "Department"
     And I fill in "Subject" with "Question about testing"
     And I fill in "Message" with "How do I test modals with webship-js?"
@@ -591,7 +591,7 @@ Feature: Required Field Validation
   Scenario: Submit form with partial data
     Given I am on homepage
     When I go to "/contact"
-    And I fill in "Name" with "Rajab"
+    And I fill in "Name" with "Jane"
     And I press "Send Message"
     Then I should not see "Name is required"
     And I should see "Email is required"
@@ -699,8 +699,8 @@ Feature: Registration Wizard
     # Step 2: Personal Information
     Then I should see "Step 2 of 3"
     And I should see "Personal Information"
-    When I fill in "First Name" with "Rajab"
-    And I fill in "Last Name" with "Natshah"
+    When I fill in "First Name" with "Jane"
+    And I fill in "Last Name" with "Doe"
     And I select "Canada" from "Country"
     And I press "Next"
     And wait for AJAX to finish
@@ -715,7 +715,7 @@ Feature: Registration Wizard
     And wait for AJAX to finish
 
     # Confirmation
-    Then I should see "Welcome, Rajab!"
+    Then I should see "Welcome, Jane!"
     And I should see "Your account has been created"
 ```
 
@@ -723,7 +723,7 @@ Feature: Registration Wizard
 
 The pattern is **assert, act, assert**: confirm you are on the step you think you are on (`Then I should see "Step 1 of 3"`) *before* filling anything, then fill, advance, and confirm the next step. Without those position assertions, a wizard that silently fails to advance produces the worst kind of failure -- the test types step 2's data into step 1's fields and reports an error three steps away from the actual bug. Each `wait for AJAX to finish` covers the step transition, which on most wizards is an AJAX save; webship-js's AJAX counter ensures the next assertion only runs once the new step has actually rendered.
 
-The final assertion -- "Welcome, Rajab!" -- closes the loop: data entered at step 2 surfaces after step 3, proving the wizard carried state across all transitions, not just displayed three screens.
+The final assertion -- "Welcome, Jane!" -- closes the loop: data entered at step 2 surfaces after step 3, proving the wizard carried state across all transitions, not just displayed three screens.
 
 **At scale:** One long scenario per wizard is the right call -- resist splitting it into per-step scenarios, because steps 2 and 3 cannot be reached without doing step 1 anyway, and three scenarios that each replay the prefix cost triple the runtime for the same coverage. The wizard is a single user behaviour: getting registered. Tag it `@critical` and let it block releases; a broken registration wizard is a stop-everything bug on any project.
 
@@ -745,7 +745,7 @@ Feature: Wizard Navigation
     And wait for AJAX to finish
 
     # Fill Step 2
-    And I fill in "First Name" with "Rajab"
+    And I fill in "First Name" with "Jane"
     And I press "Next"
     And wait for AJAX to finish
 
@@ -754,7 +754,7 @@ Feature: Wizard Navigation
     And wait for AJAX to finish
     Then I should see "Step 2 of 3"
     # First Name should still be filled
-    Then I should see "Rajab" value in the "First Name" input element
+    Then I should see "Jane" value in the "First Name" input element
 
     # Go back to Step 1
     When I press "Previous"
@@ -766,7 +766,7 @@ Feature: Wizard Navigation
 
 **How It Works:**
 
-The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `"Rajab" value in the "First Name" input element` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
+The crucial assertions here are the **value** checks, not the step indicators. "Step 2 of 3" appearing proves navigation works; `"Jane" value in the "First Name" input element` proves the wizard re-hydrated the field from wherever it stores in-progress state. Those are separate mechanisms, and the second one is the one that breaks. The test walks back through *every* step it visited, because wizards commonly persist the most recent step's data and lose the earlier ones -- a partial bug that a single Previous click would miss.
 
 ### Recipe 65: Conditional Form Fields
 

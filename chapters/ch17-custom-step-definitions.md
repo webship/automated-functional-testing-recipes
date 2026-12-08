@@ -318,8 +318,8 @@ Then('the user list should contain:', async function (table) {
 Feature: User Profile
   Scenario: Fill profile form
     When I fill in the profile form with:
-      | First Name | Rajab         |
-      | Last Name  | Natshah       |
+      | First Name | Jane          |
+      | Last Name  | Doe           |
       | Email      | r@example.com |
       | Phone      | +1234567890   |
 
@@ -346,7 +346,7 @@ Feature: User Profile
 
 **How It Works:** When the last argument of a Gherkin step is a table, Cucumber passes a `DataTable` object as the final parameter of your function -- after any `{string}`/`{int}` captures. The method you call decides the shape: `raw()` for key-value pairs (loop over `[field, value]`), `hashes()` for multi-column tables where the first row is treated as headers and each following row becomes an object. The profile-form step delegates each row to `getByLabel(field).fill(value)`, which is the same label-first resolution the built-in `When I fill in "Label" with "value"` step uses -- the table is just a loop around the behavior testers already know. The verify step shows the matching read-side pattern: scope a `tr` by the name column, then assert the role text inside that row only.
 
-**At scale:** Tables are the cheapest way to keep product owners inside the feature files. At Vardot, the registration scenarios that survived years of Varbase releases were the table-driven ones -- when a field was added, a BA edited one table row in a pull request and never touched JavaScript. Also remember webship-js already ships `When I fill in the following:` as a built-in; write a custom table step only when you need behavior the built-in does not cover, like custom widgets or per-field validation checks.
+**At scale:** Tables are the cheapest way to keep product owners inside the feature files. The registration scenarios that survived years of distribution releases were the table-driven ones -- when a field was added, a BA edited one table row in a pull request and never touched JavaScript. Also remember webship-js already ships `When I fill in the following:` as a built-in; write a custom table step only when you need behavior the built-in does not cover, like custom widgets or per-field validation checks.
 
 ---
 

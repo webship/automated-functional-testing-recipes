@@ -489,7 +489,7 @@ Feature: Bulk User Import
     When I go to "/admin/users/import"
     And I fill in the form with the following data:
       | First Name | Last Name | Email              | Role   |
-      | Rajab      | Natshah   | rajab@example.com  | admin  |
+      | Jane       | Doe       | jane@example.com   | admin  |
       | Ahmad      | Ali       | ahmad@example.com  | editor |
       | Sara       | Hassan    | sara@example.com   | viewer |
     And I press "Import Users"
@@ -499,7 +499,7 @@ Feature: Bulk User Import
 
 **How It Works:**
 
-The table rows after the step are not parsed by Cucumber into anything magical -- they arrive in the step definition as a DataTable object, and calling `.hashes()` on it gives you an array of plain objects keyed by the header row (`{ 'First Name': 'Rajab', 'Last Name': 'Natshah', ... }`). That is the whole mechanism. Which means multi-column tables like this one need a custom step definition to consume them: `I fill in the form with the following data:` is exactly that kind of step, and Chapter 17 shows you how to write it in a few lines. For the simpler two-column case -- field name and value -- you do not need custom code at all: the built-in `When I fill in the following:` step takes a key-value table and runs each row through the same label-first field resolution as a normal fill step.
+The table rows after the step are not parsed by Cucumber into anything magical -- they arrive in the step definition as a DataTable object, and calling `.hashes()` on it gives you an array of plain objects keyed by the header row (`{ 'First Name': 'Jane', 'Last Name': 'Doe', ... }`). That is the whole mechanism. Which means multi-column tables like this one need a custom step definition to consume them: `I fill in the form with the following data:` is exactly that kind of step, and Chapter 17 shows you how to write it in a few lines. For the simpler two-column case -- field name and value -- you do not need custom code at all: the built-in `When I fill in the following:` step takes a key-value table and runs each row through the same label-first field resolution as a normal fill step.
 
 The payoff is in the failure report. When the import drops a column, the failed scenario prints the table exactly as written -- the product owner reads the same three rows they specified and sees which user came out wrong. No log spelunking required.
 
@@ -516,9 +516,9 @@ Feature: User Profile
   Scenario: Update profile information
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
-    And I fill in "First Name" with "Rajab"
-    And I fill in "Last Name" with "Natshah"
-    And I fill in "Email" with "rajab@example.com"
+    And I fill in "First Name" with "Jane"
+    And I fill in "Last Name" with "Doe"
+    And I fill in "Email" with "jane@example.com"
     And I fill in "Phone" with "+962-79-1234567"
     And I select "Canada" from "Country"
     And I fill in "Bio" with "Software engineer and BDD enthusiast"
@@ -534,9 +534,9 @@ That version works, and each `And I fill in` step is explicit. But webship-js 2.
     Given I am a logged in user with the "admin" user
     When I go to "/profile/edit"
     And I fill in the following:
-      | First Name | Rajab                                |
-      | Last Name  | Natshah                              |
-      | Email      | rajab@example.com                    |
+      | First Name | Jane                                 |
+      | Last Name  | Doe                                  |
+      | Email      | jane@example.com                     |
       | Phone      | +962-79-1234567                      |
       | Bio        | Software engineer and BDD enthusiast |
     And I select "Canada" from "Country"
@@ -553,7 +553,7 @@ Two practical notes. The select stays outside the table because dropdowns go thr
 
 ### Recipe 11: Multi-Column Data Tables for Verification
 
-**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "Ahmad" is on the row that says "admin" and "Rajab" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
+**Problem:** The user list shows the right names and the right roles, the test passes, and the page is still wrong -- because "Ahmad" is on the row that says "admin" and "Jane" is the one marked "editor". Plain text assertions check that words exist somewhere on the page; they say nothing about which row a word sits in. The day this bites is the day someone clicks "Delete" next to the wrong account because the table rendered shifted by one row -- and your green suite swore everything was fine.
 
 **Solution:**
 
@@ -563,7 +563,7 @@ Feature: User List
     Given I am a logged in user with the "admin" user
     When I go to "/admin/users"
     And wait for AJAX to finish
-    Then I should see "Rajab"
+    Then I should see "Jane"
     And I should see "admin"
     And I should see "Ahmad"
     And I should see "editor"
@@ -576,13 +576,13 @@ For row-specific verification:
     Given I am a logged in user with the "admin" user
     When I go to "/admin/users"
     And wait for AJAX to finish
-    Then I should see "Edit" in "Rajab" row
-    And I should see "Delete" in "Rajab" row
+    Then I should see "Edit" in "Jane" row
+    And I should see "Delete" in "Jane" row
 ```
 
 **How It Works:**
 
-The two solutions test different claims. The first scenario's `I should see` steps assert presence: each piece of text exists somewhere in the visible page. Four passing assertions there still cannot tell you that "Rajab" and "admin" share a row. The row-scoped step closes that gap: `I should see "Edit" in "Rajab" row` first locates the table row whose text contains "Rajab", then runs the assertion inside that row only. You are no longer testing that two strings exist -- you are testing that they are associated, which is what a table actually promises.
+The two solutions test different claims. The first scenario's `I should see` steps assert presence: each piece of text exists somewhere in the visible page. Four passing assertions there still cannot tell you that "Jane" and "admin" share a row. The row-scoped step closes that gap: `I should see "Edit" in "Jane" row` first locates the table row whose text contains "Jane", then runs the assertion inside that row only. You are no longer testing that two strings exist -- you are testing that they are associated, which is what a table actually promises.
 
 Use presence checks for "did the data load at all" and row-scoped checks for "is the data attached to the right record". Most table bugs that reach production are the second kind, and they are invisible to the first kind of assertion. Chapter 9 goes deep on table testing, including cell-level and column-level checks.
 
@@ -1009,7 +1009,7 @@ Two pieces of webship-js machinery make the declarative version practical. First
 
 This is the repo rule "test behaviour, not implementation" applied at the Gherkin layer. The before-version tests the implementation (these ids, this page flow); the after-version tests the behavior (an admin can create a user). Only the second survives contact with a redesign.
 
-**At scale:** Multiply the UI refresh by a portfolio. When a shared design system rolls out across 20 sites, imperative suites generate weeks of test repair -- I have watched that bill arrive at Vardot when a distribution-wide theme update landed. Declarative suites built on labels and shared steps mostly do not notice: labels rarely change, and when one does, the fix is one line in one step or one selector entry, not forty scenarios. The conversion in this recipe is not a style preference; it is the difference between a portfolio that absorbs redesigns and one that bills for them.
+**At scale:** Multiply the UI refresh by a portfolio. When a shared design system rolls out across 20 sites, imperative suites generate weeks of test repair -- I have watched that bill arrive when a distribution-wide theme update landed. Declarative suites built on labels and shared steps mostly do not notice: labels rarely change, and when one does, the fix is one line in one step or one selector entry, not forty scenarios. The conversion in this recipe is not a style preference; it is the difference between a portfolio that absorbs redesigns and one that bills for them.
 
 ### Recipe 20: When Imperative Is Appropriate
 

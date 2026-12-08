@@ -113,7 +113,7 @@ Feature: AJAX Content Loading
   Scenario: Form submission with AJAX
     Given I am on homepage
     When I go to "/contact"
-    And I fill in "Name" with "Rajab"
+    And I fill in "Name" with "Jane"
     And I fill in "Message" with "Hello"
     And I press "Send"
     And wait for AJAX to finish

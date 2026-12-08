@@ -147,7 +147,7 @@ Feature: SPA State Persistence
     Given I am a logged in user with the "admin" user
     When I go to "/settings"
     And wait for AJAX to finish
-    And I fill in "Display Name" with "Rajab"
+    And I fill in "Display Name" with "Jane"
     # Navigate away without saving
     When I click "Dashboard"
     And wait for AJAX to finish
