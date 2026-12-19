@@ -814,7 +814,7 @@ Scenario: Homepage has no broken images
 
 ### Recipe
 
-Add the "no broken images" assertion to every smoke scenario. The 10 lines of custom-step code catch one of the most common visible bugs in any visual CMS.
+Add the "no broken images" assertion to every smoke scenario. It catches one of the most common visible bugs in any visual CMS. webship-js ships the step from 2.0.22, with a web-first wait for the images and a scoped form (`there should be no broken images in "#gallery"`); the 10 lines of custom-step code above are for older versions.
 
 ---
 

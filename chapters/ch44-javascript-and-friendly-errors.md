@@ -554,11 +554,15 @@ A resilience scenario does something rude on purpose: it kills the payment API, 
 
 ### Solution
 
+From webship-js 2.0.22 the step is built in. On an older version, write it yourself:
+
 ```js
 When('I clear the recorded JavaScript errors', function() {
   this._jsErrors = [];
 });
 ```
+
+The built-in step also forgets that a check ran before it (`there should be no JavaScript errors`, `JavaScript errors should not match`), so an error after the clear is reported again at the end of the scenario; the three-line version above does not.
 
 In the feature:
 
@@ -590,7 +594,7 @@ Most teams settle on a four-line health block at the end of every scenario:
   And the page should have no critical accessibility violations
 ```
 
-Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations). Three of the lines are built in; `there should be no broken images` is a short custom step of your own (Chapter 17) that fails when any loaded `img` on the page has a `naturalWidth` of 0.
+Together they cover: code correctness (no errors), asset correctness (no broken images), accessibility (level AA), and absence-of-blockers (no critical a11y violations). All four lines are built in from webship-js 2.0.22: `there should be no broken images` waits up to 5 seconds for the images to load, then fails when any `img` on the page has a `naturalWidth` of 0 (`there should be no broken images in "<selector>"` checks one part of the page). On an older version, it is a short custom step of your own (Chapter 17).
 
 Add the block to a `Background:` if you want it on every scenario in a file. Add it to a global `After` hook if you want it everywhere. The cost is small. The value is enormous on the day a deploy breaks something subtle.
 

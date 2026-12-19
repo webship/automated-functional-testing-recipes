@@ -278,6 +278,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `Then a {METHOD} request to "X" should have been made` | Assert request fired |
 | `Then a request to "X" should have been made` | Method-less assert |
 | `Then no request to "X" should have been made` | Negation |
+| `Then exactly N {METHOD} requests to "X" should have been made` | Exact count, method optional; waits for the page to settle (2.0.22) |
 
 ---
 
@@ -343,6 +344,7 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `When I press the key "X"` | Single key press |
 | `When I press the keys "Control+S"` | Key chord |
 | `When I press the keys "X" on the element "sel"` | Scoped chord |
+| `When I press the key "Tab" 3 times` | The same key N times in a row; `keys` for a chord, `on the element "sel"` to scope (2.0.22) |
 
 ---
 
@@ -373,6 +375,9 @@ Default budget 5s. Override with trailing `within N seconds`.
 | `Then there should be no JavaScript warnings` | Fail on any console warning |
 | `Then JavaScript errors should not match "pattern"` | Fail on matching error |
 | `Then print JavaScript errors` | Dump errors to stdout |
+| `When I clear the recorded JavaScript errors` | Forget what was recorded so far (2.0.22) |
+| `Then there should be no broken images` | Every `img` loaded; `in "sel"` for one part of the page (2.0.22) |
+| `When I emulate "prefers-color-scheme: dark"` | Media features and the `print` media type; `I stop emulating media` (2.0.22) |
 
 Modes: `warn` (default), `fail`, `off` -- set with a `@js-fail` / `@js-warn` / `@js-off` tag, `WEBSHIP_JS_ERROR_MODE`, or `worldParameters.javascript.mode`.
 

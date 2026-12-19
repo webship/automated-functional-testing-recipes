@@ -73,6 +73,9 @@ When('I press the Escape key', async function () {
   await this.page.keyboard.press('Escape');
 });
 
+// webship-js has built-in key steps: `I press the key "Tab"`, `I press the key "Enter"`,
+// and from 2.0.22 `I press the key "Tab" 3 times` and `I press the keys "Shift+Tab" 2 times`.
+
 Then('the focused element should be {string}', async function (expectedText) {
   const focused = await this.page.evaluate(() => {
     const el = document.activeElement;
