@@ -292,7 +292,7 @@ A single page-load should fire exactly one POST to `/api/track`. Two POSTs would
     And exactly 1 POST request to "/api/track" should have been made
 ```
 
-The built-in step proves at least one POST went out; it cannot tell one from two. Webship-js has no count step for recorded requests, so the last line is a custom step of your own (Chapter 17) that counts the matching entries in the log the recorder keeps on the World (`this._requestLog`, one `{ url, method, resourceType }` per request). The log grows for the whole scenario, so count after the one navigation under test. The recording is per-scenario; switching scenarios resets the recorder.
+The `a POST request` step proves at least one POST went out; it cannot tell one from two. The `exactly 1` line can: it is built in from webship-js 2.0.22, waits up to 5 seconds for the count and for the page to settle (so a late second POST is counted), and lists the matching requests when the count differs. On an older version, it is a custom step of your own (Chapter 17) that counts the matching entries in the log the recorder keeps on the World (`this._requestLog`, one `{ url, method, resourceType }` per request). The log grows for the whole scenario, so count after the one navigation under test. The recording is per-scenario; switching scenarios resets the recorder.
 
 > **Tip:** Network mocking is per-scenario. If you mock `/api/x` in scenario A, scenario B starts with the real URL again. Use a `Background:` block to share mocks across scenarios in a feature.
 

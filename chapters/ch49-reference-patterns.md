@@ -182,13 +182,13 @@ Tag-driven:
 ```gherkin
   Scenario: Print view hides nav
     Given I am on "/articles/42"
-    When I set the viewport media to "print"
+    When I emulate "print"
     Then "nav" should be hidden
 ```
 
-**How It Works:** The media step switches the page's emulated media type to `print` -- the same engine switch the browser makes in print preview, driven by Playwright's `emulateMedia({ media: 'print' })` underneath. Every `@media print` rule applies instantly; no paper involved. The assertion then runs as normal: `"nav" should be hidden` polls the element web-first until the print stylesheet's `display: none` takes effect. The media-emulation step is not a webship-js built-in -- it is a thin custom step wrapping `page.emulateMedia()`, so add it once to your project's step files. In a fuller version, assert the other direction too -- the article body should remain visible -- because the second-most-common print bug is a stylesheet that hides everything.
+**How It Works:** The media step switches the page's emulated media type to `print` -- the same engine switch the browser makes in print preview, driven by Playwright's `emulateMedia({ media: 'print' })` underneath. Every `@media print` rule applies instantly; no paper involved. The assertion then runs as normal: `"nav" should be hidden` polls the element web-first until the print stylesheet's `display: none` takes effect. webship-js ships the media-emulation step from 2.0.22 (`I emulate "<media>"`); on an older version, write it as a thin custom step wrapping `page.emulateMedia()`, once, in your project's step files. In a fuller version, assert the other direction too -- the article body should remain visible -- because the second-most-common print bug is a stylesheet that hides everything.
 
-**At scale:** Print CSS lives in the shared theme, so one custom `set the viewport media` step published in your internal step package covers every site that uses it (see Recipe 672 on sharing steps). Most teams skip print testing entirely until a customer complains -- a single emulated assertion per project, run in the nightly lane, turns "nobody has printed this in two years" into a green check.
+**At scale:** Print CSS lives in the shared theme, so one `I emulate "print"` scenario per site covers every site that uses it (on webship-js before 2.0.22, publish the custom step in your internal step package -- see Recipe 672 on sharing steps). Most teams skip print testing entirely until a customer complains -- a single emulated assertion per project, run in the nightly lane, turns "nobody has printed this in two years" into a green check.
 
 ### Recipe 610: The High-Contrast Test
 
@@ -201,9 +201,9 @@ Tag-driven:
     Then "body" should have class "contrast-high" within 1 second
 ```
 
-**How It Works:** `emulate "prefers-contrast: more"` is a custom step wrapping Playwright's `page.emulateMedia({ contrast: 'more' })` -- it sets the media feature the OS would set, so any `@media (prefers-contrast: more)` rule fires exactly as it would for a real user, no OS toggling required. The assertion then polls web-first (100ms, capped here at `within 1 second`) until the contrast hook adds its class. You are testing one thing: that the site notices the preference and reacts. Whether the resulting palette is *good* is a separate, human judgement -- this guards the wiring.
+**How It Works:** `emulate "prefers-contrast: more"` is a built-in step from webship-js 2.0.22 (a custom step before it), wrapping Playwright's `page.emulateMedia({ contrast: 'more' })` -- it sets the media feature the OS would set, so any `@media (prefers-contrast: more)` rule fires exactly as it would for a real user, no OS toggling required. The assertion then polls web-first (100ms, capped here at `within 1 second`) until the contrast hook adds its class. You are testing one thing: that the site notices the preference and reacts. Whether the resulting palette is *good* is a separate, human judgement -- this guards the wiring.
 
-**At scale:** Media-emulation steps are not built in, so write one parametrised `When I emulate "<feature>"` step that maps to `emulateMedia()` and publish it in your shared step package -- the same step then powers Recipes 611 and 612 too. Across a portfolio, group the contrast, reduced-motion, and dark-mode checks under a `@preferences` tag so one filter answers "which sites respect OS accessibility settings?" without opening a single repo.
+**At scale:** From webship-js 2.0.22 one parametrised `When I emulate "<feature>"` step is built in (`prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, `forced-colors`, and the `print` / `screen` media types), and the same step powers Recipes 611 and 612 too; on an older version, write it once over `emulateMedia()` and publish it in your shared step package. Across a portfolio, group the contrast, reduced-motion, and dark-mode checks under a `@preferences` tag so one filter answers "which sites respect OS accessibility settings?" without opening a single repo.
 
 ### Recipe 611: The Reduced-Motion Test
 
@@ -857,7 +857,7 @@ Tag-driven:
     Then exactly 1 POST request to "/api/save" should have been made
 ```
 
-**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion, a second custom step, then counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
+**How It Works:** `Given I start recording network requests` arms webship-js's request recorder, which logs every request the page makes for the rest of the scenario. `click "Save" twice in rapid succession` is a custom step that fires two clicks within 50ms -- deliberately faster than a human but exactly what a fast double-click looks like, and faster than most debounce intervals. The assertion, a built-in step from webship-js 2.0.22 (a second custom step before it), then waits for the page to settle, counts the recorded POSTs to `/api/save` and demands exactly one: proof the UI swallowed the second click (by disabling the button, setting an in-flight flag, or debouncing the handler) before it became a second request. Asserting against the recorded network traffic, not the UI state, is what makes this airtight -- you are checking what actually left the browser.
 
 **At scale:** Double-submit protection is a property every form with a side effect needs and almost none get tested for. Standardize the custom step and the recording pattern across projects so any checkout, any "create" form, any irreversible action carries the same guard. One shared step, audited once, beats discovering per project which forms forgot to disable on submit.
 
